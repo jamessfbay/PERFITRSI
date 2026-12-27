@@ -122,11 +122,15 @@ The v2 interval models how often the arms disagree and which arm wins when they 
 
 ## Comparison with other projects
 
-| Project | What it evaluates or improves | Relationship to PERFITRSI |
+| System | Benchmark or published result | PERFITRSI 0.9.0 result and scope |
 | --- | --- | --- |
-| [BranchCert](https://github.com/ZenAlexa/pay-once-certify-every-round) | Tests candidate programs on a fixed task set using sequential statistical bounds and can reuse paid history. | Closest direct comparison. PERFITRSI's on-demand search uses exact bounds on unread binary outcomes and honors a frozen candidate order. Both can stop when the budget is exhausted. |
-| [CLS-RSI](https://arxiv.org/abs/2612.35114) | Learns scoped skills and code from failures, then tests whether they should become general rules. | A candidate-generation and learning system. PERFITRSI can evaluate the resulting changes when the host supplies paired observations. |
-| [RSIBench](https://arxiv.org/abs/2612.41450) | Measures how well agents improve their own harness on unseen tasks. | A benchmark for end-to-end improvement. Its held-out task scores answer a different question from evaluator throughput or agreement with a full table. |
+| BranchCert | We replayed its official qualification function on six public chains. [Official implementation](https://github.com/ZenAlexa/pay-once-certify-every-round) | All 13,104 decisions matched. At 256 known threshold pairs, PERFITRSI took **0.674 ms** against BranchCert's **926.180 ms** (**1,374.58×**). The advantage over a direct Rust scan was **1.07×**. |
+| Harness RSIBench | Claude Opus 5 gained **8.33 percentage points**, reaching **44.75%** on 50 held-out tasks after improving its harness. [Paper](https://arxiv.org/abs/2612.41450) | Weighting the published domain gains by task count reproduces **+8.33 points**. PERFITRSI has no submitted harness score. |
+| Scale Labs RSI Bench | The published top mean was **29.7** across 45 AI R&D tasks with fixed time and compute limits. [Leaderboard](https://labs.scale.com/leaderboard/rsi-bench) | PERFITRSI reproduces **70.79** normalized points on Scale's worked example. Its official leaderboard score is unmeasured. [Scoring example](HELDOUT_SCORING.md) |
+| Darwin Gödel Machine (DGM) | Its generated coding agents improved from **20% to 50%** on SWE-bench. [Authors' results](https://sakana.ai/dgm/) | With candidate outcomes already available, PERFITRSI selected policies for 128 budgets **7.96×** faster than separate fits in the same Rust process on a synthetic archive. A head-to-head SWE-bench solve rate is unmeasured. |
+| CLS-RSI | Its scoped skills scored **77.11** across nine benchmarks against **68.35** for its strongest comparator. [Paper](https://arxiv.org/abs/2612.35114) | On a separate 1,034-question law holdout, PERFITRSI's selected policy made **147 errors**, tying the strongest calibration model. Four-model weighted voting made **254**. A paired score on CLS-RSI's nine benchmarks is unmeasured. |
+
+The 50× speed target was reached on specific repeated screening workloads. The 50× error-reduction target remains open. On the law holdout all four models missed 91 questions, and the target allowed at most two errors. [Full comparison, controls and reproduction instructions](RSI_ENGINE_COMPARISON.md)
 
 ### Speed, cost, and accuracy on the same data
 
