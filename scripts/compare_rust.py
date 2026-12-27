@@ -6,6 +6,7 @@ import random
 import subprocess
 import sys
 from pathlib import Path
+from native_rsi import verified_native
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -86,7 +87,11 @@ def cases():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
-    binary = parser.parse_args().binary.resolve()
+    # Keep supporting explicit checkout-relative paths used by existing callers.
+    try:
+        binary = verified_native(parser.parse_args().binary.resolve())
+    except ValueError as error:
+        parser.exit(2, f"{error}\n")
     count = 0
     for action, document, custom in cases():
         compare(binary, action, document, custom)

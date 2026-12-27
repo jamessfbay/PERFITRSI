@@ -1,0 +1,9 @@
+{
+  "schema": "perfit-rsi-profiles/v1",
+  "profiles": {
+    "answer-quality/v1": {
+      "primary": "answer_correct",
+      "protected": {}
+    }
+  }
+}

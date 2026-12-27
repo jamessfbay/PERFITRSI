@@ -11,6 +11,8 @@ mod ensemble;
 pub use ensemble::ensemble_document;
 mod error_target;
 pub use error_target::evaluate_error_target;
+mod gate;
+pub use gate::review_gate;
 mod interval;
 mod protocol;
 mod score_table;

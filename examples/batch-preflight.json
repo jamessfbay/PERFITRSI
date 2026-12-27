@@ -1,0 +1,18 @@
+{
+  "plan": {
+    "schema": "perfit-rsi-search/v1",
+    "context_id": "bi-handoff-holdout-A-4df047e",
+    "parent_version": "baseline",
+    "candidates": ["B", "C"],
+    "sizes": {"required": 11, "control": 11},
+    "requirements": {"required": 1, "control": 0},
+    "order": "session_history",
+    "batch_size": 4,
+    "budget": 66
+  },
+  "table": {
+    "baseline": {"required": "10011101111", "control": "10011101111"},
+    "B": {"required": "11100110111", "control": "11111111111"},
+    "C": {"required": "11111100111", "control": "11111101111"}
+  }
+}

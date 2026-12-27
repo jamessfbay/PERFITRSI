@@ -24,7 +24,15 @@ target/release/rsi review --profiles examples/generic-profiles.json examples/gen
 
 The sweep returns `"winners":[[1,0,-1]]`. In the example's candidate order, the first pair of thresholds selects **b**, the second selects **a**, and the third admits nobody. The review example reports one corrected routing decision and `insufficient_evidence`: one ticket is useful for checking the integration, but cannot establish a reliable gain. [Sweep input](examples/sweep.json)
 
-Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package has its own executable of the same name. Use `rsi --version` to identify the native 0.7.0 build.
+Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.8.0 host tools check that it reports exactly `rsi 0.8.0` before using it.
+
+## Adopting the engine in another project
+
+1. **Start in shadow mode.** Use `review-gate` with the host's metric profile and paired logs. It audits every case and exits nonzero on insufficient evidence, rejection or replay-only success. A passing result sends the candidate to a human reviewer. Ensemble predictions are an optional candidate. The four-model history replay produced 5 fixes and 29 regressions and was blocked.
+2. **Check the actual scorer before batching.** Freeze candidate priority, task order, context and batch size. Run the preflight against the host adapter on a representative panel. It compares repeated scores under different orders and batch widths, then compares the scalar and batched native decisions with a full-table reference.
+3. **Reserve the confirmation set before promotion.** The study registry persists the frozen roster and selection, checks for overlap across studies and records approval to unblind. The first scored confirmation is final. A new strategy needs fresh confirmation units.
+
+The adoption guide includes runnable examples, CI exit codes, a deployment-machine test and instructions for reproducing the archived comparisons. A GitHub Actions template runs the checks on Linux and macOS. [Adoption guide](ADOPTION.md) · [Batch scorer preflight](BATCH_PREFLIGHT.md) · [CI workflow template](examples/github-actions-acceptance.yml)
 
 ## Answer quality in 0.7.0
 
@@ -68,6 +76,7 @@ For your own comparison, `rsi error-target -` accepts one scored row per case. P
 | Labeled calibration answers, or a fitted policy and new answers | `rsi ensemble FILE` | Fit a categorical voting policy, apply it, or request its next member |
 | Paired correctness observations and an error-reduction target | `rsi error-target FILE` | Error ratio, fixes, regressions, and target status |
 | Paired case observations for two strategies | `rsi review FILE` | The evaluation verdict plus descriptive results, including the coverage of incomplete inputs |
+| A shadow CI job deciding whether to request human review | `rsi review-gate FILE` | A case-level evidence audit, the review verdict and a blocking exit code |
 | A caller using the original evaluation contract | `rsi evaluate FILE` | The stable v1 verdict and report |
 | Complete binary score tables | `rsi screen FILE` | Every candidate's net change on the required and control tasks and the list that qualifies |
 | A frozen table and several threshold pairs | `rsi sweep FILE` | The first qualifying candidate for every round and threshold pair |
@@ -76,7 +85,7 @@ For your own comparison, `rsi error-target -` accepts one scored row per case. P
 | Development observations and a reserved confirmation set | `rsi roster FILE`, then `rsi study FILE` | A roster digest, reproducible selection, and a held-out confirmation status |
 | Only aggregate counts of changed outcomes | `rsi interval N IMPROVED REGRESSED` | A descriptive interval for the paired absolute success-rate difference |
 
-File commands also accept `-` for stdin. `evaluate`, `review`, and `study` accept `--profiles FILE`. An ordinary successful evaluation exits with status 0 even when the returned verdict is `reject`. Invalid input exits with status 2 and a JSON error on stderr.
+File commands also accept `-` for stdin. `evaluate`, `review`, `review-gate` and `study` accept `--profiles FILE`. The descriptive `evaluate`, `review` and `study` commands exit 0 after producing a valid report. `review-gate` exits 0 for `recommend_review`, 1 for a blocked verdict and 2 for invalid input.
 
 ### On-demand and archived scores
 
