@@ -24,7 +24,7 @@ target/release/rsi review --profiles examples/generic-profiles.json examples/gen
 
 The sweep returns `"winners":[[1,0,-1]]`. In the example's candidate order, the first pair of thresholds selects **b**, the second selects **a**, and the third admits nobody. The review example reports one corrected routing decision and `insufficient_evidence`: one ticket is useful for checking the integration, but cannot establish a reliable gain. [Sweep input](examples/sweep.json)
 
-Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.8.0 host tools check that it reports exactly `rsi 0.8.0` before using it.
+Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.9.0 host tools check that it reports exactly `rsi 0.9.0` before using it.
 
 ## Adopting the engine in another project
 
@@ -33,6 +33,16 @@ Use `cargo install --path . --locked` to install the CLI. Once built, the native
 3. **Reserve the confirmation set before promotion.** The study registry persists the frozen roster and selection, checks for overlap across studies and records approval to unblind. The first scored confirmation is final. A new strategy needs fresh confirmation units.
 
 The adoption guide includes runnable examples, CI exit codes, a deployment-machine test and instructions for reproducing the archived comparisons. A GitHub Actions template runs the checks on Linux and macOS. [Adoption guide](ADOPTION.md) · [Batch scorer preflight](BATCH_PREFLIGHT.md) · [CI workflow template](examples/github-actions-acceptance.yml)
+
+## New evaluation paths in 0.9.0
+
+| Host workload | Interface | Verified outcome |
+| --- | --- | --- |
+| Thresholds arrive one at a time for a frozen score table | `rsi sweep-session` | Reusing the table was 25.07× faster than repeated official BranchCert qualification and 88.05× faster than separate Rust CLI calls on 64 public queries. [Streaming protocol and controls](RECURRING_SWEEP.md) |
+| A benchmark host supplies hidden scores, time and compute receipts | `rsi heldout FILE` | Computes task-weighted lift or gap closure at fixed budget caps. With 12,288 synthetic receipts and 4,096 caps, the prepared scorer was 3.31× faster than a sorted Rust control and 638.60× faster than repeating a direct scan. [Metrics and timings](HELDOUT_SCORING.md) |
+| Hosts supply candidate outcomes for disjoint, observable scopes | `rsi scoped-route FILE` | Chooses a strategy per scope under one shared regression budget. A 128-budget sweep was 7.96× faster inside one Rust process than fitting each budget independently. [Routing contract and timings](SCOPED_ROUTING.md) |
+
+On **1,034** law cases with four aligned model answers, the selected policy kept Gemini 3.1 Pro and made **147 errors**. The weighted vote made **254**. The measured 50× wins concern specific repeated evaluation operations. Answer quality tied the strongest calibration model. The comparison report covers BranchCert, both RSI benchmarks, DGM and CLS-RSI and distinguishes agent scores from evaluator timings. [Comparison and holdout results](RSI_ENGINE_COMPARISON.md)
 
 ## Answer quality in 0.7.0
 
@@ -79,6 +89,9 @@ For your own comparison, `rsi error-target -` accepts one scored row per case. P
 | A shadow CI job deciding whether to request human review | `rsi review-gate FILE` | A case-level evidence audit, the review verdict and a blocking exit code |
 | A caller using the original evaluation contract | `rsi evaluate FILE` | The stable v1 verdict and report |
 | Complete binary score tables | `rsi screen FILE` | Every candidate's net change on the required and control tasks and the list that qualifies |
+| A frozen table with thresholds arriving over time | `rsi sweep-session` | A reusable index and the first qualifying candidate for each round and query |
+| An immutable roster of graded numeric attempts and resource budgets | `rsi heldout FILE` | Equal-task-weighted scores and resource-cap sensitivity |
+| Development score strings grouped by observable scope | `rsi scoped-route FILE` | A scope-to-strategy map at one or several regression limits |
 | A frozen table and several threshold pairs | `rsi sweep FILE` | The first qualifying candidate for every round and threshold pair |
 | A host that scores tasks on demand | `rsi search` | A stream of requests for individual cells, ending with a candidate, no qualifier, or budget exhaustion |
 | Several rounds sharing frozen tasks and scorer | `rsi search-session` or `rsi search-session-batch` | Cross-round score reuse with single-cell or batched host requests |
@@ -117,13 +130,13 @@ The v2 interval models how often the arms disagree and which arm wins when they 
 
 ### Speed, cost, and accuracy on the same data
 
-The comparison uses six public BranchCert chains, eight rounds per chain, and eight candidates per round. Each candidate faces 1,500 required MATH tasks and 1,500 MMLU controls. The timings below start from the same JSON and include parsing, preparation, and selection on an ARM64 Mac. BranchCert's official qualification function runs once per threshold pair. The NumPy and direct Rust controls also precompute candidate deltas. Across all three workloads, the **13,104 round-by-threshold decisions agreed exactly**. [Raw timings and implementation fingerprints](RSI_SWEEP_BENCHMARK.json)
+The comparison uses six public BranchCert chains, eight rounds per chain, and eight candidates per round. Each candidate faces 1,500 required MATH tasks and 1,500 MMLU controls. The 0.9.0 timings below start from the same JSON and include parsing, preparation, and selection on an ARM64 Mac. BranchCert's official qualification function runs once per threshold pair. The NumPy and direct Rust controls also precompute candidate deltas. Across all three workloads, the **13,104 round-by-threshold decisions agreed exactly**. [Current timings and implementation fingerprints](RSI_SWEEP_0_9.json) · [Historical 0.6.0 report](RSI_SWEEP_BENCHMARK.json)
 
 | Threshold pairs | PERFITRSI | BranchCert official function path | Speedup vs. official | Speedup vs. fastest NumPy control | Speedup vs. direct Rust scan |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0.552 ms | 10.575 ms | 19.17× | 4.22× | 1.18× |
-| 16 | 0.562 ms | 59.524 ms | 105.84× | 4.05× | 1.11× |
-| 256 | 0.677 ms | 896.391 ms | 1,324.39× | 3.88× | 1.07× |
+| 1 | 0.538 ms | 10.392 ms | 19.33× | 4.49× | 1.19× |
+| 16 | 0.559 ms | 60.814 ms | 108.83× | 4.12× | 1.14× |
+| 256 | 0.674 ms | 926.180 ms | 1,374.58× | 3.84× | 1.07× |
 
 For on-demand selection across all 48 rounds, PERFITRSI read **178,439** new scores. BranchCert Σ+H averaged **251,117.25** over eight reading orders. Both reproduced the recorded choices. Batching reduced PERFITRSI's host requests from 178,439 to **12,238** with the same ordered scores and decisions. Median local pipe-replay time fell from 1.892 s to 0.296 s. These runs used archived scores; a model service's latency and billing require separate measurements. [Query counts](RSI_QUERY_COST.json) · [Batch replay](RSI_BATCH_BENCHMARK.json)
 

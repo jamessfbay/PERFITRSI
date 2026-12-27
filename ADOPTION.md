@@ -79,7 +79,7 @@ python3 scripts/verify_answer_replay.py "$RSI_BIN" /tmp/perfit-answer-quality --
 python3 scripts/verify_answer_replay.py "$RSI_BIN" /tmp/perfit-answer-quality
 ```
 
-`check_target.py` runs locked Cargo tests, the Python suite, the native self-test and the Python-reference comparison. It records the architecture, Rust version, executable digest, lockfile digest and matched-case count. Use `--binary /absolute/path/to/rsi` to exercise the installed executable. The replay downloads missing content-pinned upstream inputs with `--fetch`. Without that flag it requires a populated cache. It checks all three published reports, allowing the explicitly recorded runtime version to advance. Timing claims in the earlier reports remain measurements from their named machines.
+`check_target.py` runs locked Cargo tests, the Python suite, the native self-test and the Python-reference comparison. It records the architecture, Rust version, executable digest, lockfile digest and matched-case count. Use `--binary /absolute/path/to/rsi` to exercise the installed executable. The replay downloads missing content-pinned upstream inputs with `--fetch`. Without that flag it requires a populated cache. It checks the three historical answer reports and the 0.9.0 law transfer report. Timing claims in the earlier reports remain measurements from their named machines.
 
 | Verified environment for 0.8.0 | Rust | Rust tests | Python tests | Native/reference agreement |
 | --- | --- | ---: | ---: | ---: |

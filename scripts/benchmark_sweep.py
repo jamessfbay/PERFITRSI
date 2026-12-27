@@ -294,7 +294,7 @@ def main(args):
                     "serialization. No models run. Python controls use trusted input. NumPy indexed is specialized "
                     "for the eight candidates per round in this public dataset; Rust is not so restricted. "
                     "rust_scan uses the existing screen_tables API (introduced in 0.5), compiled from the same "
-                    "0.6 source and toolchain as SweepIndex, to precompute each candidate delta once, then does a "
+                    "checkout and toolchain as SweepIndex, to precompute each candidate delta once, then does a "
                     "plain Rust first-match scan. Both timed Rust variants run in the same release harness.",
             "workloads":rows}
 

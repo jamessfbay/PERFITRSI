@@ -3,7 +3,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-EXPECTED_VERSION = "rsi 0.8.0"
+EXPECTED_VERSION = "rsi 0.9.0"
 
 
 def verified_native(path):

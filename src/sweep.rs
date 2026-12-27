@@ -104,6 +104,11 @@ struct Sparse {
     // so all candidates satisfying a control threshold lie in a Fenwick prefix.
     by_required: Vec<(i64, usize, i32)>,
     control: Axis,
+    // Fenwick nodes record changes in the earliest priority as the required
+    // threshold falls. The optional index accelerates isolated queries.
+    changes: Option<Vec<Vec<(i64, i32)>>>,
+    // Four priority-ordered delta pairs fit in a 64-byte cache line.
+    leading: Vec<[i64; 2]>,
 }
 
 impl Sparse {
@@ -114,10 +119,70 @@ impl Sparse {
             .map(|(i, &[x, y])| (x, control.values.len() - control.slot(y), i as i32))
             .collect();
         by_required.sort_unstable_by_key(|v| std::cmp::Reverse(v.0));
+        let size = control.values.len();
+        let changes = Self::breakpoints(&by_required, size);
         Self {
             by_required,
             control,
+            changes,
+            leading: points.iter().take(4).copied().collect(),
         }
+    }
+
+    fn breakpoints(points: &[(i64, usize, i32)], size: usize) -> Option<Vec<Vec<(i64, i32)>>> {
+        // Limit auxiliary records to O(candidates), including adversarial rosters.
+        let limit = points.len().saturating_mul(4);
+        let mut entries = 0;
+        let mut nodes: Vec<Vec<(i64, i32)>> = vec![Vec::new(); size + 1];
+        for &(x, start, priority) in points {
+            let mut node = start;
+            while node <= size {
+                let changes = &mut nodes[node];
+                match changes.last_mut() {
+                    Some((_, best)) if *best <= priority => (),
+                    Some((last_x, best)) if *last_x == x => *best = priority,
+                    _ => {
+                        if entries == limit {
+                            return None;
+                        }
+                        changes.push((x, priority));
+                        entries += 1;
+                    }
+                }
+                node += node & node.wrapping_neg();
+            }
+        }
+        Some(nodes)
+    }
+
+    fn indexed_batch(&self, thresholds: &[[i64; 2]], output: &mut Vec<i32>) -> bool {
+        let Some(changes) = self.changes.as_ref() else {
+            return false;
+        };
+        // For large batches the sorted sweep amortizes its tree construction.
+        if thresholds.len()
+            > self.by_required.len() / self.by_required.len().ilog2().max(1) as usize
+        {
+            return false;
+        }
+        for &[x, y] in thresholds {
+            if let Some(i) = self.leading.iter().position(|p| p[0] >= x && p[1] >= y) {
+                output.push(i as i32);
+                continue;
+            }
+            let mut node = self.control.values.len() - self.control.slot(y);
+            let mut first = MISSING;
+            while node > 0 {
+                let records = &changes[node];
+                let after = records.partition_point(|entry| entry.0 >= x);
+                if after != 0 {
+                    first = first.min(records[after - 1].1);
+                }
+                node &= node - 1;
+            }
+            output.push(if first == MISSING { -1 } else { first });
+        }
+        true
     }
 
     fn append_winners(&self, thresholds: &[[i64; 2]], order: &[usize], output: &mut Vec<i32>) {
@@ -171,6 +236,19 @@ impl SweepIndex {
     /// Accept the same frozen, fully validated table format as `screen_tables`.
     pub fn from_tables(tables: &Value) -> Result<Self, String> {
         Self::build(tables, None)
+    }
+
+    /// Build an index from a JSON table and optional JSON priority mapping.
+    pub fn from_document(tables: &Value, priorities: Option<&Value>) -> Result<Self, String> {
+        if let Some(raw) = priorities {
+            let frozen: BTreeMap<String, Vec<String>> = serde::Deserialize::deserialize(raw)
+                .map_err(|_| {
+                    "expected priorities mapping round IDs to ordered candidate ID lists"
+                })?;
+            SweepIndex::from_tables_with_priorities(tables, &frozen)
+        } else {
+            SweepIndex::from_tables(tables)
+        }
     }
 
     /// Apply the host's frozen candidate order. Every input round must have
@@ -255,6 +333,7 @@ impl SweepIndex {
         for round in &self.rounds {
             match &round.lookup {
                 Lookup::Grid(grid) => grid.append_winners(thresholds, &mut result),
+                Lookup::Sparse(sparse) if sparse.indexed_batch(thresholds, &mut result) => (),
                 Lookup::Sparse(sparse) => {
                     let sorted = order.get_or_insert_with(|| {
                         let mut idx: Vec<_> = (0..thresholds.len()).collect();
@@ -268,6 +347,27 @@ impl SweepIndex {
         Ok(result)
     }
 
+    /// Serialize the frozen round and candidate order once for JSON clients.
+    pub fn round_manifest(&self) -> Value {
+        Value::Array(
+            self.round_candidates()
+                .map(|(id, candidates)| json!({"id": id, "candidates": candidates}))
+                .collect(),
+        )
+    }
+
+    /// Evaluate signed threshold pairs and return round-major JSON winner rows.
+    pub fn winners_json(&self, thresholds: &Value) -> Result<Value, String> {
+        let pairs = parse_thresholds(thresholds)?;
+        let flat = self.firsts(&pairs)?;
+        let width = pairs.len();
+        Ok(Value::Array(
+            (0..self.rounds.len())
+                .map(|i| json!(&flat[i * width..(i + 1) * width]))
+                .collect(),
+        ))
+    }
+
     /// Round ID and candidate IDs in the exact order used by `firsts`.
     pub fn round_candidates(&self) -> impl Iterator<Item = (&str, &[String])> {
         self.rounds
@@ -276,17 +376,10 @@ impl SweepIndex {
     }
 }
 
-/// JSON front end for the retrospective table sweep.
-pub fn sweep_document(doc: &Value) -> Result<Value, String> {
-    let priorities = doc.get("priorities");
-    let fields = 3 + usize::from(priorities.is_some());
-    if doc["schema"] != "perfit-rsi-sweep/v1" || doc.as_object().map(|v| v.len()) != Some(fields) {
-        return Err("expected perfit-rsi-sweep/v1 with tables and thresholds".into());
-    }
-    let pairs = doc["thresholds"]
-        .as_array()
-        .ok_or("expected array of thresholds")?;
-    let thresholds: Vec<[i64; 2]> = pairs
+/// Parse a JSON array of signed integer threshold pairs.
+fn parse_thresholds(value: &Value) -> Result<Vec<[i64; 2]>, String> {
+    let pairs = value.as_array().ok_or("expected array of thresholds")?;
+    pairs
         .iter()
         .map(|p| {
             let v = p
@@ -298,23 +391,21 @@ pub fn sweep_document(doc: &Value) -> Result<Value, String> {
                 v[1].as_i64().ok_or("expected signed control threshold")?,
             ])
         })
-        .collect::<Result<_, String>>()?;
-    let index = if let Some(raw) = priorities {
-        let frozen: BTreeMap<String, Vec<String>> = serde::Deserialize::deserialize(raw)
-            .map_err(|_| "expected priorities mapping round IDs to ordered candidate ID lists")?;
-        SweepIndex::from_tables_with_priorities(&doc["tables"], &frozen)?
-    } else {
-        SweepIndex::from_tables(&doc["tables"])?
-    };
-    let flat = index.firsts(&thresholds)?;
-    let width = thresholds.len();
-    let mut rounds = Vec::new();
-    let mut winners = Vec::new();
-    for (i, (id, candidates)) in index.round_candidates().enumerate() {
-        rounds.push(json!({"id":id,"candidates":candidates}));
-        winners.push(&flat[i * width..(i + 1) * width]);
+        .collect()
+}
+
+/// JSON front end for the retrospective table sweep.
+pub fn sweep_document(doc: &Value) -> Result<Value, String> {
+    let priorities = doc.get("priorities");
+    let fields = 3 + usize::from(priorities.is_some());
+    if doc["schema"] != "perfit-rsi-sweep/v1" || doc.as_object().map(|v| v.len()) != Some(fields) {
+        return Err("expected perfit-rsi-sweep/v1 with tables and thresholds".into());
     }
-    Ok(json!({"role":"descriptive_only","rounds":rounds,"winners":winners}))
+    let index = SweepIndex::from_document(&doc["tables"], priorities)?;
+    Ok(
+        json!({"role":"descriptive_only","rounds":index.round_manifest(),
+        "winners":index.winners_json(&doc["thresholds"])?}),
+    )
 }
 
 #[cfg(test)]
@@ -355,6 +446,35 @@ mod tests {
         let wide = Axis::new(vec![i64::MAX, i64::MIN, 0]);
         assert_eq!(wide.slot(i64::MAX), 2);
         assert_eq!(wide.slot(-1), 1);
+    }
+
+    #[test]
+    fn sparse_breakpoints_match_scan_at_ties_and_boundaries() {
+        let n = 512;
+        let points: Vec<_> = (0..n)
+            .map(|i| [((i * 83) % n) / 2, ((i * 137) % n) / 3])
+            .collect();
+        let sparse = Sparse::new(&points, Axis::new(points.iter().map(|p| p[1]).collect()));
+        assert!(sparse.changes.is_some());
+        for x in (-2..260).chain([i64::MIN, i64::MAX]) {
+            for y in [-1, 0, 13, 79, 170, i64::MAX] {
+                let mut result = Vec::new();
+                assert!(sparse.indexed_batch(&[[x, y]], &mut result));
+                let first = points.iter().position(|p| p[0] >= x && p[1] >= y);
+                assert_eq!(result, vec![first.map_or(-1, |i| i as i32)]);
+            }
+        }
+
+        let descending: Vec<_> = (0..n).map(|i| [i, i]).collect();
+        let capped = Sparse::new(
+            &descending,
+            Axis::new(descending.iter().map(|p| p[1]).collect()),
+        );
+        assert!(capped.changes.is_none());
+        assert!(!capped.indexed_batch(&[[5, 7]], &mut Vec::new()));
+        let mut result = Vec::new();
+        capped.append_winners(&[[5, 7]], &[0], &mut result);
+        assert_eq!(result, vec![7]);
     }
 
     #[test]

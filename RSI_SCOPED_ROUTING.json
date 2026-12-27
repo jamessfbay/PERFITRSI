@@ -1,0 +1,123 @@
+{
+  "native_version": "rsi 0.9.0",
+  "host": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.14.3",
+  "seed": 20261227,
+  "scopes": 32,
+  "candidates_per_scope": 16,
+  "repeats": 5,
+  "warmups": 1,
+  "method": "Same synthetic development scores and complete outputs; each Rust CLI call includes process startup, pipe transfer, native validation, selection and output decoding. The Python control uses an already running interpreter, parses the same bytes, and returns an object. Native API timings start from the same parsed JSON in one process, alternate order, and include validation, selection and constructing full outputs. Input generation, correctness comparisons, model inference and held-out scoring are excluded.",
+  "measurements": [
+    {
+      "budgets": 1,
+      "scope_decisions_checked": 32,
+      "cases_per_scope": 1024,
+      "input_bytes": 575743,
+      "input_sha256": "581143e10d3eb5e0de35e2bf49e1403c69b181ca3eb67e6019cbc890b1e09f13",
+      "verified_result_sha256": "fb87f0fec7f0578ff61b4780ec25a764ca1f735108913361d112239d824c57b0",
+      "samples_ms": {
+        "native_separate_cli": [
+          9.248583,
+          8.084542,
+          7.716583,
+          7.778667,
+          8.104792
+        ],
+        "native_shared_frontier_cli": [
+          9.296667,
+          8.160458,
+          7.461042,
+          8.057,
+          7.832375
+        ],
+        "python_shared_budget_dp": [
+          5.046667,
+          4.8495,
+          4.771167,
+          4.860542,
+          4.905792
+        ],
+        "native_separate_api": [
+          0.417334,
+          0.399208,
+          0.405917,
+          0.483709,
+          0.38675
+        ],
+        "native_shared_frontier_api": [
+          0.407166,
+          0.409208,
+          0.398042,
+          0.424083,
+          0.390666
+        ]
+      },
+      "median_ms": {
+        "native_separate_cli": 8.084542,
+        "native_shared_frontier_cli": 8.057,
+        "python_shared_budget_dp": 4.860542,
+        "native_separate_api": 0.405917,
+        "native_shared_frontier_api": 0.407166
+      },
+      "native_batch_speedup_over_separate_cli": 1.0034183939431551,
+      "shared_native_api_speedup_over_separate_api": 0.9969324550674663,
+      "native_batch_speedup_over_shared_python": 0.6032694551321831
+    },
+    {
+      "budgets": 128,
+      "scope_decisions_checked": 4096,
+      "cases_per_scope": 1024,
+      "input_bytes": 576142,
+      "input_sha256": "a08985b778ff0ed69ffb6062245cb213c4c6d31e5e29a742fa0cd400cdb04eb1",
+      "verified_result_sha256": "c989eae93c10d4903c680bb5fd9ad51dead747c1216be56d7ba4a694358e0c94",
+      "samples_ms": {
+        "native_separate_cli": [
+          1287.4945,
+          1308.851459,
+          1158.882667,
+          1309.123625,
+          1225.302167
+        ],
+        "native_shared_frontier_cli": [
+          21.447584,
+          21.50075,
+          21.17975,
+          21.950875,
+          21.304583
+        ],
+        "python_shared_budget_dp": [
+          9.747,
+          10.582583,
+          9.423333,
+          10.248709,
+          9.728333
+        ],
+        "native_separate_api": [
+          49.898583,
+          50.607167000000004,
+          49.851209,
+          49.141334,
+          49.335375
+        ],
+        "native_shared_frontier_api": [
+          6.264292,
+          6.619,
+          6.3967920000000005,
+          6.227792,
+          6.2215
+        ]
+      },
+      "median_ms": {
+        "native_separate_cli": 1287.4945,
+        "native_shared_frontier_cli": 21.447584,
+        "python_shared_budget_dp": 9.747,
+        "native_separate_api": 49.851209,
+        "native_shared_frontier_api": 6.264292
+      },
+      "native_batch_speedup_over_separate_cli": 60.029815013196824,
+      "shared_native_api_speedup_over_separate_api": 7.957995731999721,
+      "native_batch_speedup_over_shared_python": 0.4544567817055758
+    }
+  ]
+}

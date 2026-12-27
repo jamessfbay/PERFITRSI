@@ -1,0 +1,149 @@
+{
+  "measured": 7,
+  "warmups": 2,
+  "workloads": [
+    {
+      "caps": 1,
+      "json_to_json_us": {
+        "direct": 196.833,
+        "perfit": 196.583,
+        "sorted": 198.958
+      },
+      "max_allowed_difference_points": 1e-10,
+      "prepared_us": {
+        "direct": 0.231125,
+        "perfit": 0.229171875,
+        "sorted": 1.699875
+      },
+      "receipts": 135,
+      "tasks": 45,
+      "cli_median_us": 4432.416
+    },
+    {
+      "caps": 16,
+      "json_to_json_us": {
+        "direct": 223.0,
+        "perfit": 215.417,
+        "sorted": 225.75
+      },
+      "max_allowed_difference_points": 1e-10,
+      "prepared_us": {
+        "direct": 1.903,
+        "perfit": 0.6731875,
+        "sorted": 1.701828125
+      },
+      "receipts": 135,
+      "tasks": 45,
+      "cli_median_us": 4111.208
+    },
+    {
+      "caps": 256,
+      "json_to_json_us": {
+        "direct": 504.417,
+        "perfit": 475.291,
+        "sorted": 475.25
+      },
+      "max_allowed_difference_points": 1e-10,
+      "prepared_us": {
+        "direct": 28.541999999999998,
+        "perfit": 1.917,
+        "sorted": 1.792
+      },
+      "receipts": 135,
+      "tasks": 45,
+      "cli_median_us": 4324.75
+    },
+    {
+      "caps": 4096,
+      "json_to_json_us": {
+        "direct": 4984.375,
+        "perfit": 4616.709,
+        "sorted": 4646.791
+      },
+      "max_allowed_difference_points": 1e-10,
+      "prepared_us": {
+        "direct": 405.208,
+        "perfit": 7.75,
+        "sorted": 5.625
+      },
+      "receipts": 135,
+      "tasks": 45,
+      "cli_median_us": 10165.25
+    },
+    {
+      "caps": 1,
+      "json_to_json_us": {
+        "direct": 18391.334,
+        "perfit": 18440.208,
+        "sorted": 18621.540999999997
+      },
+      "max_allowed_difference_points": 1e-10,
+      "prepared_us": {
+        "direct": 20.542,
+        "perfit": 20.625,
+        "sorted": 237.0
+      },
+      "receipts": 12288,
+      "tasks": 4096,
+      "cli_median_us": 31510.042
+    },
+    {
+      "caps": 16,
+      "json_to_json_us": {
+        "direct": 18650.125,
+        "perfit": 18519.208,
+        "sorted": 18630.458
+      },
+      "max_allowed_difference_points": 1e-10,
+      "prepared_us": {
+        "direct": 209.167,
+        "perfit": 45.417,
+        "sorted": 235.833
+      },
+      "receipts": 12288,
+      "tasks": 4096,
+      "cli_median_us": 31694.833
+    },
+    {
+      "caps": 256,
+      "json_to_json_us": {
+        "direct": 22270.5,
+        "perfit": 19532.583,
+        "sorted": 19596.791999999998
+      },
+      "max_allowed_difference_points": 1e-10,
+      "prepared_us": {
+        "direct": 3038.125,
+        "perfit": 51.125,
+        "sorted": 242.083
+      },
+      "receipts": 12288,
+      "tasks": 4096,
+      "cli_median_us": 31566.542
+    },
+    {
+      "caps": 4096,
+      "json_to_json_us": {
+        "direct": 70299.958,
+        "perfit": 23754.792,
+        "sorted": 24057.917
+      },
+      "max_allowed_difference_points": 1e-10,
+      "prepared_us": {
+        "direct": 47070.292,
+        "perfit": 73.70800000000001,
+        "sorted": 244.0
+      },
+      "receipts": 12288,
+      "tasks": 4096,
+      "cli_median_us": 38685.458
+    }
+  ],
+  "schema": "perfit-heldout-benchmark/v1",
+  "runtime": "rsi 0.9.0",
+  "rustc": "rustc 1.91.1 (ed61e7d7e 2025-11-07)",
+  "machine": "arm64",
+  "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "source_sha256": "961be15c5d56ebc991509f80633a09544cf4c4cd288d2844b879c1f2ebd38837",
+  "scope": "Synthetic signed numeric scores from three scheduled attempts per task. Prepared timings include indexing or sorting, scoring and allocation of output totals. JSON-to-JSON adds strict parsing, validation, normalization and serialization within each timed iteration. CLI additionally includes process startup and stdin/stdout. No agent, grader or GPU ran."
+}

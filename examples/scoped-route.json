@@ -1,0 +1,11 @@
+{
+  "schema": "perfit-rsi-scoped-route/v1",
+  "baseline_id": "default",
+  "max_regressions": 1,
+  "scopes": [
+    {"id": "billing", "baseline": "1000", "candidates": [
+      {"id": "specialist", "scores": "0111"}, {"id": "quick", "scores": "1100"}]},
+    {"id": "returns", "baseline": "10000", "candidates": [
+      {"id": "specialist", "scores": "01111"}]}
+  ]
+}

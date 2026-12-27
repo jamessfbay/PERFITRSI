@@ -282,6 +282,20 @@ pub fn run() -> Value {
         ),
         json!({"reference_errors":2,"candidate_errors":1,"observed_target_met":false}),
     ));
+    let heldout = perfit_rsi::parse(include_str!("../examples/heldout.json"))
+        .and_then(|v| perfit_rsi::heldout_document(&v));
+    checks.push(check(
+        "heldout-budget-and-gap",
+        heldout,
+        json!({"budgets.0.score":12.5,"budgets.1.score":37.5,"refused":1,"invalid":1}),
+    ));
+    let routes = perfit_rsi::parse(include_str!("../examples/scoped-route.json"))
+        .and_then(|v| perfit_rsi::scoped_route_document(&v));
+    checks.push(check(
+        "scoped-repairs-with-a-global-regression-budget",
+        routes,
+        json!({"net_fixes":4,"regressions":1,"scopes.1.selected_id":"specialist"}),
+    ));
     let passed = checks.iter().filter(|r| r["passed"] == true).count();
     json!({"schema":"perfit-rsi-self-evaluation/v1","evidence":"synthetic","passed":passed,"total":checks.len(),"checks":checks})
 }

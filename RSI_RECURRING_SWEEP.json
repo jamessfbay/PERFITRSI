@@ -1,0 +1,546 @@
+{
+  "schema": "perfit-recurring-sweep-benchmark/v1",
+  "branchcert_revision": "fb1c9c1897dcd2ec8a951029291c674380f4cbc2",
+  "previous_revision": "7491e8c16c61591daeda491196c94fb4712e1f41",
+  "native_version": "rsi 0.9.0",
+  "rustc": "rustc 1.91.1 (ed61e7d7e 2025-11-07)",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.14.3",
+  "warmups": 1,
+  "measured": 7,
+  "source_sha256": {
+    "src/sweep.rs": "54c0b874f08359affcf013ed07fe73a79c992c0912d9cf7b3373c750cf771365",
+    "src/sweep_session.rs": "d6f14a664e49e4664770001d7731338e606433127af45ba5a85ae631aabf1f13",
+    "examples/benchmark_recurring_sweep.rs": "4f5a4ca87aec17abaa325d1aa70afa0968a398099a2cece2c0021c7b40605f82",
+    "scripts/benchmark_recurring_sweep.py": "b622612ac81689eba46fff76a152d2c6f2b8b01c302000723788e8d7e8ebc873"
+  },
+  "public": {
+    "rounds": 48,
+    "candidates_per_round": 8,
+    "distinct_requests": 64,
+    "verified_decisions_per_method": 3072,
+    "table_bytes": 1315250,
+    "winners_sha256": "2415f2069538c644e10ff6c72c53dd757fb102b8af8db1cd19d29a40a3e743b3",
+    "samples_ms": {
+      "session": [
+        10.501375,
+        14.463458,
+        8.714417,
+        9.677041,
+        14.226667,
+        9.373417,
+        8.067875
+      ],
+      "separate_cli": [
+        840.137959,
+        1017.110125,
+        886.143083,
+        969.591792,
+        852.056709,
+        849.958667,
+        809.3145
+      ],
+      "known_batch": [
+        15.229958,
+        13.94525,
+        14.45775,
+        14.62575,
+        18.660458,
+        14.594708,
+        13.332708
+      ],
+      "branchcert_official": [
+        237.712583,
+        242.622083,
+        250.730083,
+        237.836958,
+        257.223333,
+        243.93975,
+        236.310916
+      ],
+      "prepared_python": [
+        3.617625,
+        3.405875,
+        3.288583,
+        3.194208,
+        3.073042,
+        3.23575,
+        3.038334
+      ]
+    },
+    "median_ms": {
+      "session": 9.677041,
+      "separate_cli": 852.056709,
+      "known_batch": 14.594708,
+      "branchcert_official": 242.622083,
+      "prepared_python": 3.23575
+    },
+    "speedup_vs": {
+      "session": 1.0,
+      "separate_cli": 88.04930236422477,
+      "known_batch": 1.5081787914301492,
+      "branchcert_official": 25.07192880550987,
+      "prepared_python": 0.3343739062384876
+    },
+    "scope": "One overall timing per 64 requests. Every method starts with the full table in JSON. Session includes startup, one initialization, and synchronous request/reply for each pair. Separate CLI starts and reloads the table each time. Known-batch CLI gets all pairs up front in one request. BranchCert's official repeated qualifier and the prepared Python frontier both run in-process, decode and prepare the raw table once, with no IPC. No new model scores."
+  },
+  "synthetic_sparse": {
+    "candidates": 2048,
+    "distinct_requests": 16384,
+    "summary_median_ms": {
+      "previous": {
+        "index_build_ms": 0.541542,
+        "scan_build_ms": 1.5245,
+        "requests": {
+          "1": {
+            "index_ms": 0.021333,
+            "scan_ms": 0.00020800000000000001,
+            "index_total_ms": 0.562959,
+            "scan_total_ms": 1.52475
+          },
+          "256": {
+            "index_ms": 1.26825,
+            "scan_ms": 0.010917000000000001,
+            "index_total_ms": 1.816125,
+            "scan_total_ms": 1.535625
+          },
+          "16384": {
+            "index_ms": 78.56141699999999,
+            "scan_ms": 0.583917,
+            "index_total_ms": 79.082167,
+            "scan_total_ms": 2.108417
+          }
+        }
+      },
+      "current": {
+        "index_build_ms": 0.654375,
+        "scan_build_ms": 1.576291,
+        "requests": {
+          "1": {
+            "index_ms": 0.0006670000000000001,
+            "scan_ms": 0.000125,
+            "index_total_ms": 0.655042,
+            "scan_total_ms": 1.576499
+          },
+          "256": {
+            "index_ms": 0.017041,
+            "scan_ms": 0.008042,
+            "index_total_ms": 0.671583,
+            "scan_total_ms": 1.584583
+          },
+          "16384": {
+            "index_ms": 0.9925419999999999,
+            "scan_ms": 0.3995,
+            "index_total_ms": 1.6450839999999998,
+            "scan_total_ms": 1.9741240000000002
+          }
+        }
+      }
+    },
+    "speedup": {
+      "1": {
+        "vs_previous_hot": 31.98350824587706,
+        "vs_previous_with_build": 0.8594242811911297,
+        "vs_prepared_scan_hot": 0.1874062968515742,
+        "vs_scan_with_build": 2.406714378619997
+      },
+      "256": {
+        "vs_previous_hot": 74.42344932809108,
+        "vs_previous_with_build": 2.7042450449162647,
+        "vs_prepared_scan_hot": 0.47192066193298515,
+        "vs_scan_with_build": 2.3594745548949274
+      },
+      "16384": {
+        "vs_previous_hot": 79.15173060686601,
+        "vs_previous_with_build": 48.07181092272492,
+        "vs_prepared_scan_hot": 0.40250185886340334,
+        "vs_scan_with_build": 1.2000141026233313
+      }
+    },
+    "samples": {
+      "previous": [
+        {
+          "index_build_ms": 0.5721670000000001,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.021333,
+              "index_total_ms": 0.5935000000000001,
+              "scan_ms": 0.000334,
+              "scan_total_ms": 1.9825840000000001
+            },
+            {
+              "count": 256,
+              "index_ms": 1.256292,
+              "index_total_ms": 1.828459,
+              "scan_ms": 0.012,
+              "scan_total_ms": 1.99425
+            },
+            {
+              "count": 16384,
+              "index_ms": 81.214375,
+              "index_total_ms": 81.786542,
+              "scan_ms": 0.576708,
+              "scan_total_ms": 2.558958
+            }
+          ],
+          "scan_build_ms": 1.98225
+        },
+        {
+          "index_build_ms": 0.5393340000000001,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.020874999999999998,
+              "index_total_ms": 0.5602090000000001,
+              "scan_ms": 0.000167,
+              "scan_total_ms": 1.8287090000000001
+            },
+            {
+              "count": 256,
+              "index_ms": 1.244834,
+              "index_total_ms": 1.7841680000000002,
+              "scan_ms": 0.010708,
+              "scan_total_ms": 1.83925
+            },
+            {
+              "count": 16384,
+              "index_ms": 78.616167,
+              "index_total_ms": 79.155501,
+              "scan_ms": 0.574958,
+              "scan_total_ms": 2.4035
+            }
+          ],
+          "scan_build_ms": 1.8285420000000001
+        },
+        {
+          "index_build_ms": 0.5912499999999999,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.021333,
+              "index_total_ms": 0.612583,
+              "scan_ms": 0.00020800000000000001,
+              "scan_total_ms": 1.578167
+            },
+            {
+              "count": 256,
+              "index_ms": 1.388083,
+              "index_total_ms": 1.979333,
+              "scan_ms": 0.011250000000000001,
+              "scan_total_ms": 1.589209
+            },
+            {
+              "count": 16384,
+              "index_ms": 78.46775000000001,
+              "index_total_ms": 79.05900000000001,
+              "scan_ms": 0.589375,
+              "scan_total_ms": 2.1673340000000003
+            }
+          ],
+          "scan_build_ms": 1.5779590000000001
+        },
+        {
+          "index_build_ms": 0.52075,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.020625,
+              "index_total_ms": 0.541375,
+              "scan_ms": 0.000125,
+              "scan_total_ms": 1.425375
+            },
+            {
+              "count": 256,
+              "index_ms": 1.209,
+              "index_total_ms": 1.7297500000000001,
+              "scan_ms": 0.010332999999999998,
+              "scan_total_ms": 1.435583
+            },
+            {
+              "count": 16384,
+              "index_ms": 78.56141699999999,
+              "index_total_ms": 79.082167,
+              "scan_ms": 0.625792,
+              "scan_total_ms": 2.0510420000000003
+            }
+          ],
+          "scan_build_ms": 1.4252500000000001
+        },
+        {
+          "index_build_ms": 0.541542,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.021417,
+              "index_total_ms": 0.562959,
+              "scan_ms": 0.00025,
+              "scan_total_ms": 1.52475
+            },
+            {
+              "count": 256,
+              "index_ms": 1.274583,
+              "index_total_ms": 1.816125,
+              "scan_ms": 0.011125,
+              "scan_total_ms": 1.535625
+            },
+            {
+              "count": 16384,
+              "index_ms": 78.626125,
+              "index_total_ms": 79.16766700000001,
+              "scan_ms": 0.583917,
+              "scan_total_ms": 2.108417
+            }
+          ],
+          "scan_build_ms": 1.5245
+        },
+        {
+          "index_build_ms": 0.5435,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.021916,
+              "index_total_ms": 0.565416,
+              "scan_ms": 0.00025,
+              "scan_total_ms": 1.4558330000000002
+            },
+            {
+              "count": 256,
+              "index_ms": 1.26825,
+              "index_total_ms": 1.81175,
+              "scan_ms": 0.010832999999999999,
+              "scan_total_ms": 1.4664160000000002
+            },
+            {
+              "count": 16384,
+              "index_ms": 77.744208,
+              "index_total_ms": 78.287708,
+              "scan_ms": 0.599542,
+              "scan_total_ms": 2.0551250000000003
+            }
+          ],
+          "scan_build_ms": 1.455583
+        },
+        {
+          "index_build_ms": 0.5319590000000001,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.02075,
+              "index_total_ms": 0.5527090000000001,
+              "scan_ms": 0.000125,
+              "scan_total_ms": 1.435042
+            },
+            {
+              "count": 256,
+              "index_ms": 1.3191249999999999,
+              "index_total_ms": 1.851084,
+              "scan_ms": 0.010917000000000001,
+              "scan_total_ms": 1.445834
+            },
+            {
+              "count": 16384,
+              "index_ms": 77.871709,
+              "index_total_ms": 78.403668,
+              "scan_ms": 0.570917,
+              "scan_total_ms": 2.005834
+            }
+          ],
+          "scan_build_ms": 1.434917
+        }
+      ],
+      "current": [
+        {
+          "index_build_ms": 0.654375,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.0006670000000000001,
+              "index_total_ms": 0.655042,
+              "scan_ms": 0.000125,
+              "scan_total_ms": 1.4785409999999999
+            },
+            {
+              "count": 256,
+              "index_ms": 0.017207999999999998,
+              "index_total_ms": 0.671583,
+              "scan_ms": 0.008124999999999999,
+              "scan_total_ms": 1.486541
+            },
+            {
+              "count": 16384,
+              "index_ms": 1.03175,
+              "index_total_ms": 1.686125,
+              "scan_ms": 0.406042,
+              "scan_total_ms": 1.884458
+            }
+          ],
+          "scan_build_ms": 1.478416
+        },
+        {
+          "index_build_ms": 0.624875,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.000917,
+              "index_total_ms": 0.6257919999999999,
+              "scan_ms": 8.3e-05,
+              "scan_total_ms": 1.5921669999999999
+            },
+            {
+              "count": 256,
+              "index_ms": 0.016333,
+              "index_total_ms": 0.641208,
+              "scan_ms": 0.007791,
+              "scan_total_ms": 1.599875
+            },
+            {
+              "count": 16384,
+              "index_ms": 0.8948750000000001,
+              "index_total_ms": 1.5197500000000002,
+              "scan_ms": 0.393292,
+              "scan_total_ms": 1.9853759999999998
+            }
+          ],
+          "scan_build_ms": 1.5920839999999998
+        },
+        {
+          "index_build_ms": 0.652542,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.000583,
+              "index_total_ms": 0.653125,
+              "scan_ms": 0.00025,
+              "scan_total_ms": 1.7872910000000002
+            },
+            {
+              "count": 256,
+              "index_ms": 0.017042,
+              "index_total_ms": 0.669584,
+              "scan_ms": 0.007958999999999999,
+              "scan_total_ms": 1.7950000000000002
+            },
+            {
+              "count": 16384,
+              "index_ms": 0.9925419999999999,
+              "index_total_ms": 1.6450839999999998,
+              "scan_ms": 0.446125,
+              "scan_total_ms": 2.233166
+            }
+          ],
+          "scan_build_ms": 1.787041
+        },
+        {
+          "index_build_ms": 0.622375,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.000584,
+              "index_total_ms": 0.622959,
+              "scan_ms": 4.2e-05,
+              "scan_total_ms": 1.525292
+            },
+            {
+              "count": 256,
+              "index_ms": 0.016458,
+              "index_total_ms": 0.638833,
+              "scan_ms": 0.00775,
+              "scan_total_ms": 1.533
+            },
+            {
+              "count": 16384,
+              "index_ms": 1.083458,
+              "index_total_ms": 1.7058330000000002,
+              "scan_ms": 0.393292,
+              "scan_total_ms": 1.918542
+            }
+          ],
+          "scan_build_ms": 1.52525
+        },
+        {
+          "index_build_ms": 0.7291249999999999,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.00075,
+              "index_total_ms": 0.7298749999999999,
+              "scan_ms": 0.00025,
+              "scan_total_ms": 1.6162500000000002
+            },
+            {
+              "count": 256,
+              "index_ms": 0.017042,
+              "index_total_ms": 0.7461669999999999,
+              "scan_ms": 0.008042,
+              "scan_total_ms": 1.6240420000000002
+            },
+            {
+              "count": 16384,
+              "index_ms": 0.874625,
+              "index_total_ms": 1.6037499999999998,
+              "scan_ms": 0.3995,
+              "scan_total_ms": 2.0155000000000003
+            }
+          ],
+          "scan_build_ms": 1.616
+        },
+        {
+          "index_build_ms": 0.6603340000000001,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.000584,
+              "index_total_ms": 0.6609180000000001,
+              "scan_ms": 0.000125,
+              "scan_total_ms": 1.529833
+            },
+            {
+              "count": 256,
+              "index_ms": 0.017041,
+              "index_total_ms": 0.6773750000000001,
+              "scan_ms": 0.008334,
+              "scan_total_ms": 1.5380420000000001
+            },
+            {
+              "count": 16384,
+              "index_ms": 0.9954160000000001,
+              "index_total_ms": 1.6557500000000003,
+              "scan_ms": 0.412,
+              "scan_total_ms": 1.941708
+            }
+          ],
+          "scan_build_ms": 1.529708
+        },
+        {
+          "index_build_ms": 0.688542,
+          "requests": [
+            {
+              "count": 1,
+              "index_ms": 0.000791,
+              "index_total_ms": 0.689333,
+              "scan_ms": 0.00020800000000000001,
+              "scan_total_ms": 1.576499
+            },
+            {
+              "count": 256,
+              "index_ms": 0.016875,
+              "index_total_ms": 0.705417,
+              "scan_ms": 0.008291999999999999,
+              "scan_total_ms": 1.584583
+            },
+            {
+              "count": 16384,
+              "index_ms": 0.936417,
+              "index_total_ms": 1.624959,
+              "scan_ms": 0.397833,
+              "scan_total_ms": 1.9741240000000002
+            }
+          ],
+          "scan_build_ms": 1.576291
+        }
+      ]
+    },
+    "scope": "Synthetic one-round complete panel. Each distinct request returns one first-qualifying candidate. Data construction and JSON parsing excluded for all three in-process Rust paths. Setup starts with the same decoded table. The scalar control precomputes raw count deltas. Each candidate's two 2048-cell rows have deterministic permuted success counts. Priorities are lexicographic. Thresholds traverse a permuted 128x128 lattice including extremes. Every run checks every winner against the direct scan. Includes separate cold setup and setup-plus-query medians for 1, 256 and 16384 requests."
+  }
+}

@@ -1,5 +1,6 @@
 mod search_io;
 mod selftest;
+mod sweep_session;
 
 use perfit_rsi::{
     confirmation_units_digest, evaluate, evaluate_detailed, evaluate_study, interval_report, parse,
@@ -11,7 +12,7 @@ use std::{
     process::ExitCode,
 };
 
-const HELP: &str = "rsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE]\nrsi review-gate FILE|- [--profiles FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi error-target FILE|-\nrsi ensemble FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
+const HELP: &str = "rsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE]\nrsi review-gate FILE|- [--profiles FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi error-target FILE|-\nrsi ensemble FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi sweep-session\nrsi heldout FILE|-\nrsi scoped-route FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
 
 fn file(path: &str) -> Result<Value, String> {
     parse(&fs::read_to_string(path).map_err(|error| format!("{path}: {error}"))?)
@@ -45,11 +46,12 @@ fn run(args: &[String]) -> Result<u8, String> {
             );
             return Ok(0);
         }
+        "sweep-session" if args.len() == 1 => return sweep_session::run(),
         "search" if args.len() == 1 => return search_io::run(false, false),
         "search-session" if args.len() == 1 => return search_io::run(true, false),
         "search-session-batch" if args.len() == 1 => return search_io::run(true, true),
         "evaluate" | "review" | "review-gate" | "study" | "roster" | "screen" | "sweep"
-        | "ensemble" | "error-target" => (),
+        | "ensemble" | "error-target" | "heldout" | "scoped-route" => (),
         _ => return Err(HELP.to_string()),
     }
     let mut path = None;
@@ -91,6 +93,20 @@ fn run(args: &[String]) -> Result<u8, String> {
         let (ready, report) = perfit_rsi::review_gate(&doc, manifest.as_ref())?;
         println!("{report}");
         return Ok(u8::from(!ready));
+    }
+    if action == "scoped-route" {
+        if manifest.is_some() {
+            return Err("scoped-route does not take a profile".into());
+        }
+        println!("{}", perfit_rsi::scoped_route_document(&doc)?);
+        return Ok(0);
+    }
+    if action == "heldout" {
+        if manifest.is_some() {
+            return Err("heldout does not take a profile".into());
+        }
+        println!("{}", perfit_rsi::heldout_document(&doc)?);
+        return Ok(0);
     }
     if action == "ensemble" {
         if manifest.is_some() {

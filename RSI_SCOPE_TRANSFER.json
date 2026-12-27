@@ -1,0 +1,430 @@
+{
+  "schema": "perfit-scope-transfer/v1",
+  "source_revision": "f418b116db00b065c2aea046518d8fcf74d39872",
+  "archive_sha256": {
+    "model_outputs_claude-3-5-sonnet-20241022_5shots.json.zip": "22c6e8b47fe76212bec6c1e96c52d9a447e90a15874d76f1e3e20c4404a39867",
+    "model_outputs_gemini-1.5-pro-002_5shots.zip": "7d95c116e999dc15012d753e871bbbc8fd4e74b9feb49b992ea55247576af370",
+    "model_outputs_gpt-4o-2024-08-06_5shots.zip": "dd48813a4bc40286a2d1c7aa42d288dac9a2b576bbb7b98bd8901f2556b1e9cf",
+    "model_outputs_gemini-3.1-pro_5-shots.zip": "e396a355dbff60c2dce377d2f7f6b6c21421ce5abe88ea4b5286a7c712517ed5"
+  },
+  "runtime": "rsi 0.9.0",
+  "script_sha256": "4aba3392f43766b36ecb928e2ab12f45c62503daa88cce70a38e54f785bb047e",
+  "protocol": {
+    "development_subjects": [
+      "business",
+      "economics"
+    ],
+    "holdout_subject": "law",
+    "members": [
+      "Claude-3.5-Sonnet-20241022",
+      "Gemini-1.5-Pro-002",
+      "GPT-4o-2024-08-06",
+      "Gemini-3.1-Pro"
+    ],
+    "scope": "Equality pattern of the four submitted answers, with an explicit abstention token.",
+    "development_regression_cap": "floor(development cases / 100)",
+    "unseen_pattern": "return the strongest member on all development cases",
+    "design": "Subject, four members, primary comparison, and cap fixed before scoring law. One retrospective fixed benchmark. Required-answer abstentions count as errors."
+  },
+  "original_three_coverage": {
+    "fit": {
+      "subjects": {
+        "business": 789,
+        "economics": 844
+      },
+      "question_count": 1633,
+      "published_model_rows": {
+        "Claude-3.5-Sonnet-20241022": 1633,
+        "Gemini-1.5-Pro-002": 1629,
+        "GPT-4o-2024-08-06": 1633
+      },
+      "invalid_or_missing_predictions": {
+        "Claude-3.5-Sonnet-20241022": 0,
+        "Gemini-1.5-Pro-002": 10,
+        "GPT-4o-2024-08-06": 15
+      }
+    },
+    "test": {
+      "subjects": {
+        "law": 1101
+      },
+      "question_count": 1101,
+      "published_model_rows": {
+        "Claude-3.5-Sonnet-20241022": 1101,
+        "Gemini-1.5-Pro-002": 1101,
+        "GPT-4o-2024-08-06": 1101
+      },
+      "invalid_or_missing_predictions": {
+        "Claude-3.5-Sonnet-20241022": 1,
+        "Gemini-1.5-Pro-002": 0,
+        "GPT-4o-2024-08-06": 0
+      }
+    }
+  },
+  "fourth_alignment": {
+    "fit": {
+      "aligned": 1633,
+      "reference_rows": 1633,
+      "unique_prompts_and_options": 1633,
+      "fourth_valid_predictions": 1633
+    },
+    "test": {
+      "aligned": 1036,
+      "changed_task_at_same_id": 64,
+      "missing_id": 1,
+      "reference_rows": 1101,
+      "unique_prompts_and_options": 1037,
+      "fourth_valid_predictions": 1035
+    }
+  },
+  "alignment_rule": "Original ID, subject, prompt, ordered options and key must agree. A modified or missing fourth record is unavailable on the original task. No pooling duplicates. Separately score the complete four-response subset. Unavailability is not a model failure.",
+  "anchor": "Gemini-3.1-Pro",
+  "development_policy": {
+    "baseline_id": "Gemini-3.1-Pro",
+    "fixes": 0,
+    "max_regressions": 16,
+    "net_fixes": 0,
+    "regressions": 0,
+    "role": "development_selection_only",
+    "scopes": [
+      {
+        "cases": 1,
+        "fixes": 0,
+        "id": "0/-/-/0",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 1,
+        "fixes": 0,
+        "id": "0/-/-/1",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 2,
+        "fixes": 0,
+        "id": "0/-/0/0",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 1,
+        "fixes": 0,
+        "id": "0/-/0/1",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 2,
+        "fixes": 0,
+        "id": "0/-/1/0",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 1,
+        "fixes": 0,
+        "id": "0/-/1/1",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 2,
+        "fixes": 0,
+        "id": "0/-/1/2",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 3,
+        "fixes": 0,
+        "id": "0/0/-/0",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 1217,
+        "fixes": 0,
+        "id": "0/0/0/0",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 49,
+        "fixes": 0,
+        "id": "0/0/0/1",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 64,
+        "fixes": 0,
+        "id": "0/0/1/0",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 13,
+        "fixes": 0,
+        "id": "0/0/1/1",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 16,
+        "fixes": 0,
+        "id": "0/0/1/2",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 2,
+        "fixes": 0,
+        "id": "0/1/-/0",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 1,
+        "fixes": 0,
+        "id": "0/1/-/1",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 7,
+        "fixes": 0,
+        "id": "0/1/-/2",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 73,
+        "fixes": 0,
+        "id": "0/1/0/0",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 19,
+        "fixes": 0,
+        "id": "0/1/0/1",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 13,
+        "fixes": 0,
+        "id": "0/1/0/2",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 32,
+        "fixes": 0,
+        "id": "0/1/1/0",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 44,
+        "fixes": 0,
+        "id": "0/1/1/1",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 8,
+        "fixes": 0,
+        "id": "0/1/1/2",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 18,
+        "fixes": 0,
+        "id": "0/1/2/0",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 21,
+        "fixes": 0,
+        "id": "0/1/2/1",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 9,
+        "fixes": 0,
+        "id": "0/1/2/2",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      },
+      {
+        "cases": 14,
+        "fixes": 0,
+        "id": "0/1/2/3",
+        "regressions": 0,
+        "selected_id": "Gemini-3.1-Pro"
+      }
+    ]
+  },
+  "cases_in_unseen_patterns": 67,
+  "holdout_cases": 1101,
+  "no_member_correct": 104,
+  "single_vs_scoped": {
+    "both_correct": 888,
+    "both_wrong": 213,
+    "broken": 0,
+    "candidate": "scoped",
+    "candidate_error_rate": 0.19346049046321526,
+    "candidate_errors": 213,
+    "cases": 1101,
+    "confidence": null,
+    "design": "fixed_benchmark",
+    "fixed": 0,
+    "maximum_candidate_errors": 4,
+    "observed_error_ratio": 1.0,
+    "observed_target_met": false,
+    "reference": "Gemini-3.1-Pro",
+    "reference_error_rate": 0.19346049046321526,
+    "reference_errors": 213,
+    "schema": "perfit-rsi-error-target-result/v1",
+    "target_factor": 50
+  },
+  "single_vs_unbounded": {
+    "both_correct": 888,
+    "both_wrong": 213,
+    "broken": 0,
+    "candidate": "uncapped-scope-selection",
+    "candidate_error_rate": 0.19346049046321526,
+    "candidate_errors": 213,
+    "cases": 1101,
+    "confidence": null,
+    "design": "fixed_benchmark",
+    "fixed": 0,
+    "maximum_candidate_errors": 4,
+    "observed_error_ratio": 1.0,
+    "observed_target_met": false,
+    "reference": "Gemini-3.1-Pro",
+    "reference_error_rate": 0.19346049046321526,
+    "reference_errors": 213,
+    "schema": "perfit-rsi-error-target-result/v1",
+    "target_factor": 50
+  },
+  "single_vs_weighted": {
+    "both_correct": 754,
+    "both_wrong": 144,
+    "broken": 134,
+    "candidate": "weighted",
+    "candidate_error_rate": 0.2524977293369664,
+    "candidate_errors": 278,
+    "cases": 1101,
+    "confidence": null,
+    "design": "fixed_benchmark",
+    "fixed": 69,
+    "maximum_candidate_errors": 4,
+    "observed_error_ratio": 1.3051643192488263,
+    "observed_target_met": false,
+    "reference": "Gemini-3.1-Pro",
+    "reference_error_rate": 0.19346049046321526,
+    "reference_errors": 213,
+    "schema": "perfit-rsi-error-target-result/v1",
+    "target_factor": 50
+  },
+  "fallback_vs_scoped": {
+    "both_correct": 888,
+    "both_wrong": 171,
+    "broken": 42,
+    "candidate": "scoped",
+    "candidate_error_rate": 0.19346049046321526,
+    "candidate_errors": 213,
+    "cases": 1101,
+    "confidence": null,
+    "design": "fixed_benchmark",
+    "fixed": 0,
+    "maximum_candidate_errors": 3,
+    "observed_error_ratio": 1.2456140350877194,
+    "observed_target_met": false,
+    "reference": "first-available-calibration-member",
+    "reference_error_rate": 0.1553133514986376,
+    "reference_errors": 171,
+    "schema": "perfit-rsi-error-target-result/v1",
+    "target_factor": 50
+  },
+  "weighted_vs_scoped": {
+    "both_correct": 754,
+    "both_wrong": 144,
+    "broken": 69,
+    "candidate": "scoped",
+    "candidate_error_rate": 0.19346049046321526,
+    "candidate_errors": 213,
+    "cases": 1101,
+    "confidence": null,
+    "design": "fixed_benchmark",
+    "fixed": 134,
+    "maximum_candidate_errors": 5,
+    "observed_error_ratio": 0.7661870503597122,
+    "observed_target_met": false,
+    "reference": "weighted",
+    "reference_error_rate": 0.2524977293369664,
+    "reference_errors": 278,
+    "schema": "perfit-rsi-error-target-result/v1",
+    "target_factor": 50
+  },
+  "complete_panel": {
+    "cases": 1034,
+    "single_vs_scoped": {
+      "both_correct": 887,
+      "both_wrong": 147,
+      "broken": 0,
+      "candidate": "scoped",
+      "candidate_error_rate": 0.14216634429400388,
+      "candidate_errors": 147,
+      "cases": 1034,
+      "confidence": null,
+      "design": "fixed_benchmark",
+      "fixed": 0,
+      "maximum_candidate_errors": 2,
+      "observed_error_ratio": 1.0,
+      "observed_target_met": false,
+      "reference": "Gemini-3.1-Pro",
+      "reference_error_rate": 0.14216634429400388,
+      "reference_errors": 147,
+      "schema": "perfit-rsi-error-target-result/v1",
+      "target_factor": 50
+    },
+    "single_vs_weighted": {
+      "both_correct": 753,
+      "both_wrong": 120,
+      "broken": 134,
+      "candidate": "weighted",
+      "candidate_error_rate": 0.24564796905222436,
+      "candidate_errors": 254,
+      "cases": 1034,
+      "confidence": null,
+      "design": "fixed_benchmark",
+      "fixed": 27,
+      "maximum_candidate_errors": 2,
+      "observed_error_ratio": 1.727891156462585,
+      "observed_target_met": false,
+      "reference": "Gemini-3.1-Pro",
+      "reference_error_rate": 0.14216634429400388,
+      "reference_errors": 147,
+      "schema": "perfit-rsi-error-target-result/v1",
+      "target_factor": 50
+    },
+    "no_member_correct": 91
+  },
+  "fallback_control": "Additional diagnostic after detecting archive mismatches. Query members in decreasing calibration success order until one returns a valid answer.",
+  "response_slots": {
+    "single": 1101,
+    "scoped_with_all_members": 4404,
+    "scoped_with_constant_route_shortcut": 1101,
+    "first_available": 1167,
+    "full_weighted": 4404,
+    "online_model_calls": 0
+  }
+}

@@ -1,4 +1,4 @@
-"""Reproduce the three published answer-quality reports from content-pinned inputs."""
+"""Reproduce the published answer-quality reports from content-pinned inputs."""
 import argparse
 import json
 import sys
@@ -6,6 +6,7 @@ from pathlib import Path
 
 from benchmark_additional_evidence import ARCHIVES4, compare as additional_report
 from benchmark_answer_quality import run as answer_report
+from benchmark_scope_transfer import replay as scope_report
 from compare_answer_gates import compare as gate_report
 from native_rsi import EXPECTED_VERSION, verified_native
 
@@ -23,6 +24,7 @@ def verify(binary, cache, fetch):
         ("RSI_ANSWER_QUALITY.json", answer_report),
         ("RSI_ADDITIONAL_EVIDENCE.json", additional_report),
         ("RSI_ANSWER_GATE_COMPARISON.json", gate_report),
+        ("RSI_SCOPE_TRANSFER.json", scope_report),
     ]
     matched = []
     for filename, replay in reports:

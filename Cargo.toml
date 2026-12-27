@@ -1,6 +1,6 @@
 [package]
 name = "perfit-rsi"
-version = "0.8.0"
+version = "0.9.0"
 edition = "2021"
 description = "Offline paired evaluation and held-out selection of agent strategies"
 readme = "README.md"
@@ -8,8 +8,24 @@ repository = "https://github.com/jamessfbay/PERFITRSI"
 include = [
     "Cargo.toml",
     "Cargo.lock",
+    "rsi",
     "README.md",
     "ADOPTION.md",
+    "RSI_ENGINE_COMPARISON.md",
+    "RECURRING_SWEEP.md",
+    "HELDOUT_SCORING.md",
+    "SCOPED_ROUTING.md",
+    "RSI_SWEEP_0_9.json",
+    "RSI_RECURRING_SWEEP.json",
+    "RSI_HELDOUT_BENCHMARK.json",
+    "RSI_SCOPED_ROUTING.json",
+    "RSI_SCOPE_TRANSFER.json",
+    "scripts/benchmark_heldout.py",
+    "scripts/benchmark_recurring_sweep.py",
+    "scripts/benchmark_scoped_routes.py",
+    "scripts/benchmark_scope_transfer.py",
+    "examples/benchmark_recurring_sweep.rs",
+    "examples/scoped_route_timing.rs",
     "BATCH_PREFLIGHT.md",
     "scripts/native_rsi.py",
     "scripts/check_target.py",

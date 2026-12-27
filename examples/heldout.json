@@ -1,0 +1,16 @@
+{
+  "schema": "perfit-rsi-heldout/v1",
+  "metric": "gap_closed",
+  "candidate": "routing-v2",
+  "split_id": "reserved-support-panel",
+  "attempts_per_task": 2,
+  "budget_bps": [5000, 10000],
+  "tasks": [
+    {"id":"ticket-accuracy","baseline":0.5,"best":1,"time_limit":100,"compute_limit":200},
+    {"id":"route-loss","baseline":4,"best":0,"time_limit":20,"compute_limit":100}
+  ],
+  "results": {
+    "ticket-accuracy":[{"status":"scored","raw":0.75,"time_used":50,"compute_used":100},{"status":"invalid"}],
+    "route-loss":[{"status":"refused"},{"status":"scored","raw":2,"time_used":15,"compute_used":100}]
+  }
+}
