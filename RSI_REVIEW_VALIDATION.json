@@ -1,0 +1,159 @@
+{
+  "schema": "perfit-review-validation/v1",
+  "branchcert_revision": "fb1c9c1897dcd2ec8a951029291c674380f4cbc2",
+  "branchcert_development": {
+    "candidate_comparisons": 384,
+    "four_cell_counts_verified": 384,
+    "legacy_results_preserved": 384,
+    "primary_5pct_passed": 4,
+    "verdicts": {
+      "insufficient_evidence": 384
+    }
+  },
+  "fresh_holdout_descriptive": [
+    {
+      "chain": "v3-math35-n1500-s01",
+      "n": 500,
+      "improved": 42,
+      "regressed": 28,
+      "absolute_gain": 0.028,
+      "primary_gate": false,
+      "legacy_interval_95": [
+        -0.09347229238166103,
+        0.14947229238166104
+      ],
+      "paired_interval_95": [
+        -0.014558827379328846,
+        0.08203002500737987
+      ],
+      "method": "paired_discordance_clopper_pearson_bonferroni_fixed_n"
+    },
+    {
+      "chain": "v3-math35-n1500-s02",
+      "n": 500,
+      "improved": 0,
+      "regressed": 0,
+      "absolute_gain": 0.0,
+      "primary_gate": false,
+      "legacy_interval_95": [
+        -0.12147229238166103,
+        0.12147229238166103
+      ],
+      "paired_interval_95": [
+        -0.008725760901597823,
+        0.008725760901597823
+      ],
+      "method": "paired_discordance_clopper_pearson_bonferroni_fixed_n"
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s03",
+      "n": 500,
+      "improved": 40,
+      "regressed": 24,
+      "absolute_gain": 0.032,
+      "primary_gate": false,
+      "legacy_interval_95": [
+        -0.08947229238166103,
+        0.15347229238166105
+      ],
+      "paired_interval_95": [
+        -0.007436330724572633,
+        0.08511298944652591
+      ],
+      "method": "paired_discordance_clopper_pearson_bonferroni_fixed_n"
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s04",
+      "n": 500,
+      "improved": 44,
+      "regressed": 16,
+      "absolute_gain": 0.056,
+      "primary_gate": true,
+      "legacy_interval_95": [
+        -0.06547229238166102,
+        0.17747229238166104
+      ],
+      "paired_interval_95": [
+        0.015226852231936466,
+        0.10994039409165098
+      ],
+      "method": "paired_discordance_clopper_pearson_bonferroni_fixed_n"
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s05",
+      "n": 500,
+      "improved": 38,
+      "regressed": 19,
+      "absolute_gain": 0.038,
+      "primary_gate": false,
+      "legacy_interval_95": [
+        -0.08347229238166104,
+        0.15947229238166102
+      ],
+      "paired_interval_95": [
+        0.001786983308495172,
+        0.08992066821059758
+      ],
+      "method": "paired_discordance_clopper_pearson_bonferroni_fixed_n"
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s06",
+      "n": 500,
+      "improved": 78,
+      "regressed": 9,
+      "absolute_gain": 0.138,
+      "primary_gate": true,
+      "legacy_interval_95": [
+        0.01652770761833898,
+        0.25947229238166103
+      ],
+      "paired_interval_95": [
+        0.08252964294780019,
+        0.19689199422990242
+      ],
+      "method": "paired_discordance_clopper_pearson_bonferroni_fixed_n"
+    }
+  ],
+  "bi_synthetic": {
+    "holdout_sha256": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f",
+    "verdict": "insufficient_evidence",
+    "diagnostics": {
+      "absolute_gain": 0.09090909090909091,
+      "baseline_successes": 8,
+      "candidate_successes": 9,
+      "comparable_pairs": 11,
+      "counts": {
+        "both_failed": 1,
+        "both_passed": 7,
+        "improved": 2,
+        "regressed": 1
+      },
+      "interval_95": {
+        "lower": -0.5632245365970683,
+        "method": "paired_discordance_clopper_pearson_bonferroni_fixed_n",
+        "upper": 0.6434742292476149
+      },
+      "net_fixes": 1,
+      "primary_gain_gate_met": true,
+      "primary_gate_attainable": true,
+      "primary_gate_required_net_fixes": 1,
+      "primary_metric": "correct_handoff",
+      "relative_gain": 0.125,
+      "role": "descriptive_only",
+      "total_pairs": 11
+    }
+  },
+  "bi_injected_controls": {
+    "missing_one_primary": "insufficient_evidence",
+    "missing_primary_plus_contract_failure": "reject"
+  },
+  "input_sha256": {
+    "sigma-chain-fresh-heldout-20260925.json": "6ed67d53aa0e8ebef89041ab6383949e2623a9b3388453259161d9365ebb0879",
+    "v3-math35-n1500-s01.json": "28f9d23493d9ead454931ab0fa596c2cb7af0086097d6282543b90fdc916eb5f",
+    "v3-math35-n1500-s02.json": "dc31da57ebb1fd2b8b026e4073d978f5b8b1240dbe3d15a39fbbaa08ecd4d8bb",
+    "v3-math35-n1500-t8192-s03.json": "731a4738e2cde76d54df3c3b9f6a9652c410be1ec991797016d20005503f6cab",
+    "v3-math35-n1500-t8192-s04.json": "746d3bcbf3dc5a45ca15de0cd0dbe576d230a048147e6a0ec57bc546fb9eb2ee",
+    "v3-math35-n1500-t8192-s05.json": "4867049cac88f1411532fe66c623f4c88954218610e6b0b7ad6ae4b6f0a556c4",
+    "v3-math35-n1500-t8192-s06.json": "0aa81906d13d09e90fcf572cb1cd8d1b14ab6179ad14e7d1422c819feead10bf"
+  }
+}

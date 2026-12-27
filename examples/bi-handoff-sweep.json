@@ -1,0 +1,47 @@
+{
+  "schema": "perfit-rsi-sweep/v1",
+  "tables": {
+    "schema": "perfit-rsi-score-tables/v1",
+    "rounds": [
+      {
+        "id": "bi-handoff-holdout-A-4df047e",
+        "requirements": {
+          "required": 0,
+          "control": 0
+        },
+        "table": {
+          "parent": {
+            "required": "10011101111",
+            "control": "10011101111"
+          },
+          "B": {
+            "required": "11100110111",
+            "control": "11111111111"
+          },
+          "C": {
+            "required": "11111100111",
+            "control": "11111101111"
+          }
+        }
+      }
+    ]
+  },
+  "thresholds": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      1,
+      1
+    ]
+  ]
+}

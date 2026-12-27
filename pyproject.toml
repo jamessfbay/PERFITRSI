@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "perfit-rsi"
+version = "0.2.0"
+description = "Offline paired strategy evaluation and held-out candidate selection"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+rsi = "perfit_rsi.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

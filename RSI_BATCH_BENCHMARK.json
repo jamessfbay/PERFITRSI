@@ -1,0 +1,45 @@
+{
+  "schema": "perfit-host-batch-benchmark/v1",
+  "host": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "branchcert_revision": "fb1c9c1897dcd2ec8a951029291c674380f4cbc2",
+  "batch_size": 32,
+  "versions": {
+    "scalar": "rsi 0.5.0",
+    "batched": "rsi 0.6.0"
+  },
+  "method": "preloaded fixed tables, separate engine process per chain, one trace warmup and five alternating timed runs; no added latency",
+  "verification": {
+    "scalar": {
+      "rounds": 48,
+      "cells": 178439,
+      "host_calls": 178439,
+      "ordered_trace_sha256": "0940926188e8bd6b000c321fd8c46d4fddccccd1e0fe3ef669b4077d9a822936",
+      "seconds": 1.9713304159231484
+    },
+    "batched": {
+      "rounds": 48,
+      "cells": 178439,
+      "host_calls": 12238,
+      "ordered_trace_sha256": "0940926188e8bd6b000c321fd8c46d4fddccccd1e0fe3ef669b4077d9a822936",
+      "seconds": 0.3710392499342561
+    }
+  },
+  "seconds": {
+    "scalar": [
+      1.7066233330406249,
+      1.8924917909316719,
+      1.8430890003219247,
+      2.083268541842699,
+      2.1489133751019835
+    ],
+    "batched": [
+      0.26802537497133017,
+      0.2846708749420941,
+      0.3421689160168171,
+      0.29582554195076227,
+      0.2996362908743322
+    ]
+  },
+  "host_call_ratio": 14.580732145775453,
+  "elapsed_speedup": 6.397323836380097
+}

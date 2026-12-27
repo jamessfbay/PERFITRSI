@@ -1,0 +1,713 @@
+{
+  "schema": "perfit-query-cost/v1",
+  "branchcert_revision": "fb1c9c1897dcd2ec8a951029291c674380f4cbc2",
+  "rounds_verified": 48,
+  "exact_search": {
+    "parent_only_cells": 365241,
+    "prior_candidates_cells": 293112,
+    "prior_candidates_cached_cells": 227671,
+    "chain_history_cached_cells": 178439,
+    "full_cells": 1296000,
+    "author_exact_cells": 581241
+  },
+  "author_sequential": {
+    "sigma": {
+      "runs": 384,
+      "orders_per_round": 8,
+      "cells": 2401838,
+      "full_cells": 10368000,
+      "wrong": 0,
+      "first_candidate_matched": 384,
+      "decided": 384
+    },
+    "sigma_h_read_history": {
+      "runs": 384,
+      "orders_per_round": 8,
+      "cells": 2008938,
+      "full_cells": 10368000,
+      "wrong": 0,
+      "first_candidate_matched": 384,
+      "decided": 384
+    }
+  },
+  "per_chain": [
+    {
+      "chain": "v3-math35-n1500-s01",
+      "cached_cells": 41056,
+      "chain_history_cells": 33974,
+      "sigma_h_mean_cells": 39474.375
+    },
+    {
+      "chain": "v3-math35-n1500-s02",
+      "cached_cells": 39680,
+      "chain_history_cells": 30978,
+      "sigma_h_mean_cells": 39363.875
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s03",
+      "cached_cells": 42627,
+      "chain_history_cells": 30132,
+      "sigma_h_mean_cells": 38756.625
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s04",
+      "cached_cells": 34064,
+      "chain_history_cells": 25397,
+      "sigma_h_mean_cells": 33379.5
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s05",
+      "cached_cells": 40281,
+      "chain_history_cells": 31339,
+      "sigma_h_mean_cells": 43274.5
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s06",
+      "cached_cells": 29963,
+      "chain_history_cells": 26619,
+      "sigma_h_mean_cells": 56868.375
+    }
+  ],
+  "rounds": [
+    {
+      "chain": "v3-math35-n1500-s01",
+      "round": 1,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 13840,
+      "parent_only_cells": 8778,
+      "prior_candidates_cells": 6315,
+      "prior_candidates_cached_cells": 6315,
+      "chain_history_cached_cells": 6315
+    },
+    {
+      "chain": "v3-math35-n1500-s01",
+      "round": 2,
+      "first_qualifying": "c6",
+      "full_cells": 27000,
+      "author_exact_cells": 14122,
+      "parent_only_cells": 11510,
+      "prior_candidates_cells": 9964,
+      "prior_candidates_cached_cells": 8464,
+      "chain_history_cached_cells": 8004
+    },
+    {
+      "chain": "v3-math35-n1500-s01",
+      "round": 3,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 13113,
+      "parent_only_cells": 7832,
+      "prior_candidates_cells": 6255,
+      "prior_candidates_cached_cells": 4758,
+      "chain_history_cached_cells": 3857
+    },
+    {
+      "chain": "v3-math35-n1500-s01",
+      "round": 4,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 13546,
+      "parent_only_cells": 8768,
+      "prior_candidates_cells": 7267,
+      "prior_candidates_cached_cells": 5767,
+      "chain_history_cached_cells": 3899
+    },
+    {
+      "chain": "v3-math35-n1500-s01",
+      "round": 5,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12876,
+      "parent_only_cells": 7199,
+      "prior_candidates_cells": 5657,
+      "prior_candidates_cached_cells": 4157,
+      "chain_history_cached_cells": 2924
+    },
+    {
+      "chain": "v3-math35-n1500-s01",
+      "round": 6,
+      "first_qualifying": "c3",
+      "full_cells": 27000,
+      "author_exact_cells": 9747,
+      "parent_only_cells": 8080,
+      "prior_candidates_cells": 7626,
+      "prior_candidates_cached_cells": 4777,
+      "chain_history_cached_cells": 4048
+    },
+    {
+      "chain": "v3-math35-n1500-s01",
+      "round": 7,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 11888,
+      "parent_only_cells": 6464,
+      "prior_candidates_cells": 5059,
+      "prior_candidates_cached_cells": 3565,
+      "chain_history_cached_cells": 2459
+    },
+    {
+      "chain": "v3-math35-n1500-s01",
+      "round": 8,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 11267,
+      "parent_only_cells": 5734,
+      "prior_candidates_cells": 4753,
+      "prior_candidates_cached_cells": 3253,
+      "chain_history_cached_cells": 2468
+    },
+    {
+      "chain": "v3-math35-n1500-s02",
+      "round": 1,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 13054,
+      "parent_only_cells": 8103,
+      "prior_candidates_cells": 5733,
+      "prior_candidates_cached_cells": 5733,
+      "chain_history_cached_cells": 5733
+    },
+    {
+      "chain": "v3-math35-n1500-s02",
+      "round": 2,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 13218,
+      "parent_only_cells": 8733,
+      "prior_candidates_cells": 6731,
+      "prior_candidates_cached_cells": 5231,
+      "chain_history_cached_cells": 4443
+    },
+    {
+      "chain": "v3-math35-n1500-s02",
+      "round": 3,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12975,
+      "parent_only_cells": 8413,
+      "prior_candidates_cells": 6077,
+      "prior_candidates_cached_cells": 4577,
+      "chain_history_cached_cells": 3441
+    },
+    {
+      "chain": "v3-math35-n1500-s02",
+      "round": 4,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12982,
+      "parent_only_cells": 8468,
+      "prior_candidates_cells": 6280,
+      "prior_candidates_cached_cells": 4780,
+      "chain_history_cached_cells": 3248
+    },
+    {
+      "chain": "v3-math35-n1500-s02",
+      "round": 5,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12933,
+      "parent_only_cells": 8173,
+      "prior_candidates_cells": 5786,
+      "prior_candidates_cached_cells": 4286,
+      "chain_history_cached_cells": 3191
+    },
+    {
+      "chain": "v3-math35-n1500-s02",
+      "round": 6,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 13252,
+      "parent_only_cells": 8678,
+      "prior_candidates_cells": 7046,
+      "prior_candidates_cached_cells": 5546,
+      "chain_history_cached_cells": 3803
+    },
+    {
+      "chain": "v3-math35-n1500-s02",
+      "round": 7,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12760,
+      "parent_only_cells": 7626,
+      "prior_candidates_cells": 5532,
+      "prior_candidates_cached_cells": 4032,
+      "chain_history_cached_cells": 2811
+    },
+    {
+      "chain": "v3-math35-n1500-s02",
+      "round": 8,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 13492,
+      "parent_only_cells": 9670,
+      "prior_candidates_cells": 6995,
+      "prior_candidates_cached_cells": 5495,
+      "chain_history_cached_cells": 4308
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s03",
+      "round": 1,
+      "first_qualifying": "c6",
+      "full_cells": 27000,
+      "author_exact_cells": 13401,
+      "parent_only_cells": 11373,
+      "prior_candidates_cells": 9943,
+      "prior_candidates_cached_cells": 9943,
+      "chain_history_cached_cells": 9943
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s03",
+      "round": 2,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12197,
+      "parent_only_cells": 8223,
+      "prior_candidates_cells": 6136,
+      "prior_candidates_cached_cells": 4637,
+      "chain_history_cached_cells": 3282
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s03",
+      "round": 3,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12593,
+      "parent_only_cells": 8644,
+      "prior_candidates_cells": 6770,
+      "prior_candidates_cached_cells": 5270,
+      "chain_history_cached_cells": 3452
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s03",
+      "round": 4,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 11962,
+      "parent_only_cells": 7947,
+      "prior_candidates_cells": 5951,
+      "prior_candidates_cached_cells": 4451,
+      "chain_history_cached_cells": 2679
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s03",
+      "round": 5,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12180,
+      "parent_only_cells": 7944,
+      "prior_candidates_cells": 5832,
+      "prior_candidates_cached_cells": 4332,
+      "chain_history_cached_cells": 2589
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s03",
+      "round": 6,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12040,
+      "parent_only_cells": 8096,
+      "prior_candidates_cells": 5949,
+      "prior_candidates_cached_cells": 4449,
+      "chain_history_cached_cells": 2596
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s03",
+      "round": 7,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12340,
+      "parent_only_cells": 8120,
+      "prior_candidates_cells": 5669,
+      "prior_candidates_cached_cells": 4169,
+      "chain_history_cached_cells": 2376
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s03",
+      "round": 8,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12318,
+      "parent_only_cells": 8584,
+      "prior_candidates_cells": 6876,
+      "prior_candidates_cached_cells": 5376,
+      "chain_history_cached_cells": 3215
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s04",
+      "round": 1,
+      "first_qualifying": "c3",
+      "full_cells": 27000,
+      "author_exact_cells": 9746,
+      "parent_only_cells": 8767,
+      "prior_candidates_cells": 8339,
+      "prior_candidates_cached_cells": 8339,
+      "chain_history_cached_cells": 8339
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s04",
+      "round": 2,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 11564,
+      "parent_only_cells": 5893,
+      "prior_candidates_cells": 4850,
+      "prior_candidates_cached_cells": 3394,
+      "chain_history_cached_cells": 2290
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s04",
+      "round": 3,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 11891,
+      "parent_only_cells": 6498,
+      "prior_candidates_cells": 5041,
+      "prior_candidates_cached_cells": 3541,
+      "chain_history_cached_cells": 2312
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s04",
+      "round": 4,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 11976,
+      "parent_only_cells": 6858,
+      "prior_candidates_cells": 5058,
+      "prior_candidates_cached_cells": 3558,
+      "chain_history_cached_cells": 2329
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s04",
+      "round": 5,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 11656,
+      "parent_only_cells": 6367,
+      "prior_candidates_cells": 5048,
+      "prior_candidates_cached_cells": 3548,
+      "chain_history_cached_cells": 2615
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s04",
+      "round": 6,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12037,
+      "parent_only_cells": 6750,
+      "prior_candidates_cells": 5854,
+      "prior_candidates_cached_cells": 4354,
+      "chain_history_cached_cells": 2754
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s04",
+      "round": 7,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12161,
+      "parent_only_cells": 6713,
+      "prior_candidates_cells": 5287,
+      "prior_candidates_cached_cells": 3787,
+      "chain_history_cached_cells": 2340
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s04",
+      "round": 8,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 11959,
+      "parent_only_cells": 6404,
+      "prior_candidates_cells": 5043,
+      "prior_candidates_cached_cells": 3543,
+      "chain_history_cached_cells": 2418
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s05",
+      "round": 1,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 13294,
+      "parent_only_cells": 9200,
+      "prior_candidates_cells": 7260,
+      "prior_candidates_cached_cells": 7260,
+      "chain_history_cached_cells": 7260
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s05",
+      "round": 2,
+      "first_qualifying": "c6",
+      "full_cells": 27000,
+      "author_exact_cells": 13869,
+      "parent_only_cells": 11834,
+      "prior_candidates_cells": 10376,
+      "prior_candidates_cached_cells": 8876,
+      "chain_history_cached_cells": 7593
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s05",
+      "round": 3,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12819,
+      "parent_only_cells": 8778,
+      "prior_candidates_cells": 7150,
+      "prior_candidates_cached_cells": 5653,
+      "chain_history_cached_cells": 3472
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s05",
+      "round": 4,
+      "first_qualifying": "c1",
+      "full_cells": 27000,
+      "author_exact_cells": 7233,
+      "parent_only_cells": 7032,
+      "prior_candidates_cells": 7029,
+      "prior_candidates_cached_cells": 4181,
+      "chain_history_cached_cells": 3925
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s05",
+      "round": 5,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 12021,
+      "parent_only_cells": 7389,
+      "prior_candidates_cells": 5699,
+      "prior_candidates_cached_cells": 4233,
+      "chain_history_cached_cells": 2704
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s05",
+      "round": 6,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 11253,
+      "parent_only_cells": 5623,
+      "prior_candidates_cells": 4784,
+      "prior_candidates_cached_cells": 3284,
+      "chain_history_cached_cells": 2044
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s05",
+      "round": 7,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 11578,
+      "parent_only_cells": 6047,
+      "prior_candidates_cells": 4866,
+      "prior_candidates_cached_cells": 3366,
+      "chain_history_cached_cells": 2219
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s05",
+      "round": 8,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 11587,
+      "parent_only_cells": 6356,
+      "prior_candidates_cells": 4928,
+      "prior_candidates_cached_cells": 3428,
+      "chain_history_cached_cells": 2122
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s06",
+      "round": 1,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 13747,
+      "parent_only_cells": 10451,
+      "prior_candidates_cells": 7899,
+      "prior_candidates_cached_cells": 7899,
+      "chain_history_cached_cells": 7899
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s06",
+      "round": 2,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 13346,
+      "parent_only_cells": 9532,
+      "prior_candidates_cells": 7585,
+      "prior_candidates_cached_cells": 6085,
+      "chain_history_cached_cells": 5081
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s06",
+      "round": 3,
+      "first_qualifying": "c3",
+      "full_cells": 27000,
+      "author_exact_cells": 9577,
+      "parent_only_cells": 8641,
+      "prior_candidates_cells": 8346,
+      "prior_candidates_cached_cells": 6846,
+      "chain_history_cached_cells": 6070
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s06",
+      "round": 4,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 10461,
+      "parent_only_cells": 3345,
+      "prior_candidates_cells": 3093,
+      "prior_candidates_cached_cells": 1758,
+      "chain_history_cached_cells": 2182
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s06",
+      "round": 5,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 10654,
+      "parent_only_cells": 3351,
+      "prior_candidates_cells": 2906,
+      "prior_candidates_cached_cells": 1406,
+      "chain_history_cached_cells": 1791
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s06",
+      "round": 6,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 10756,
+      "parent_only_cells": 3733,
+      "prior_candidates_cells": 3272,
+      "prior_candidates_cached_cells": 1772,
+      "chain_history_cached_cells": 1416
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s06",
+      "round": 7,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 10747,
+      "parent_only_cells": 4370,
+      "prior_candidates_cells": 3639,
+      "prior_candidates_cached_cells": 2139,
+      "chain_history_cached_cells": 1338
+    },
+    {
+      "chain": "v3-math35-n1500-t8192-s06",
+      "round": 8,
+      "first_qualifying": null,
+      "full_cells": 27000,
+      "author_exact_cells": 11213,
+      "parent_only_cells": 4149,
+      "prior_candidates_cells": 3558,
+      "prior_candidates_cached_cells": 2058,
+      "chain_history_cached_cells": 842
+    }
+  ],
+  "pilot": {
+    "rounds": [
+      {
+        "round": 1,
+        "first_qualifying": "c1",
+        "chain_history_cells": 1246,
+        "author_exact_cells": 1242,
+        "author_sigma_mean_cells": 1208.5
+      },
+      {
+        "round": 2,
+        "first_qualifying": null,
+        "chain_history_cells": 364,
+        "author_exact_cells": 1924,
+        "author_sigma_mean_cells": 2158.375
+      },
+      {
+        "round": 3,
+        "first_qualifying": null,
+        "chain_history_cells": 256,
+        "author_exact_cells": 1908,
+        "author_sigma_mean_cells": 2200.0
+      },
+      {
+        "round": 4,
+        "first_qualifying": null,
+        "chain_history_cells": 181,
+        "author_exact_cells": 1660,
+        "author_sigma_mean_cells": 1854.75
+      },
+      {
+        "round": 5,
+        "first_qualifying": null,
+        "chain_history_cells": 176,
+        "author_exact_cells": 1940,
+        "author_sigma_mean_cells": 2145.75
+      },
+      {
+        "round": 6,
+        "first_qualifying": null,
+        "chain_history_cells": 183,
+        "author_exact_cells": 1700,
+        "author_sigma_mean_cells": 2032.0
+      },
+      {
+        "round": 7,
+        "first_qualifying": null,
+        "chain_history_cells": 163,
+        "author_exact_cells": 1869,
+        "author_sigma_mean_cells": 2084.5
+      },
+      {
+        "round": 8,
+        "first_qualifying": null,
+        "chain_history_cells": 339,
+        "author_exact_cells": 1904,
+        "author_sigma_mean_cells": 2215.0
+      },
+      {
+        "round": 9,
+        "first_qualifying": null,
+        "chain_history_cells": 183,
+        "author_exact_cells": 1877,
+        "author_sigma_mean_cells": 2145.875
+      },
+      {
+        "round": 10,
+        "first_qualifying": null,
+        "chain_history_cells": 162,
+        "author_exact_cells": 1800,
+        "author_sigma_mean_cells": 2024.25
+      },
+      {
+        "round": 11,
+        "first_qualifying": null,
+        "chain_history_cells": 162,
+        "author_exact_cells": 1898,
+        "author_sigma_mean_cells": 2105.375
+      },
+      {
+        "round": 12,
+        "first_qualifying": null,
+        "chain_history_cells": 160,
+        "author_exact_cells": 1843,
+        "author_sigma_mean_cells": 2110.875
+      }
+    ],
+    "rounds_verified": 12,
+    "tasks_per_split": {
+      "required": 300,
+      "control": 300
+    },
+    "overlap_with_main_tasks": {
+      "required": 0,
+      "control": 300
+    },
+    "totals": {
+      "chain_history_cells": 3575,
+      "author_exact_cells": 21565,
+      "author_sigma_mean_cells": 24285.25
+    }
+  },
+  "input_sha256": {
+    "sigma-chain-history.json": "5eeb0af742af985e495d6f36c057465f39ccd696311258605879efe0e0809e8f",
+    "v3-math35-n1500-s01.json": "28f9d23493d9ead454931ab0fa596c2cb7af0086097d6282543b90fdc916eb5f",
+    "v3-math35-n1500-s02.json": "dc31da57ebb1fd2b8b026e4073d978f5b8b1240dbe3d15a39fbbaa08ecd4d8bb",
+    "v3-math35-n1500-t8192-s03.json": "731a4738e2cde76d54df3c3b9f6a9652c410be1ec991797016d20005503f6cab",
+    "v3-math35-n1500-t8192-s04.json": "746d3bcbf3dc5a45ca15de0cd0dbe576d230a048147e6a0ec57bc546fb9eb2ee",
+    "v3-math35-n1500-t8192-s05.json": "4867049cac88f1411532fe66c623f4c88954218610e6b0b7ad6ae4b6f0a556c4",
+    "v3-math35-n1500-t8192-s06.json": "0aa81906d13d09e90fcf572cb1cd8d1b14ab6179ad14e7d1422c819feead10bf",
+    "s01.json": "1dd638c32e4a3f7a6d6ad5663a60044cdb26c4af3050e634bb23bc98a6d16d66"
+  }
+}

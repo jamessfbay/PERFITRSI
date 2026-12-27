@@ -1,0 +1,49 @@
+[package]
+name = "perfit-rsi"
+version = "0.6.0"
+edition = "2021"
+description = "Offline paired evaluation and held-out selection of agent strategies"
+readme = "README.md"
+repository = "https://github.com/jamessfbay/PERFITRSI"
+include = [
+    "Cargo.toml",
+    "Cargo.lock",
+    "README.md",
+    "RSI_RUST_COMPARISON.md",
+    "RSI_REVIEW_VALIDATION.json",
+    "RSI_EXACT_SEARCH.md",
+    "RSI_RESEARCH_0_6.md",
+    "RSI_SWEEP_BENCHMARK.json",
+    "RSI_BATCH_BENCHMARK.json",
+    "scripts/benchmark_batch.py",
+    "scripts/benchmark_sweep.py",
+    "scripts/exact_read_lower_bound.py",
+    "RSI_BUDGET_ACCURACY.json",
+    "scripts/compare_budget_accuracy.py",
+    "RSI_QUERY_COST.json",
+    "RSI_SCREEN_BENCHMARK.json",
+    "RSI_PUBLIC_RESULTS.json",
+    "scripts/benchmark_screen.py",
+    "scripts/compare_public_rsi.py",
+    "scripts/compare_query_cost.py",
+    "scripts/verify_search_cli.py",
+    "src/*.rs",
+    "tests/*.rs",
+    "examples/*.json",
+]
+
+[lib]
+name = "perfit_rsi"
+
+[[bin]]
+name = "rsi"
+path = "src/main.rs"
+
+[dependencies]
+num-bigint = "0.4"
+num-rational = "0.4"
+num-traits = "0.2"
+ryu = "1"
+serde = "1"
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+sha2 = "0.10"

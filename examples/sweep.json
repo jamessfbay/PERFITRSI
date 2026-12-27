@@ -1,0 +1,16 @@
+{
+  "schema": "perfit-rsi-sweep/v1",
+  "tables": {
+    "schema": "perfit-rsi-score-tables/v1",
+    "rounds": [{
+      "id": "issue-repair",
+      "requirements": {"required": 1, "control": 0},
+      "table": {
+        "parent": {"required": "1000", "control": "11"},
+        "a":      {"required": "1110", "control": "10"},
+        "b":      {"required": "1100", "control": "11"}
+      }
+    }]
+  },
+  "thresholds": [[1, 0], [2, -1], [2, 0]]
+}

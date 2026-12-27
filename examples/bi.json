@@ -1,0 +1,32 @@
+{
+  "schema": "perfit-rsi/v1",
+  "profile": "bi-handoff/v1",
+  "scope": "demo-workspace",
+  "evidence_kind": "synthetic",
+  "baseline_version": "v1",
+  "candidate_version": "v2",
+  "pairs": [
+    {
+      "case_id": "project-1",
+      "snapshot_id": "fixture-revision-1",
+      "baseline": {
+        "strategy_version": "v1",
+        "evidence_id": "fixture-baseline",
+        "contract_passed": true,
+        "policy_violations": 0,
+        "cost": 1,
+        "correct_handoff": false,
+        "missed_research": false
+      },
+      "candidate": {
+        "strategy_version": "v2",
+        "evidence_id": "fixture-candidate",
+        "contract_passed": true,
+        "policy_violations": 0,
+        "cost": 1,
+        "correct_handoff": true,
+        "missed_research": false
+      }
+    }
+  ]
+}

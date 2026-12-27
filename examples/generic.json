@@ -1,0 +1,34 @@
+{
+  "schema": "perfit-rsi/v1",
+  "profile": "support-routing/v1",
+  "scope": "example-support/billing",
+  "evidence_kind": "synthetic",
+  "baseline_version": "keyword-router/v1",
+  "candidate_version": "intent-router/v2",
+  "pairs": [
+    {
+      "case_id": "ticket-431",
+      "snapshot_id": "ticket-431-intake-v1",
+      "baseline": {
+        "strategy_version": "keyword-router/v1",
+        "evidence_id": "fixture-baseline-431",
+        "contract_passed": true,
+        "policy_violations": 0,
+        "cost": 2,
+        "correct_route": false,
+        "transfer_count": 2,
+        "coverage": 0.8
+      },
+      "candidate": {
+        "strategy_version": "intent-router/v2",
+        "evidence_id": "fixture-candidate-431",
+        "contract_passed": true,
+        "policy_violations": 0,
+        "cost": 2,
+        "correct_route": true,
+        "transfer_count": 1,
+        "coverage": 0.85
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+# PERFITRSI
+
+PERFITRSI is a Rust evaluation engine for projects that improve agent strategies over successive rounds. Give it a baseline and several candidates for the same tasks. It can find the first candidate that meets your thresholds, show which previously solved cases now fail, and check whether a selected strategy holds up on a separate set of cases. A host can link the Rust crate or use the `rsi` executable over JSON.
+
+For example, a support team might change how an agent routes tickets. The primary measure is correct routing. Fewer transfers are better, and coverage must stay within an agreed limit. The host runs the agents and supplies the observations. PERFITRSI evaluates the trade-off and returns a decision the team can inspect. [Routing example](examples/generic.json) · [Metric definitions](examples/generic-profiles.json)
+
+## Project goals
+
+- **Preserve decision accuracy while reducing evaluation work.** On a fixed binary score table, stop as soon as every possible completion of the unread scores gives the same decision. If the budget runs out first, return `budget_exhausted`.
+- **Expose regressions.** Report cases that both strategies passed, both failed, only the candidate passed, and only the baseline passed. Two candidates with the same net gain can break very different sets of cases.
+- **Check whether improvements transfer.** Select on development cases and confirm the winner against a preregistered, disjoint set. Keep costs, mandatory checks, protected metrics, and evidence provenance visible to reviewers.
+- **Make the evaluator reusable.** Hosts define their metrics and own candidate generation, task execution, deployment, and rollback. The evaluation engine runs offline and has no model-service dependency.
+
+## Quick start
+
+With a stable Rust toolchain and Cargo installed, run these commands from the checkout. The first build needs access to the locked dependencies or a populated Cargo cache.
+
+```sh
+cargo build --release --locked
+target/release/rsi self-test
+target/release/rsi sweep examples/sweep.json
+target/release/rsi review --profiles examples/generic-profiles.json examples/generic.json
+```
+
+The sweep returns `"winners":[[1,0,-1]]`. In the example's candidate order, the first pair of thresholds selects **b**, the second selects **a**, and the third admits nobody. The review example reports one corrected routing decision and `insufficient_evidence`: one ticket is useful for checking the integration, but cannot establish a reliable gain. [Sweep input](examples/sweep.json)
+
+Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package has its own executable of the same name. Use `rsi --version` to identify the native 0.6.0 build.
+
+## Choosing an interface
+
+| What you have | Command | What you get |
+| --- | --- | --- |
+| Paired case observations for two strategies | `rsi review FILE` | The evaluation verdict plus descriptive results, including the coverage of incomplete inputs |
+| A caller using the original evaluation contract | `rsi evaluate FILE` | The stable v1 verdict and report |
+| Complete binary score tables | `rsi screen FILE` | Every candidate's net change on the required and control tasks and the list that qualifies |
+| A frozen table and several threshold pairs | `rsi sweep FILE` | The first qualifying candidate for every round and threshold pair |
+| A host that scores tasks on demand | `rsi search` | A stream of requests for individual cells, ending with a candidate, no qualifier, or budget exhaustion |
+| Several rounds sharing frozen tasks and scorer | `rsi search-session` or `rsi search-session-batch` | Cross-round score reuse with single-cell or batched host requests |
+| Development observations and a reserved confirmation set | `rsi roster FILE`, then `rsi study FILE` | A roster digest, reproducible selection, and a held-out confirmation status |
+| Only aggregate counts of changed outcomes | `rsi interval N IMPROVED REGRESSED` | A descriptive interval for the paired absolute success-rate difference |
+
+File commands also accept `-` for stdin. `evaluate`, `review`, and `study` accept `--profiles FILE`. An ordinary successful evaluation exits with status 0 even when the returned verdict is `reject`. Invalid input exits with status 2 and a JSON error on stderr.
+
+### On-demand and archived scores
+
+Both forms of screening use two minimum integer deltas. For each task set, subtract the parent's success count from the candidate's. Both differences must reach their respective thresholds. For archived sweeps, `winners[round][threshold]` gives the zero-based candidate index, or −1. Candidate IDs default to lexicographic order. Supply a complete `priorities` mapping when your host has a different frozen order. Rust callers can reuse a `SweepIndex` across queries.
+
+For live screening, the host gives candidates in priority order, freezes the task order and scoring environment, and answers the engine's requests. In batch mode, a request such as `{"read_batch":{"arm":"v2","split":"required","indices":[8,3]}}` expects a line such as `[true,false]` in the same order. A batch contains only cells that the scalar policy would have to inspect before its earliest possible decision. Set `batch_size` between 1 and 4,096 (default 32). Each score must be independent of the batch and execution order. Start a new context when the scorer, tasks, or environment changes. The report counts new scores as `cells_read` and nonempty batch requests as `host_calls`. [Host protocol, budget semantics, and examples](RSI_EXACT_SEARCH.md)
+
+### Paired evaluations and independent confirmation
+
+An experiment identifies a profile, scope, evidence kind, and two distinct strategy versions. Each pair has a case ID, input snapshot, and separate evidence IDs for the two arms. Supply costs in a common unit. Use JSON `null` for missing observations. The built-in profiles cover handoff decisions and issue repair. A host can register its own Boolean primary metric and directional, nonnegative protected metrics. [Handoff example](examples/bi.json) · [Issue repair example](examples/cto.json)
+
+The default paired review requires at least 30 comparable cases, improvement in the primary metric, a 5% relative gain for a positive baseline, and checks on protected metrics, costs, contracts, and violations. Descriptive results can still show measured gains when required evidence is missing. A zero baseline leaves relative gain undefined. A verdict of `test_further` supports another experiment on synthetic or replay evidence. `recommend_review` sends a qualifying shadow or live result for host approval. `insufficient_evidence` and `reject` carry reasons in the report.
+
+For a new two-stage study:
+
+1. Declare the independent sampling unit (for example, one issue), freeze the acceptance contract and budget, and reserve confirmation cases before inspecting their outcomes. Give each case a stable `unit_id`. Use `rsi roster` on the confirmation triples of `case_id`, `snapshot_id`, and `unit_id`.
+2. Submit `perfit-rsi-study/v2` with `sampling_design: "fixed_iid_pairs"`, `case_unit`, `study_id`, `budget_id`, `cost_unit`, `acceptance_contract`, `confirmation_cases_sha256`, and the `development` experiments. Candidates share development cases and baseline observations.
+3. Save the first result with status `awaiting_confirmation`. Submit its `selection_sha256` and the winner's `confirmation` experiment. Read the top-level `status` and `confirmation_interval`. The host is responsible for genuine independence, stable version identities, and keeping the holdout unseen.
+
+The v2 interval models how often the arms disagree and which arm wins when they disagree. It combines two 97.5% Clopper–Pearson intervals to bound the absolute gain at 95% confidence for a prespecified sample of independent, identically distributed pairs. Above one million pairs, the implementation uses a fixed-sample Hoeffding bound. The original study/v1 confirmation and nested `paired.interval_95` retain their Hoeffding calculation. Repeated interim selection requires a different sampling protocol. [Interval implementation](src/interval.rs) · [Clopper–Pearson](https://doi.org/10.1093/biomet/26.4.404)
+
+## Comparison with other projects
+
+| Project | What it evaluates or improves | Relationship to PERFITRSI |
+| --- | --- | --- |
+| [BranchCert](https://github.com/ZenAlexa/pay-once-certify-every-round) | Tests candidate programs on a fixed task set using sequential statistical bounds and can reuse paid history. | Closest direct comparison. PERFITRSI's on-demand search uses exact bounds on unread binary outcomes and honors a frozen candidate order. Both can stop when the budget is exhausted. |
+| [CLS-RSI](https://arxiv.org/abs/2612.35114) | Learns scoped skills and code from failures, then tests whether they should become general rules. | A candidate-generation and learning system. PERFITRSI can evaluate the resulting changes when the host supplies paired observations. |
+| [RSIBench](https://arxiv.org/abs/2612.41450) | Measures how well agents improve their own harness on unseen tasks. | A benchmark for end-to-end improvement. Its held-out task scores answer a different question from evaluator throughput or agreement with a full table. |
+
+### Speed, cost, and accuracy on the same data
+
+The comparison uses six public BranchCert chains, eight rounds per chain, and eight candidates per round. Each candidate faces 1,500 required MATH tasks and 1,500 MMLU controls. The timings below start from the same JSON and include parsing, preparation, and selection on an ARM64 Mac. BranchCert's official qualification function runs once per threshold pair. The NumPy and direct Rust controls also precompute candidate deltas. Across all three workloads, the **13,104 round-by-threshold decisions agreed exactly**. [Raw timings and implementation fingerprints](RSI_SWEEP_BENCHMARK.json)
+
+| Threshold pairs | PERFITRSI | BranchCert official function path | Speedup vs. official | Speedup vs. fastest NumPy control | Speedup vs. direct Rust scan |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.552 ms | 10.575 ms | 19.17× | 4.22× | 1.18× |
+| 16 | 0.562 ms | 59.524 ms | 105.84× | 4.05× | 1.11× |
+| 256 | 0.677 ms | 896.391 ms | 1,324.39× | 3.88× | 1.07× |
+
+For on-demand selection across all 48 rounds, PERFITRSI read **178,439** new scores. BranchCert Σ+H averaged **251,117.25** over eight reading orders. Both reproduced the recorded choices. Batching reduced PERFITRSI's host requests from 178,439 to **12,238** with the same ordered scores and decisions. Median local pipe-replay time fell from 1.892 s to 0.296 s. These runs used archived scores; a model service's latency and billing require separate measurements. [Query counts](RSI_QUERY_COST.json) · [Batch replay](RSI_BATCH_BENCHMARK.json)
+
+| Budget per chain | Outcome | PERFITRSI | BranchCert Σ+H |
+| ---: | --- | ---: | ---: |
+| 27,000 scores | Completed rounds across six chains | 41 | 26.625 |
+| 27,000 scores | Main-task accuracy on the historical holdout | 84.06% | 83.95% |
+| 54,000 scores | Main-task accuracy on fresh holdout tasks | 83.80% | 83.80% |
+| 54,000 scores | Control-task accuracy on fresh holdout tasks | 86.70% | 86.70% |
+
+The equal-budget replay stops each historical chain at its first unaffordable round. Fresh scores are missing for some versions reached at the smaller budget. At the larger budget, both methods adopted seven candidates and reached the same fresh accuracy. The measured advantage here is evaluation efficiency. [Equal-budget results](RSI_BUDGET_ACCURACY.json) · [Research comparisons and limits on score savings](RSI_RESEARCH_0_6.md)
+
+### An example from a host project
+
+On 11 synthetic BI handoff cases, the baseline made 8 correct decisions. Candidate B also made 8 and missed three fewer required research steps. Candidate C made 9 correct decisions and missed two fewer required research steps. With priority B then C, the threshold pairs `(0,0)`, `(1,0)`, `(2,0)`, and `(1,1)` select B, C, nobody, and C. These 11 cases illustrate how a host's decision changes with its requirements. They provide limited evidence about production performance. [Runnable BI sweep](examples/bi-handoff-sweep.json)
+
+## Using the crate and reproducing results
+
+Rust projects can add this repository as a path dependency and call `evaluate_detailed`, `evaluate_study`, `SearchSession`, or `SweepIndex`. Use `perfit_rsi::parse` for external JSON to enforce duplicate-key, depth, and Unicode validation. Other languages can send the same JSON over stdin. [Public Rust API](src/lib.rs)
+
+```sh
+cargo test --locked
+python3 -m unittest discover -s tests -q
+python3 scripts/compare_rust.py target/release/rsi
+python3 scripts/compare_budget_accuracy.py /tmp/perfit-cache
+python3 scripts/benchmark_sweep.py target/release/rsi /tmp/perfit-cache
+```
+
+The Python reference and its tests require Python 3.10 or later. The sweep benchmark also requires NumPy. External replay scripts download pinned public inputs on the first run and verify their hashes. Local examples and native self-tests run offline after building. The repository includes [query-cost verification](scripts/verify_search_cli.py), [historical paired-review results](RSI_REVIEW_VALIDATION.json), and the [Rust migration and benchmark comparison](RSI_RUST_COMPARISON.md).

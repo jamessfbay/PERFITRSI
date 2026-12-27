@@ -1,0 +1,34 @@
+{
+  "schema": "perfit-rsi/v1",
+  "profile": "ctoloop-repair/v1",
+  "scope": "demo/repository",
+  "evidence_kind": "synthetic",
+  "baseline_version": "v1",
+  "candidate_version": "v2",
+  "pairs": [
+    {
+      "case_id": "issue-1",
+      "snapshot_id": "fixture-revision-1",
+      "baseline": {
+        "strategy_version": "v1",
+        "evidence_id": "fixture-baseline",
+        "contract_passed": true,
+        "policy_violations": 0,
+        "cost": 1,
+        "accepted": false,
+        "elapsed_ms": 1000,
+        "repair_attempts": 1
+      },
+      "candidate": {
+        "strategy_version": "v2",
+        "evidence_id": "fixture-candidate",
+        "contract_passed": true,
+        "policy_violations": 0,
+        "cost": 1,
+        "accepted": true,
+        "elapsed_ms": 1000,
+        "repair_attempts": 1
+      }
+    }
+  ]
+}

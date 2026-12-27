@@ -1,0 +1,12 @@
+{
+  "schema": "perfit-rsi-profiles/v1",
+  "profiles": {
+    "support-routing/v1": {
+      "primary": "correct_route",
+      "protected": {
+        "transfer_count": "lower",
+        "coverage": "higher"
+      }
+    }
+  }
+}
