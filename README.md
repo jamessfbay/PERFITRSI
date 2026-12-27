@@ -24,12 +24,49 @@ target/release/rsi review --profiles examples/generic-profiles.json examples/gen
 
 The sweep returns `"winners":[[1,0,-1]]`. In the example's candidate order, the first pair of thresholds selects **b**, the second selects **a**, and the third admits nobody. The review example reports one corrected routing decision and `insufficient_evidence`: one ticket is useful for checking the integration, but cannot establish a reliable gain. [Sweep input](examples/sweep.json)
 
-Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package has its own executable of the same name. Use `rsi --version` to identify the native 0.6.0 build.
+Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package has its own executable of the same name. Use `rsi --version` to identify the native 0.7.0 build.
+
+## Answer quality in 0.7.0
+
+A host with categorical **answers** from multiple models or strategies can now fit a voting policy on labeled calibration cases and deploy it on unlabeled cases. Fitting freezes the member roster, vocabulary and reliability weights. A future case can be sent with all member answers, or the host can request one member at a time and stop when the remaining votes cannot change the weighted result. The CLI rejects calibration IDs on inference and keeps a missing, unrequested member distinct from an explicit abstention.
+
+We compared the vote with the best individual model on 789 business and 844 economics calibration questions from MMLU-Pro. The three-model policy stayed fixed for psychology and philosophy. A follow-up added Gemini 3.1 Pro, refitted on the same calibration questions and evaluated both rosters on history. All error counts below use every question in the indicated subject.
+
+| Held-out subject and roster | Cases | Best on calibration | Single errors | Weighted errors | Fixed / broken | Requests for identical weighted answers |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Psychology, three models (primary) | 798 | Claude 3.5 Sonnet | 123 | 121 | 16 / 14 | 1,699 of 2,394 |
+| Philosophy, same three models | 499 | Claude 3.5 Sonnet | 116 | 119 | 15 / 18 | 1,110 of 1,497 |
+| History, original three models | 381 | Claude 3.5 Sonnet | 100 | 96 | 14 / 10 | 827 of 1,143 |
+| History, expanded four models | 381 | Gemini 3.1 Pro | 55 | 79 | 5 / 29 | 886 of 1,524 |
+
+**No tested policy reached 1/50 of the reference error rate.** The strongest individual model on history reduced errors from 100 to 55 when added to the pool. The four-model vote overrode 29 of its correct answers and fixed five of its errors. All four members missed 44 questions. Even a selector that always picked the correct answer whenever one was available could achieve at most a 1.25× reduction against the 55-error reference. The 50× target allowed one error. [Fourth-model experiment](RSI_ADDITIONAL_EVIDENCE.json)
+
+On psychology all three members missed 76 questions and on philosophy they missed 72, against an allowance of two on either subject. Ordinary plurality and weighted voting produced identical answers in every row of the table. Early stopping preserved those answers with fewer requests than full voting. Each single model used one response per question. The replay counts archived response slots. Token cost and service latency were unavailable.
+
+**Direct comparison with BranchCert.** On psychology, both engines selected the vote and made 121 errors when offered the same candidates. On the four-model history comparison, we retrospectively applied the same admission thresholds. The vote lost 25 correct answers on business and 35 on economics against Gemini 3.1 Pro. Both engines therefore kept Gemini, which made 55 history errors. Screening the vote on development data avoided 24 additional errors. The measured difference between the engines was zero on both comparisons. [Methods, research, and replication](RSI_ANSWER_QUALITY.md) · [Quality and cost report](RSI_ANSWER_QUALITY.json) · [Same-pool gate replay](RSI_ANSWER_GATE_COMPARISON.json)
+
+Run a small routing example after building the native executable:
+
+```sh
+target/release/rsi ensemble examples/ensemble-fit.json
+python3 examples/ensemble_demo.py target/release/rsi
+```
+
+For your own comparison, `rsi error-target -` accepts one scored row per case. Provide a case `id` and two Boolean fields, `reference_correct` and `candidate_correct`. For tasks requiring an answer, score an abstention as incorrect. The report returns fixes, regressions, both-wrong cases and the integer error allowance. If the reference makes zero errors, the multiplicative improvement is undefined. Use `fixed_benchmark` for archived questions. Reserve `fixed_iid_pairs` for a prespecified comparison on an independent, identically distributed sample; it adds a conservative one-sided 95% upper bound on the population error-rate ratio. This optional bound uses simultaneous marginal binomial bounds, with a Hoeffding fallback above one million cases.
+
+```json
+{"schema":"perfit-rsi-error-target/v1","design":"fixed_benchmark","target_factor":50,
+ "reference":"single","candidate":"vote","cases":[
+   {"id":"ticket-42","reference_correct":false,"candidate_correct":true},
+   {"id":"ticket-43","reference_correct":false,"candidate_correct":false}]}
+```
 
 ## Choosing an interface
 
 | What you have | Command | What you get |
 | --- | --- | --- |
+| Labeled calibration answers, or a fitted policy and new answers | `rsi ensemble FILE` | Fit a categorical voting policy, apply it, or request its next member |
+| Paired correctness observations and an error-reduction target | `rsi error-target FILE` | Error ratio, fixes, regressions, and target status |
 | Paired case observations for two strategies | `rsi review FILE` | The evaluation verdict plus descriptive results, including the coverage of incomplete inputs |
 | A caller using the original evaluation contract | `rsi evaluate FILE` | The stable v1 verdict and report |
 | Complete binary score tables | `rsi screen FILE` | Every candidate's net change on the required and control tasks and the list that qualifies |

@@ -11,7 +11,7 @@ use std::{
     process::ExitCode,
 };
 
-const HELP: &str = "rsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
+const HELP: &str = "rsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi error-target FILE|-\nrsi ensemble FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
 
 fn file(path: &str) -> Result<Value, String> {
     parse(&fs::read_to_string(path).map_err(|error| format!("{path}: {error}"))?)
@@ -48,7 +48,8 @@ fn run(args: &[String]) -> Result<u8, String> {
         "search" if args.len() == 1 => return search_io::run(false, false),
         "search-session" if args.len() == 1 => return search_io::run(true, false),
         "search-session-batch" if args.len() == 1 => return search_io::run(true, true),
-        "evaluate" | "review" | "study" | "roster" | "screen" | "sweep" => (),
+        "evaluate" | "review" | "study" | "roster" | "screen" | "sweep" | "ensemble"
+        | "error-target" => (),
         _ => return Err(HELP.to_string()),
     }
     let mut path = None;
@@ -86,6 +87,20 @@ fn run(args: &[String]) -> Result<u8, String> {
         }
         name => file(name)?,
     };
+    if action == "ensemble" {
+        if manifest.is_some() {
+            return Err("ensemble does not take a profile".into());
+        }
+        println!("{}", perfit_rsi::ensemble_document(&doc)?);
+        return Ok(0);
+    }
+    if action == "error-target" {
+        if manifest.is_some() {
+            return Err("error-target does not take a profile".into());
+        }
+        println!("{}", perfit_rsi::evaluate_error_target(&doc)?);
+        return Ok(0);
+    }
     if action == "sweep" {
         if manifest.is_some() {
             return Err("sweep takes a frozen score table and thresholds".into());

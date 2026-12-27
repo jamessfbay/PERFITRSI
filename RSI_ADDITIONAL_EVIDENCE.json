@@ -1,0 +1,420 @@
+{
+  "schema": "perfit-additional-evidence/v1",
+  "repository": "https://github.com/TIGER-AI-Lab/MMLU-Pro",
+  "revision": "f418b116db00b065c2aea046518d8fcf74d39872",
+  "archive_sha256": {
+    "model_outputs_claude-3-5-sonnet-20241022_5shots.json.zip": "22c6e8b47fe76212bec6c1e96c52d9a447e90a15874d76f1e3e20c4404a39867",
+    "model_outputs_gemini-1.5-pro-002_5shots.zip": "7d95c116e999dc15012d753e871bbbc8fd4e74b9feb49b992ea55247576af370",
+    "model_outputs_gpt-4o-2024-08-06_5shots.zip": "dd48813a4bc40286a2d1c7aa42d288dac9a2b576bbb7b98bd8901f2556b1e9cf",
+    "model_outputs_gemini-3.1-pro_5-shots.zip": "e396a355dbff60c2dce377d2f7f6b6c21421ce5abe88ea4b5286a7c712517ed5"
+  },
+  "scripts_sha256": {
+    "benchmark_additional_evidence.py": "83c2253dfa3bf4ae094ecccb751810963fb692f267a92aeb8975090a3a7fff08",
+    "benchmark_answer_quality.py": "78a3c1221275c6a91a7eeaa6d52e88adb2de46fb3e084b376df6dc244f84b9c0"
+  },
+  "protocol": {
+    "fit": [
+      "business",
+      "economics"
+    ],
+    "test": "history",
+    "member_order": [
+      "Claude-3.5-Sonnet-20241022",
+      "Gemini-1.5-Pro-002",
+      "GPT-4o-2024-08-06",
+      "Gemini-3.1-Pro"
+    ],
+    "design": "Additional member and new subject chosen after observing the primary and secondary three-member results, before examining History grades. No new tuning. History questions, keys, options and original model answers align across both cohorts. No questions or raw generations are distributed.",
+    "primary_fair_comparison": "expanded weighted vs expanded calibration-best single",
+    "same_input_control": "expanded weighted vs expanded unweighted plurality",
+    "response_source": "The archive filename identifies the fourth member and reported five-shot configuration. The experiment uses the published pred field. Its provider configuration and original inference were not independently run."
+  },
+  "cohorts": {
+    "original": {
+      "coverage": {
+        "fit": {
+          "subjects": {
+            "business": 789,
+            "economics": 844
+          },
+          "question_count": 1633,
+          "published_model_rows": {
+            "Claude-3.5-Sonnet-20241022": 1633,
+            "Gemini-1.5-Pro-002": 1629,
+            "GPT-4o-2024-08-06": 1633
+          },
+          "invalid_or_missing_predictions": {
+            "Claude-3.5-Sonnet-20241022": 0,
+            "Gemini-1.5-Pro-002": 10,
+            "GPT-4o-2024-08-06": 15
+          }
+        },
+        "test": {
+          "subjects": {
+            "history": 381
+          },
+          "question_count": 381,
+          "published_model_rows": {
+            "Claude-3.5-Sonnet-20241022": 381,
+            "Gemini-1.5-Pro-002": 381,
+            "GPT-4o-2024-08-06": 381
+          },
+          "invalid_or_missing_predictions": {
+            "Claude-3.5-Sonnet-20241022": 0,
+            "Gemini-1.5-Pro-002": 0,
+            "GPT-4o-2024-08-06": 0
+          }
+        }
+      },
+      "best_member_on_fit": "Claude-3.5-Sonnet-20241022",
+      "independent_rust_predictions_checked": {
+        "single": 381,
+        "plurality": 381,
+        "weighted": 381
+      },
+      "holdout_scores": {
+        "single": {
+          "correct": 281,
+          "errors": 100,
+          "accuracy": 0.7375328083989501,
+          "abstentions": 0
+        },
+        "plurality": {
+          "correct": 285,
+          "errors": 96,
+          "accuracy": 0.7480314960629921,
+          "abstentions": 0
+        },
+        "weighted": {
+          "correct": 285,
+          "errors": 96,
+          "accuracy": 0.7480314960629921,
+          "abstentions": 0
+        },
+        "Claude-3.5-Sonnet-20241022": {
+          "correct": 281,
+          "errors": 100,
+          "accuracy": 0.7375328083989501,
+          "abstentions": 0
+        },
+        "Gemini-1.5-Pro-002": {
+          "correct": 267,
+          "errors": 114,
+          "accuracy": 0.7007874015748031,
+          "abstentions": 0
+        },
+        "GPT-4o-2024-08-06": {
+          "correct": 279,
+          "errors": 102,
+          "accuracy": 0.7322834645669292,
+          "abstentions": 0
+        }
+      },
+      "primary": {
+        "questions": 381,
+        "both_correct": 271,
+        "both_wrong": 86,
+        "fixed": 14,
+        "broken": 10,
+        "reference_errors": 100,
+        "candidate_errors": 96,
+        "error_reduction_factor": 1.0416666666666667,
+        "maximum_candidate_errors_for_50x": 2,
+        "observed_50x": false
+      },
+      "weighted_plurality_answer_disagreements": 0,
+      "weighted_vs_plurality": {
+        "questions": 381,
+        "both_correct": 285,
+        "both_wrong": 96,
+        "fixed": 0,
+        "broken": 0,
+        "reference_errors": 96,
+        "candidate_errors": 96,
+        "error_reduction_factor": 1.0,
+        "maximum_candidate_errors_for_50x": 1,
+        "observed_50x": false
+      },
+      "plurality_vs_single": {
+        "questions": 381,
+        "both_correct": 271,
+        "both_wrong": 86,
+        "fixed": 14,
+        "broken": 10,
+        "reference_errors": 100,
+        "candidate_errors": 96,
+        "error_reduction_factor": 1.0416666666666667,
+        "maximum_candidate_errors_for_50x": 2,
+        "observed_50x": false
+      },
+      "selection_oracle": {
+        "questions_with_no_correct_member": 74,
+        "maximum_correct_for_any_member_selector": 307
+      },
+      "native_error_target": {
+        "both_correct": 271,
+        "both_wrong": 86,
+        "broken": 10,
+        "candidate": "weighted",
+        "candidate_error_rate": 0.25196850393700787,
+        "candidate_errors": 96,
+        "cases": 381,
+        "confidence": null,
+        "design": "fixed_benchmark",
+        "fixed": 14,
+        "maximum_candidate_errors": 2,
+        "observed_error_ratio": 0.96,
+        "observed_target_met": false,
+        "reference": "single",
+        "reference_error_rate": 0.26246719160104987,
+        "reference_errors": 100,
+        "schema": "perfit-rsi-error-target-result/v1",
+        "target_factor": 50
+      },
+      "lazy_dispatch": {
+        "verified_same_weighted_answer": 381,
+        "member_slots_requested": 827,
+        "full_member_slots": 1143,
+        "by_member": {
+          "Claude-3.5-Sonnet-20241022": 381,
+          "GPT-4o-2024-08-06": 381,
+          "Gemini-1.5-Pro-002": 65
+        },
+        "cases_by_query_count": {
+          "2": 316,
+          "3": 65
+        },
+        "requested_abstentions": 0
+      },
+      "cost": {
+        "calibration_member_slots": 4899,
+        "published_calibration_response_rows": 4895,
+        "single_policy_member_slots": 381,
+        "ensemble_policy_member_slots": 1143,
+        "published_holdout_response_rows": 1143,
+        "online_inference_calls_made_by_replay": 0,
+        "tokens": null,
+        "dollars": null,
+        "comment": "Slots count intended input responses. Missing archive rows are abstentions. Weighted voting and plurality consume the same archived response pool."
+      }
+    },
+    "expanded": {
+      "coverage": {
+        "fit": {
+          "subjects": {
+            "business": 789,
+            "economics": 844
+          },
+          "question_count": 1633,
+          "published_model_rows": {
+            "Claude-3.5-Sonnet-20241022": 1633,
+            "Gemini-1.5-Pro-002": 1629,
+            "GPT-4o-2024-08-06": 1633,
+            "Gemini-3.1-Pro": 1633
+          },
+          "invalid_or_missing_predictions": {
+            "Claude-3.5-Sonnet-20241022": 0,
+            "Gemini-1.5-Pro-002": 10,
+            "GPT-4o-2024-08-06": 15,
+            "Gemini-3.1-Pro": 0
+          }
+        },
+        "test": {
+          "subjects": {
+            "history": 381
+          },
+          "question_count": 381,
+          "published_model_rows": {
+            "Claude-3.5-Sonnet-20241022": 381,
+            "Gemini-1.5-Pro-002": 381,
+            "GPT-4o-2024-08-06": 381,
+            "Gemini-3.1-Pro": 381
+          },
+          "invalid_or_missing_predictions": {
+            "Claude-3.5-Sonnet-20241022": 0,
+            "Gemini-1.5-Pro-002": 0,
+            "GPT-4o-2024-08-06": 0,
+            "Gemini-3.1-Pro": 0
+          }
+        }
+      },
+      "best_member_on_fit": "Gemini-3.1-Pro",
+      "independent_rust_predictions_checked": {
+        "single": 381,
+        "plurality": 381,
+        "weighted": 381
+      },
+      "holdout_scores": {
+        "single": {
+          "correct": 326,
+          "errors": 55,
+          "accuracy": 0.8556430446194225,
+          "abstentions": 0
+        },
+        "plurality": {
+          "correct": 302,
+          "errors": 79,
+          "accuracy": 0.7926509186351706,
+          "abstentions": 0
+        },
+        "weighted": {
+          "correct": 302,
+          "errors": 79,
+          "accuracy": 0.7926509186351706,
+          "abstentions": 0
+        },
+        "Claude-3.5-Sonnet-20241022": {
+          "correct": 281,
+          "errors": 100,
+          "accuracy": 0.7375328083989501,
+          "abstentions": 0
+        },
+        "Gemini-1.5-Pro-002": {
+          "correct": 267,
+          "errors": 114,
+          "accuracy": 0.7007874015748031,
+          "abstentions": 0
+        },
+        "GPT-4o-2024-08-06": {
+          "correct": 279,
+          "errors": 102,
+          "accuracy": 0.7322834645669292,
+          "abstentions": 0
+        },
+        "Gemini-3.1-Pro": {
+          "correct": 326,
+          "errors": 55,
+          "accuracy": 0.8556430446194225,
+          "abstentions": 0
+        }
+      },
+      "primary": {
+        "questions": 381,
+        "both_correct": 297,
+        "both_wrong": 50,
+        "fixed": 5,
+        "broken": 29,
+        "reference_errors": 55,
+        "candidate_errors": 79,
+        "error_reduction_factor": 0.6962025316455697,
+        "maximum_candidate_errors_for_50x": 1,
+        "observed_50x": false
+      },
+      "weighted_plurality_answer_disagreements": 0,
+      "weighted_vs_plurality": {
+        "questions": 381,
+        "both_correct": 302,
+        "both_wrong": 79,
+        "fixed": 0,
+        "broken": 0,
+        "reference_errors": 79,
+        "candidate_errors": 79,
+        "error_reduction_factor": 1.0,
+        "maximum_candidate_errors_for_50x": 1,
+        "observed_50x": false
+      },
+      "plurality_vs_single": {
+        "questions": 381,
+        "both_correct": 297,
+        "both_wrong": 50,
+        "fixed": 5,
+        "broken": 29,
+        "reference_errors": 55,
+        "candidate_errors": 79,
+        "error_reduction_factor": 0.6962025316455697,
+        "maximum_candidate_errors_for_50x": 1,
+        "observed_50x": false
+      },
+      "selection_oracle": {
+        "questions_with_no_correct_member": 44,
+        "maximum_correct_for_any_member_selector": 337
+      },
+      "native_error_target": {
+        "both_correct": 297,
+        "both_wrong": 50,
+        "broken": 29,
+        "candidate": "weighted",
+        "candidate_error_rate": 0.2073490813648294,
+        "candidate_errors": 79,
+        "cases": 381,
+        "confidence": null,
+        "design": "fixed_benchmark",
+        "fixed": 5,
+        "maximum_candidate_errors": 1,
+        "observed_error_ratio": 1.4363636363636363,
+        "observed_target_met": false,
+        "reference": "single",
+        "reference_error_rate": 0.14435695538057744,
+        "reference_errors": 55,
+        "schema": "perfit-rsi-error-target-result/v1",
+        "target_factor": 50
+      },
+      "lazy_dispatch": {
+        "verified_same_weighted_answer": 381,
+        "member_slots_requested": 886,
+        "full_member_slots": 1524,
+        "by_member": {
+          "Claude-3.5-Sonnet-20241022": 381,
+          "GPT-4o-2024-08-06": 74,
+          "Gemini-1.5-Pro-002": 50,
+          "Gemini-3.1-Pro": 381
+        },
+        "cases_by_query_count": {
+          "2": 307,
+          "3": 24,
+          "4": 50
+        },
+        "requested_abstentions": 0
+      },
+      "cost": {
+        "calibration_member_slots": 6532,
+        "published_calibration_response_rows": 6528,
+        "single_policy_member_slots": 381,
+        "ensemble_policy_member_slots": 1524,
+        "published_holdout_response_rows": 1524,
+        "online_inference_calls_made_by_replay": 0,
+        "tokens": null,
+        "dollars": null,
+        "comment": "Slots count intended input responses. Missing archive rows are abstentions. Weighted voting and plurality consume the same archived response pool."
+      }
+    }
+  },
+  "original_all_wrong_fixed_by_new_member": 30,
+  "original_all_wrong_fixed_by_expanded_vote": 1,
+  "original_single_vs_expanded_single": {
+    "questions": 381,
+    "both_correct": 274,
+    "both_wrong": 48,
+    "fixed": 52,
+    "broken": 7,
+    "reference_errors": 100,
+    "candidate_errors": 55,
+    "error_reduction_factor": 1.8181818181818181,
+    "maximum_candidate_errors_for_50x": 2,
+    "observed_50x": false
+  },
+  "original_weighted_vs_expanded_weighted": {
+    "questions": 381,
+    "both_correct": 281,
+    "both_wrong": 75,
+    "fixed": 21,
+    "broken": 4,
+    "reference_errors": 96,
+    "candidate_errors": 79,
+    "error_reduction_factor": 1.2151898734177216,
+    "maximum_candidate_errors_for_50x": 1,
+    "observed_50x": false
+  },
+  "original_single_vs_expanded_weighted": {
+    "questions": 381,
+    "both_correct": 278,
+    "both_wrong": 76,
+    "fixed": 24,
+    "broken": 3,
+    "reference_errors": 100,
+    "candidate_errors": 79,
+    "error_reduction_factor": 1.2658227848101267,
+    "maximum_candidate_errors_for_50x": 2,
+    "observed_50x": false
+  }
+}

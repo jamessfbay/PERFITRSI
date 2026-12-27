@@ -1,0 +1,10 @@
+{
+  "schema": "perfit-rsi-ensemble-fit/v1",
+  "choices": ["billing", "shipping", "returns"],
+  "members": ["router-a", "router-b", "router-c"],
+  "cases": [
+    {"id": "cal-1", "label": "shipping", "answers": {"router-a": "shipping", "router-b": "shipping", "router-c": "returns"}},
+    {"id": "cal-2", "label": "billing", "answers": {"router-a": "billing", "router-b": "returns", "router-c": "billing"}},
+    {"id": "cal-3", "label": "returns", "answers": {"router-a": "billing", "router-b": "returns", "router-c": "returns"}}
+  ]
+}

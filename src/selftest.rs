@@ -262,6 +262,26 @@ pub fn run() -> Value {
         batch.map_err(|e: perfit_rsi::SearchError| e.to_string()),
         json!({"candidate":"v2","cells_read":48,"host_calls":2}),
     ));
+    let ensemble = (|| {
+        let calibration = perfit_rsi::parse(include_str!("../examples/ensemble-fit.json"))?;
+        let policy = perfit_rsi::ensemble_document(&calibration)?;
+        perfit_rsi::ensemble_document(
+            &json!({"schema":"perfit-rsi-ensemble-next/v1","policy":policy,
+            "cases":[{"id":"held-ticket","answers":{"router-a":"returns","router-b":"returns"}}]}),
+        )
+    })();
+    checks.push(check("two-agree-can-stop",ensemble,
+        json!({"steps.0.status":"decided","steps.0.prediction":"returns","steps.0.queried_members":2})));
+    checks.push(check(
+        "one-error-does-not-meet-fiftyfold",
+        perfit_rsi::evaluate_error_target(
+            &json!({"schema":"perfit-rsi-error-target/v1","reference":"parent",
+        "candidate":"updated","target_factor":50,"design":"fixed_benchmark","cases":[
+        {"id":"first","reference_correct":false,"candidate_correct":true},
+        {"id":"second","reference_correct":false,"candidate_correct":false}]}),
+        ),
+        json!({"reference_errors":2,"candidate_errors":1,"observed_target_met":false}),
+    ));
     let passed = checks.iter().filter(|r| r["passed"] == true).count();
     json!({"schema":"perfit-rsi-self-evaluation/v1","evidence":"synthetic","passed":passed,"total":checks.len(),"checks":checks})
 }

@@ -1,0 +1,366 @@
+{
+  "schema": "perfit-answer-quality-benchmark/v1",
+  "engine_version": "rsi 0.7.0",
+  "benchmark_script_sha256": "78a3c1221275c6a91a7eeaa6d52e88adb2de46fb3e084b376df6dc244f84b9c0",
+  "reference_data": {
+    "repository": "https://github.com/TIGER-AI-Lab/MMLU-Pro",
+    "revision": "f418b116db00b065c2aea046518d8fcf74d39872",
+    "archive_sha256": {
+      "model_outputs_claude-3-5-sonnet-20241022_5shots.json.zip": "22c6e8b47fe76212bec6c1e96c52d9a447e90a15874d76f1e3e20c4404a39867",
+      "model_outputs_gemini-1.5-pro-002_5shots.zip": "7d95c116e999dc15012d753e871bbbc8fd4e74b9feb49b992ea55247576af370",
+      "model_outputs_gpt-4o-2024-08-06_5shots.zip": "dd48813a4bc40286a2d1c7aa42d288dac9a2b576bbb7b98bd8901f2556b1e9cf"
+    }
+  },
+  "protocol": {
+    "fit_subjects": [
+      "business",
+      "economics"
+    ],
+    "holdout_subject": "psychology",
+    "members_in_order": [
+      "Claude-3.5-Sonnet-20241022",
+      "Gemini-1.5-Pro-002",
+      "GPT-4o-2024-08-06"
+    ],
+    "target_factor": 50,
+    "primary": "weighted vs calibration-selected single",
+    "equal_response_budget_control": "plurality",
+    "sampling": "Fixed retrospective subject split, union of published question IDs. Question text, option order and answer key must agree across archives. Missing or invalid member predictions abstain; policy abstentions count as errors."
+  },
+  "coverage": {
+    "fit": {
+      "subjects": {
+        "business": 789,
+        "economics": 844
+      },
+      "question_count": 1633,
+      "published_model_rows": {
+        "Claude-3.5-Sonnet-20241022": 1633,
+        "Gemini-1.5-Pro-002": 1629,
+        "GPT-4o-2024-08-06": 1633
+      },
+      "invalid_or_missing_predictions": {
+        "Claude-3.5-Sonnet-20241022": 0,
+        "Gemini-1.5-Pro-002": 10,
+        "GPT-4o-2024-08-06": 15
+      }
+    },
+    "test": {
+      "subjects": {
+        "psychology": 798
+      },
+      "question_count": 798,
+      "published_model_rows": {
+        "Claude-3.5-Sonnet-20241022": 798,
+        "Gemini-1.5-Pro-002": 797,
+        "GPT-4o-2024-08-06": 798
+      },
+      "invalid_or_missing_predictions": {
+        "Claude-3.5-Sonnet-20241022": 0,
+        "Gemini-1.5-Pro-002": 1,
+        "GPT-4o-2024-08-06": 0
+      }
+    }
+  },
+  "best_member_on_fit": "Claude-3.5-Sonnet-20241022",
+  "independent_rust_predictions_checked": {
+    "single": 798,
+    "plurality": 798,
+    "weighted": 798
+  },
+  "holdout_scores": {
+    "single": {
+      "correct": 675,
+      "errors": 123,
+      "accuracy": 0.8458646616541353,
+      "abstentions": 0
+    },
+    "plurality": {
+      "correct": 677,
+      "errors": 121,
+      "accuracy": 0.8483709273182958,
+      "abstentions": 0
+    },
+    "weighted": {
+      "correct": 677,
+      "errors": 121,
+      "accuracy": 0.8483709273182958,
+      "abstentions": 0
+    },
+    "Claude-3.5-Sonnet-20241022": {
+      "correct": 675,
+      "errors": 123,
+      "accuracy": 0.8458646616541353,
+      "abstentions": 0
+    },
+    "Gemini-1.5-Pro-002": {
+      "correct": 661,
+      "errors": 137,
+      "accuracy": 0.8283208020050126,
+      "abstentions": 1
+    },
+    "GPT-4o-2024-08-06": {
+      "correct": 660,
+      "errors": 138,
+      "accuracy": 0.8270676691729323,
+      "abstentions": 0
+    }
+  },
+  "primary": {
+    "questions": 798,
+    "both_correct": 661,
+    "both_wrong": 107,
+    "fixed": 16,
+    "broken": 14,
+    "reference_errors": 123,
+    "candidate_errors": 121,
+    "error_reduction_factor": 1.0165289256198347,
+    "maximum_candidate_errors_for_50x": 2,
+    "observed_50x": false
+  },
+  "weighted_plurality_answer_disagreements": 0,
+  "weighted_vs_plurality": {
+    "questions": 798,
+    "both_correct": 677,
+    "both_wrong": 121,
+    "fixed": 0,
+    "broken": 0,
+    "reference_errors": 121,
+    "candidate_errors": 121,
+    "error_reduction_factor": 1.0,
+    "maximum_candidate_errors_for_50x": 2,
+    "observed_50x": false
+  },
+  "plurality_vs_single": {
+    "questions": 798,
+    "both_correct": 661,
+    "both_wrong": 107,
+    "fixed": 16,
+    "broken": 14,
+    "reference_errors": 123,
+    "candidate_errors": 121,
+    "error_reduction_factor": 1.0165289256198347,
+    "maximum_candidate_errors_for_50x": 2,
+    "observed_50x": false
+  },
+  "selection_oracle": {
+    "questions_with_no_correct_member": 76,
+    "maximum_correct_for_any_member_selector": 722
+  },
+  "native_error_target": {
+    "both_correct": 661,
+    "both_wrong": 107,
+    "broken": 14,
+    "candidate": "weighted",
+    "candidate_error_rate": 0.15162907268170425,
+    "candidate_errors": 121,
+    "cases": 798,
+    "confidence": null,
+    "design": "fixed_benchmark",
+    "fixed": 16,
+    "maximum_candidate_errors": 2,
+    "observed_error_ratio": 0.983739837398374,
+    "observed_target_met": false,
+    "reference": "single",
+    "reference_error_rate": 0.15413533834586465,
+    "reference_errors": 123,
+    "schema": "perfit-rsi-error-target-result/v1",
+    "target_factor": 50
+  },
+  "lazy_dispatch": {
+    "verified_same_weighted_answer": 798,
+    "member_slots_requested": 1699,
+    "full_member_slots": 2394,
+    "by_member": {
+      "Claude-3.5-Sonnet-20241022": 798,
+      "GPT-4o-2024-08-06": 798,
+      "Gemini-1.5-Pro-002": 103
+    },
+    "cases_by_query_count": {
+      "2": 695,
+      "3": 103
+    },
+    "requested_abstentions": 0
+  },
+  "cost": {
+    "calibration_member_slots": 4899,
+    "published_calibration_response_rows": 4895,
+    "single_policy_member_slots": 798,
+    "ensemble_policy_member_slots": 2394,
+    "published_holdout_response_rows": 2393,
+    "online_inference_calls_made_by_replay": 0,
+    "tokens": null,
+    "dollars": null,
+    "comment": "Slots count intended input responses. Missing archive rows are abstentions. Weighted voting and plurality consume the same archived response pool."
+  },
+  "secondary_transfer": {
+    "subject": "philosophy",
+    "protocol": "Subject chosen after the primary psychology result, before scoring this subject. Exact same fitted policy, roster, answer normalization and comparators. Reported separately; the fit cost is shared.",
+    "coverage": {
+      "fit": {
+        "subjects": {
+          "business": 789,
+          "economics": 844
+        },
+        "question_count": 1633,
+        "published_model_rows": {
+          "Claude-3.5-Sonnet-20241022": 1633,
+          "Gemini-1.5-Pro-002": 1629,
+          "GPT-4o-2024-08-06": 1633
+        },
+        "invalid_or_missing_predictions": {
+          "Claude-3.5-Sonnet-20241022": 0,
+          "Gemini-1.5-Pro-002": 10,
+          "GPT-4o-2024-08-06": 15
+        }
+      },
+      "test": {
+        "subjects": {
+          "philosophy": 499
+        },
+        "question_count": 499,
+        "published_model_rows": {
+          "Claude-3.5-Sonnet-20241022": 499,
+          "Gemini-1.5-Pro-002": 499,
+          "GPT-4o-2024-08-06": 499
+        },
+        "invalid_or_missing_predictions": {
+          "Claude-3.5-Sonnet-20241022": 0,
+          "Gemini-1.5-Pro-002": 0,
+          "GPT-4o-2024-08-06": 0
+        }
+      }
+    },
+    "best_member_on_fit": "Claude-3.5-Sonnet-20241022",
+    "independent_rust_predictions_checked": {
+      "single": 499,
+      "plurality": 499,
+      "weighted": 499
+    },
+    "holdout_scores": {
+      "single": {
+        "correct": 383,
+        "errors": 116,
+        "accuracy": 0.7675350701402806,
+        "abstentions": 0
+      },
+      "plurality": {
+        "correct": 380,
+        "errors": 119,
+        "accuracy": 0.7615230460921844,
+        "abstentions": 0
+      },
+      "weighted": {
+        "correct": 380,
+        "errors": 119,
+        "accuracy": 0.7615230460921844,
+        "abstentions": 0
+      },
+      "Claude-3.5-Sonnet-20241022": {
+        "correct": 383,
+        "errors": 116,
+        "accuracy": 0.7675350701402806,
+        "abstentions": 0
+      },
+      "Gemini-1.5-Pro-002": {
+        "correct": 361,
+        "errors": 138,
+        "accuracy": 0.7234468937875751,
+        "abstentions": 0
+      },
+      "GPT-4o-2024-08-06": {
+        "correct": 351,
+        "errors": 148,
+        "accuracy": 0.7034068136272545,
+        "abstentions": 0
+      }
+    },
+    "primary": {
+      "questions": 499,
+      "both_correct": 365,
+      "both_wrong": 101,
+      "fixed": 15,
+      "broken": 18,
+      "reference_errors": 116,
+      "candidate_errors": 119,
+      "error_reduction_factor": 0.9747899159663865,
+      "maximum_candidate_errors_for_50x": 2,
+      "observed_50x": false
+    },
+    "weighted_plurality_answer_disagreements": 0,
+    "weighted_vs_plurality": {
+      "questions": 499,
+      "both_correct": 380,
+      "both_wrong": 119,
+      "fixed": 0,
+      "broken": 0,
+      "reference_errors": 119,
+      "candidate_errors": 119,
+      "error_reduction_factor": 1.0,
+      "maximum_candidate_errors_for_50x": 2,
+      "observed_50x": false
+    },
+    "plurality_vs_single": {
+      "questions": 499,
+      "both_correct": 365,
+      "both_wrong": 101,
+      "fixed": 15,
+      "broken": 18,
+      "reference_errors": 116,
+      "candidate_errors": 119,
+      "error_reduction_factor": 0.9747899159663865,
+      "maximum_candidate_errors_for_50x": 2,
+      "observed_50x": false
+    },
+    "selection_oracle": {
+      "questions_with_no_correct_member": 72,
+      "maximum_correct_for_any_member_selector": 427
+    },
+    "native_error_target": {
+      "both_correct": 365,
+      "both_wrong": 101,
+      "broken": 18,
+      "candidate": "weighted",
+      "candidate_error_rate": 0.23847695390781562,
+      "candidate_errors": 119,
+      "cases": 499,
+      "confidence": null,
+      "design": "fixed_benchmark",
+      "fixed": 15,
+      "maximum_candidate_errors": 2,
+      "observed_error_ratio": 1.0258620689655173,
+      "observed_target_met": false,
+      "reference": "single",
+      "reference_error_rate": 0.23246492985971945,
+      "reference_errors": 116,
+      "schema": "perfit-rsi-error-target-result/v1",
+      "target_factor": 50
+    },
+    "lazy_dispatch": {
+      "verified_same_weighted_answer": 499,
+      "member_slots_requested": 1110,
+      "full_member_slots": 1497,
+      "by_member": {
+        "Claude-3.5-Sonnet-20241022": 499,
+        "GPT-4o-2024-08-06": 499,
+        "Gemini-1.5-Pro-002": 112
+      },
+      "cases_by_query_count": {
+        "2": 387,
+        "3": 112
+      },
+      "requested_abstentions": 0
+    },
+    "cost": {
+      "calibration_member_slots": 4899,
+      "published_calibration_response_rows": 4895,
+      "single_policy_member_slots": 499,
+      "ensemble_policy_member_slots": 1497,
+      "published_holdout_response_rows": 1497,
+      "online_inference_calls_made_by_replay": 0,
+      "tokens": null,
+      "dollars": null,
+      "comment": "Slots count intended input responses. Missing archive rows are abstentions. Weighted voting and plurality consume the same archived response pool."
+    }
+  }
+}

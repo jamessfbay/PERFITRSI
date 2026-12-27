@@ -11,7 +11,7 @@ fn standalone_binary_passes_its_known_answers() {
         .unwrap();
     assert!(out.status.success());
     let result: Value = serde_json::from_slice(&out.stdout).unwrap();
-    assert_eq!(result["total"], 24);
+    assert_eq!(result["total"], 26);
     assert_eq!(result["passed"], result["total"]);
 }
 

@@ -1,0 +1,163 @@
+{
+  "schema": "perfit-answer-gate-comparison/v1",
+  "mmlu_pro_revision": "f418b116db00b065c2aea046518d8fcf74d39872",
+  "branchcert_revision": "fb1c9c1897dcd2ec8a951029291c674380f4cbc2",
+  "branchcert_qualifying_source_sha256": "03ab14be96af3972b3e618994accb5fd73f8677ba41bed00dc971b190c54fb46",
+  "scope": "Archived full-table qualification. Both gates see the same out-of-fold candidate development scores. First qualifying candidate in declared order wins; retain parent if none qualify. This replay does not run either system's candidate generation or sequential scorer.",
+  "parent": "Claude-3.5-Sonnet-20241022",
+  "development_cases": {
+    "business": 789,
+    "economics": 844
+  },
+  "minimum_net_changes": {
+    "required": 16,
+    "control": -16
+  },
+  "holdout_subject": "psychology",
+  "holdout_cases": 798,
+  "holdout_errors_by_policy": {
+    "Claude-3.5-Sonnet-20241022": 123,
+    "Gemini-1.5-Pro-002": 137,
+    "GPT-4o-2024-08-06": 138,
+    "perfit-reliability-weighted": 121
+  },
+  "rosters": {
+    "members_only": {
+      "priority": [
+        "Gemini-1.5-Pro-002",
+        "GPT-4o-2024-08-06"
+      ],
+      "qualifying": [],
+      "chosen_by_both": "Claude-3.5-Sonnet-20241022",
+      "development_net_changes": {
+        "GPT-4o-2024-08-06": {
+          "control_delta": -36,
+          "qualifies": false,
+          "required_delta": -10
+        },
+        "Gemini-1.5-Pro-002": {
+          "control_delta": -37,
+          "qualifies": false,
+          "required_delta": -5
+        }
+      },
+      "holdout_errors": 123,
+      "holdout_error_rate": 0.15413533834586465
+    },
+    "members_then_ensemble": {
+      "priority": [
+        "Gemini-1.5-Pro-002",
+        "GPT-4o-2024-08-06",
+        "perfit-reliability-weighted"
+      ],
+      "qualifying": [
+        "perfit-reliability-weighted"
+      ],
+      "chosen_by_both": "perfit-reliability-weighted",
+      "development_net_changes": {
+        "GPT-4o-2024-08-06": {
+          "control_delta": -36,
+          "qualifies": false,
+          "required_delta": -10
+        },
+        "Gemini-1.5-Pro-002": {
+          "control_delta": -37,
+          "qualifies": false,
+          "required_delta": -5
+        },
+        "perfit-reliability-weighted": {
+          "control_delta": -5,
+          "qualifies": true,
+          "required_delta": 16
+        }
+      },
+      "holdout_errors": 121,
+      "holdout_error_rate": 0.15162907268170425
+    }
+  },
+  "secondary": {
+    "parent": "Gemini-3.1-Pro",
+    "development_cases": {
+      "business": 789,
+      "economics": 844
+    },
+    "minimum_net_changes": {
+      "required": 16,
+      "control": -16
+    },
+    "holdout_subject": "history",
+    "holdout_cases": 381,
+    "holdout_errors_by_policy": {
+      "Claude-3.5-Sonnet-20241022": 100,
+      "Gemini-1.5-Pro-002": 114,
+      "GPT-4o-2024-08-06": 102,
+      "Gemini-3.1-Pro": 55,
+      "perfit-reliability-weighted": 79
+    },
+    "rosters": {
+      "members_only": {
+        "priority": [
+          "Claude-3.5-Sonnet-20241022",
+          "Gemini-1.5-Pro-002",
+          "GPT-4o-2024-08-06"
+        ],
+        "qualifying": [],
+        "chosen_by_both": "Gemini-3.1-Pro",
+        "development_net_changes": {
+          "Claude-3.5-Sonnet-20241022": {
+            "control_delta": -63,
+            "qualifies": false,
+            "required_delta": -94
+          },
+          "GPT-4o-2024-08-06": {
+            "control_delta": -99,
+            "qualifies": false,
+            "required_delta": -104
+          },
+          "Gemini-1.5-Pro-002": {
+            "control_delta": -100,
+            "qualifies": false,
+            "required_delta": -99
+          }
+        },
+        "holdout_errors": 55,
+        "holdout_error_rate": 0.14435695538057744
+      },
+      "members_then_ensemble": {
+        "priority": [
+          "Claude-3.5-Sonnet-20241022",
+          "Gemini-1.5-Pro-002",
+          "GPT-4o-2024-08-06",
+          "perfit-reliability-weighted"
+        ],
+        "qualifying": [],
+        "chosen_by_both": "Gemini-3.1-Pro",
+        "development_net_changes": {
+          "Claude-3.5-Sonnet-20241022": {
+            "control_delta": -63,
+            "qualifies": false,
+            "required_delta": -94
+          },
+          "GPT-4o-2024-08-06": {
+            "control_delta": -99,
+            "qualifies": false,
+            "required_delta": -104
+          },
+          "Gemini-1.5-Pro-002": {
+            "control_delta": -100,
+            "qualifies": false,
+            "required_delta": -99
+          },
+          "perfit-reliability-weighted": {
+            "control_delta": -35,
+            "qualifies": false,
+            "required_delta": -25
+          }
+        },
+        "holdout_errors": 55,
+        "holdout_error_rate": 0.14435695538057744
+      }
+    },
+    "design": "Retrospective application of the pre-existing +2/-2 percentage-point development gate after the History outcomes were known. The parent is the four-member panel's calibration-best single member on Business and Economics. All challengers are scored against that fixed parent; the ensemble predicts each development subject using only the other subject's calibration rows. History labels do not enter fitting or admission. No new prospective trial is claimed."
+  }
+}

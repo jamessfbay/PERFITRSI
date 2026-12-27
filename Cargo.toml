@@ -1,6 +1,6 @@
 [package]
 name = "perfit-rsi"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2021"
 description = "Offline paired evaluation and held-out selection of agent strategies"
 readme = "README.md"
@@ -9,6 +9,14 @@ include = [
     "Cargo.toml",
     "Cargo.lock",
     "README.md",
+    "RSI_ANSWER_QUALITY.md",
+    "RSI_ANSWER_QUALITY.json",
+    "RSI_ADDITIONAL_EVIDENCE.json",
+    "scripts/benchmark_answer_quality.py",
+    "scripts/benchmark_additional_evidence.py",
+    "scripts/compare_answer_gates.py",
+    "RSI_ANSWER_GATE_COMPARISON.json",
+    "examples/ensemble_demo.py",
     "RSI_RUST_COMPARISON.md",
     "RSI_REVIEW_VALIDATION.json",
     "RSI_EXACT_SEARCH.md",

@@ -46,15 +46,15 @@ fn upper_tail(k: usize, n: usize, p: f64) -> f64 {
     tail / total
 }
 
-// Invert P_p[X >= k] = alpha/4 to obtain one lower CP endpoint.
+// Invert P_p[X >= k] at the supplied tail probability for a lower CP endpoint.
 // Stay on the outer side of the root, with a small outward numerical margin.
-fn cp_lower(k: usize, n: usize) -> f64 {
-    const TAIL: f64 = 0.0125 * (1.0 - 1e-12);
+fn cp_lower(k: usize, n: usize, alpha: f64) -> f64 {
+    let tail = alpha * (1.0 - 1e-12);
     if k == 0 {
         return 0.0;
     }
     if k == n {
-        return (TAIL.ln() / n as f64).exp();
+        return (tail.ln() / n as f64).exp();
     }
     let mut lo = 0.0;
     let mut hi = k as f64 / n as f64;
@@ -63,7 +63,7 @@ fn cp_lower(k: usize, n: usize) -> f64 {
         if mid == lo || mid == hi {
             break;
         }
-        if upper_tail(k, n, mid) < TAIL {
+        if upper_tail(k, n, mid) < tail {
             lo = mid;
         } else {
             hi = mid;
@@ -73,7 +73,31 @@ fn cp_lower(k: usize, n: usize) -> f64 {
 }
 
 fn cp(k: usize, n: usize) -> (f64, f64) {
-    (cp_lower(k, n), 1.0 - cp_lower(n - k, n))
+    (cp_lower(k, n, 0.0125), 1.0 - cp_lower(n - k, n, 0.0125))
+}
+
+/// Marginal one-sided 97.5% bounds cover both arms simultaneously with
+/// probability >= 95% by the union bound, even within dependent pairs.
+pub(crate) fn error_ratio_upper(
+    candidate: usize,
+    reference: usize,
+    n: usize,
+) -> (Option<f64>, &'static str) {
+    let (upper, lower, method) = if n <= CP_LIMIT {
+        (
+            1.0 - cp_lower(n - candidate, n, 0.025),
+            cp_lower(reference, n, 0.025),
+            "marginal_clopper_pearson_bonferroni",
+        )
+    } else {
+        let radius = (40_f64.ln() / (2.0 * n as f64)).sqrt();
+        (
+            (candidate as f64 / n as f64 + radius).min(1.0),
+            (reference as f64 / n as f64 - radius).max(0.0),
+            "marginal_hoeffding_bonferroni",
+        )
+    };
+    ((lower > 0.0).then(|| upper / lower), method)
 }
 
 /// Let D count disagreements, W count candidate-only successes, and n count
