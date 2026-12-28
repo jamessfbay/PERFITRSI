@@ -47,7 +47,7 @@ class Fixture:
 
     def approve(self):
         binding = self.send("status")["state"]["approval"]["binding"]
-        return self.send("approve", self.reviewer, reviewer="simulated-release-reviewer", binding=binding)
+        return self.send("approve", self.reviewer, reviewer="release-reviewer", binding=binding)
 
     def step(self, scenario="pass"):
         return drive_once(self.send, self.host, scenario)["state"]

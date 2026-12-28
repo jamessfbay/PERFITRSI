@@ -12,12 +12,45 @@ fn ratio(n: impl Into<BigInt>, d: impl Into<BigInt>) -> Ratio {
     Ratio::new(n.into(), d.into())
 }
 
-fn required_net_fixes(baseline: usize) -> usize {
-    baseline.div_ceil(20).max(1)
+/// Project-owned policy. Rates use basis points to keep all effect gates exact.
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct GatePolicy {
+    pub min_pairs: usize,
+    pub gain_bps: usize,
+    pub protected_bps: usize,
+    pub cost_bps: usize,
+    pub alpha_bps: usize,
 }
-
-fn primary_gain_met(baseline: usize, candidate: usize) -> bool {
-    candidate.saturating_sub(baseline) >= required_net_fixes(baseline)
+impl Default for GatePolicy {
+    fn default() -> Self {
+        Self {
+            min_pairs: 30,
+            gain_bps: 500,
+            protected_bps: 200,
+            cost_bps: 1500,
+            alpha_bps: 500,
+        }
+    }
+}
+impl GatePolicy {
+    pub(crate) fn validate(&self) -> Result<(), String> {
+        if !(1..=1_000_000).contains(&self.min_pairs)
+            || !(1..=10_000).contains(&self.gain_bps)
+            || self.protected_bps > 10_000
+            || self.cost_bps > 10_000
+            || !(1..=500).contains(&self.alpha_bps)
+        {
+            return Err("invalid sample size, effect limits or alpha".into());
+        }
+        Ok(())
+    }
+    fn required(&self, baseline: usize) -> usize {
+        (baseline * self.gain_bps).div_ceil(10_000).max(1)
+    }
+    fn gain_met(&self, baseline: usize, candidate: usize) -> bool {
+        candidate.saturating_sub(baseline) >= self.required(baseline)
+    }
 }
 
 fn finite(x: &Ratio) -> Result<f64, String> {
@@ -236,7 +269,7 @@ impl<'a> Cohort<'a> {
             "interval_95":{"method":"paired_hoeffding_fixed_n", "lower":(gain-radius).max(-1.0),"upper":(gain+radius).min(1.0)}})
     }
 
-    fn score_diagnostics(&self, primary: &str) -> Result<Value, String> {
+    fn score_diagnostics(&self, primary: &str, policy: &GatePolicy) -> Result<Value, String> {
         let improved = self.improved.len();
         let regressed = self.regressed.len();
         let comparable = improved + regressed + self.both_passed + self.both_failed;
@@ -264,8 +297,8 @@ impl<'a> Cohort<'a> {
         // Complete-case counts are descriptive. A missing arm can change both the
         // sign and size of a cohort's effect, so withhold the gate and interval.
         if comparable == self.cases.len() {
-            report["primary_gain_gate_met"] = json!(primary_gain_met(baseline, candidate));
-            let required = required_net_fixes(baseline);
+            report["primary_gain_gate_met"] = json!(policy.gain_met(baseline, candidate));
+            let required = policy.required(baseline);
             report["primary_gate_required_net_fixes"] = json!(required);
             report["primary_gate_attainable"] = json!(comparable - baseline >= required);
             let (lower, upper) = crate::interval::paired_interval(improved, regressed, comparable);
@@ -276,7 +309,11 @@ impl<'a> Cohort<'a> {
         Ok(report)
     }
 
-    fn decision(&self, spec: &Profile) -> Result<(Value, Vec<String>), String> {
+    fn decision(
+        &self,
+        spec: &Profile,
+        policy: &GatePolicy,
+    ) -> Result<(Value, Vec<String>, bool), String> {
         let [base, candidate] = &self.totals;
         let n = self.cases.len();
         let mut reasons = Vec::new();
@@ -286,8 +323,11 @@ impl<'a> Cohort<'a> {
         } else {
             None
         };
-        if !primary_gain_met(base.wins, candidate.wins) {
-            reasons.push("Primary metric improvement is below 5%.".into());
+        if !policy.gain_met(base.wins, candidate.wins) {
+            reasons.push(format!(
+                "Primary metric improvement is below {}%.",
+                policy.gain_bps as f64 / 100.
+            ));
         }
         if candidate.passed != n {
             reasons.push("Schema and contract tests must pass at 100%.".into());
@@ -311,8 +351,11 @@ impl<'a> Cohort<'a> {
             } else {
                 Ratio::zero()
             };
-            if regression > ratio(2, 100) {
-                reasons.push(format!("Protected metric {key} regressed by more than 2%."));
+            if regression > ratio(policy.protected_bps, 10_000) {
+                reasons.push(format!(
+                    "Protected metric {key} regressed by more than {}%.",
+                    policy.protected_bps as f64 / 100.
+                ));
             }
             max_regression = max_regression.max(regression);
         }
@@ -323,39 +366,60 @@ impl<'a> Cohort<'a> {
             None
         } else {
             let change = (&candidate.cost - &base.cost) / &base.cost;
-            if change > ratio(15, 100)
+            if change > ratio(policy.cost_bps, 10_000)
                 && &base.cost * BigInt::from(candidate.wins)
                     <= &candidate.cost * BigInt::from(base.wins)
             {
-                reasons.push(
-                    "Compute cost increased by more than 15% without better unit efficiency."
-                        .into(),
-                );
+                reasons.push(format!(
+                    "Compute cost increased by more than {}% without better unit efficiency.",
+                    policy.cost_bps as f64 / 100.
+                ));
             }
             Some(rounded(&change)?)
         };
-        if n < 30 {
-            reasons
-                .push("At least 30 comparable cases are required to recommend promotion.".into());
+        if n < policy.min_pairs {
+            reasons.push(format!(
+                "At least {} comparable cases are required to recommend promotion.",
+                policy.min_pairs
+            ));
         }
         let decision = json!({"passed":reasons.is_empty(), "reasons":reasons, "relative_gain":relative_gain,
             "max_regression":rounded(&max_regression)?, "cost_change":cost_change, "unverified_metrics":[]});
-        Ok((decision, reasons))
+        Ok((
+            decision,
+            reasons,
+            max_regression > ratio(policy.protected_bps, 10_000),
+        ))
     }
 }
 
 /// Evaluate one offline cohort using a separately supplied host-owned profile manifest.
 pub fn evaluate(doc: &Value, manifest: Option<&Value>) -> Result<Value, String> {
-    evaluate_cohort(doc, manifest, false)
+    evaluate_cohort(doc, manifest, false, &GatePolicy::default())
 }
 
 /// Include observed primary outcomes when additional evidence is missing.
 /// Score diagnostics cannot upgrade the verdict or bypass a hard veto.
 pub fn evaluate_detailed(doc: &Value, manifest: Option<&Value>) -> Result<Value, String> {
-    evaluate_cohort(doc, manifest, true)
+    evaluate_cohort(doc, manifest, true, &GatePolicy::default())
 }
 
-fn evaluate_cohort(doc: &Value, manifest: Option<&Value>, detailed: bool) -> Result<Value, String> {
+pub(crate) fn evaluate_cohort(
+    doc: &Value,
+    manifest: Option<&Value>,
+    detailed: bool,
+    policy: &GatePolicy,
+) -> Result<Value, String> {
+    evaluate_checked(doc, manifest, detailed, policy, None)
+}
+
+pub(crate) fn evaluate_checked(
+    doc: &Value,
+    manifest: Option<&Value>,
+    detailed: bool,
+    policy: &GatePolicy,
+    safety: Option<&mut bool>,
+) -> Result<Value, String> {
     if !doc.is_object() {
         return Err("experiment: expected object".into());
     }
@@ -386,7 +450,7 @@ fn evaluate_cohort(doc: &Value, manifest: Option<&Value>, detailed: bool) -> Res
         "rule_version":RULE_VERSION,"missing":cohort.missing,"decision":null,"paired":null,
         "profile_sha256":spec.fingerprint,"input_sha256":digest(doc)?});
     if detailed {
-        output["score_diagnostics"] = cohort.score_diagnostics(&spec.primary)?;
+        output["score_diagnostics"] = cohort.score_diagnostics(&spec.primary, policy)?;
     }
     if pairs.is_empty() || !cohort.missing.is_empty() {
         output["verdict"] = json!(if cohort.vetoes.is_empty() {
@@ -406,13 +470,16 @@ fn evaluate_cohort(doc: &Value, manifest: Option<&Value>, detailed: bool) -> Res
         return Ok(output);
     }
 
-    let (decision, rules) = cohort.decision(&spec)?;
+    let (decision, rules, protected) = cohort.decision(&spec, policy)?;
+    if let Some(flag) = safety {
+        *flag = protected;
+    }
     let passed = rules.is_empty();
     let mut reasons = cohort.vetoes.clone();
     reasons.extend(rules);
     let verdict = if !cohort.vetoes.is_empty() {
         "reject"
-    } else if pairs.len() < 30 {
+    } else if pairs.len() < policy.min_pairs {
         "insufficient_evidence"
     } else if !passed {
         "reject"

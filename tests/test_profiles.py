@@ -1,5 +1,6 @@
 import copy
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -84,7 +85,7 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(evaluate(example("cto.json")), evaluate(example("cto.json"), profiles=manifest))
 
     def test_cli_stdin_matches_python_and_diagnoses_bad_config(self):
-        args = [str(ROOT / "rsi"), "evaluate", "-", "--profiles"]
+        args = [os.environ.get("RSI_NATIVE_BIN", str(ROOT / "rsi")), "evaluate", "-", "--profiles"]
         payload = json.dumps(self.doc)
         result = subprocess.run(args + [str(ROOT / "examples/generic-profiles.json")],
                                 input=payload, capture_output=True, text=True, check=True)

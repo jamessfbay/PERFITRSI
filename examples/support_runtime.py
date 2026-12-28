@@ -83,7 +83,7 @@ def run(binary, directory):
             # Independent test credential restricted to this simulated project.
             if not state["simulated"]:
                 raise RuntimeError("demo requires an isolated simulation")
-            send("approve", reviewer, reviewer="test-reviewer", binding=state["approval"]["binding"])
+            send("approve", reviewer, reviewer="release-reviewer", binding=state["approval"]["binding"])
         elif state["phase"] == "observe":
             time.sleep(max(0, state["due"] - time.time()) + 0.05)
         elif state["phase"] == "idle" and not state["pending"]:

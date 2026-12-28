@@ -57,13 +57,16 @@ fn gate(doc: &Value, expected_code: i32) -> Value {
 
 #[test]
 fn admits_shadow_to_human_review_with_case_level_fixes_and_overrides() {
-    let doc = shadow_pairs();
+    let mut doc = shadow_pairs();
+    for i in 14..20 {
+        doc["pairs"][i]["baseline"]["correct_route"] = json!(false);
+    }
     let report = gate(&doc, 0);
     assert_eq!(report["status"], "ready_for_human_review");
     assert_eq!(report["review"]["verdict"], "recommend_review");
     assert_eq!(
         report["review"]["score_diagnostics"]["counts"]["improved"],
-        3
+        9
     );
     assert_eq!(
         report["review"]["score_diagnostics"]["counts"]["regressed"],
@@ -116,4 +119,50 @@ fn refuses_to_trust_an_already_computed_or_invented_verdict() {
     assert!(out.stdout.is_empty());
     let error: Value = serde_json::from_slice(&out.stderr).unwrap();
     assert!(error["error"].is_string());
+}
+
+#[test]
+fn blocks_weak_evidence_even_when_the_relative_gain_passes() {
+    let doc = shadow_pairs();
+    let report = gate(&doc, 1);
+    assert_eq!(report["review"]["admission"]["p_value"], 0.3125);
+    assert_eq!(report["review"]["verdict"], "insufficient_evidence");
+}
+
+#[test]
+fn power_and_configured_sample_thresholds() {
+    let p = perfit_rsi::sign_power(5, 0.8, 0.05).unwrap();
+    assert_eq!(p["required_fixes"], 5);
+    assert!((p["power"].as_f64().unwrap() - 0.8f64.powi(5)).abs() < 1e-12);
+    assert_eq!(perfit_rsi::sign_power(1, 0.8, 0.05).unwrap()["power"], 0.);
+    let doc = shadow_pairs();
+    let profile = perfit_rsi::parse(include_str!("../examples/generic-profiles.json")).unwrap();
+    let policy = perfit_rsi::GatePolicy {
+        min_pairs: 60,
+        ..Default::default()
+    };
+    let (_, report) =
+        perfit_rsi::review_gate_with_policy(&doc, Some(&profile), &policy, None).unwrap();
+    assert!(report["review"]["reasons"][0]
+        .as_str()
+        .unwrap()
+        .contains("60 comparable"));
+    let raw = cli("review", &doc);
+    let review: Value = serde_json::from_slice(&raw.stdout).unwrap();
+    assert_eq!(review["verdict"], "insufficient_evidence");
+}
+
+#[test]
+fn parser_limits_and_differential_roundtrip() {
+    assert!(perfit_rsi::parse(&"1".repeat(257)).is_err());
+    assert!(perfit_rsi::parse(&" ".repeat(perfit_rsi::MAX_INPUT + 1)).is_err());
+    for i in 0..2048 {
+        let value =
+            json!({"unicode":["🫐",i,format!("field-{i}"),null,i%2==0],"nested":{"n":i-1024}});
+        let encoded = serde_json::to_string(&value).unwrap();
+        assert_eq!(
+            perfit_rsi::parse(&encoded).unwrap(),
+            serde_json::from_str::<Value>(&encoded).unwrap()
+        );
+    }
 }

@@ -10,7 +10,7 @@ Each project defines its own baseline, success metric, protected metrics and per
 
 ## Quick start
 
-Build **0.11.0** from the repository root with stable Rust, Cargo and a C compiler for bundled SQLite. The example uses Python 3.10+ for the ticket router and test harness. The first build needs access to the locked dependencies or a populated Cargo cache.
+Build **0.12.0** from the repository root with Rust 1.89 or later, Cargo and a C compiler for bundled SQLite. The example uses Python 3.10+ for the ticket router and test harness. The first build needs access to the locked dependencies or a populated Cargo cache.
 
 ```sh
 cargo build --release --locked
@@ -29,13 +29,25 @@ A support team wants to route refund requests to billing while keeping technical
 
 The demo uses synthetic tickets and a simulated reviewer. Its four budget units cover one replay and one shadow job per round. The returned JSON includes `phases`, `paid_jobs`, `active` and `online_counts`. [Registration file](examples/support-runtime.json) · [Runnable adapter and client](examples/support_runtime.py)
 
+## What changed in 0.12
+
+| Risk | Runtime behavior | Check |
+| --- | --- | --- |
+| A noisy win reaches review | Moving from 20 to 21 successes on 30 pairs with one fix and zero regressions gives a one-sided p-value of 0.5. Both `review` and `review-gate` return `insufficient_evidence`. The runtime also reduces the significance level on later shadow attempts. | [Gate tests](tests/quality_gate.rs) |
+| A harmful canary runs for the entire window | The host can stream cumulative safety panels. A contract violation stops the rollout on the first observation. A long window requires heartbeats. Promotion still requires the final panel and deployment readback. | [Safety tests](tests/test_runtime_safety.py) |
+| A duplicate signal changes meaning | Reusing a current event ID with different content raises a conflict. New stale events leave both identifiers available for corrected delivery. | [Signal handling](src/runtime/cycle.rs) |
+| Two workers race to deliver a paid job | An expiring SQLite lease covers adapter execution. Takeover advances a host-visible fence and reconciles the original job key. The adapter must enforce both the fence and job idempotency. | [Lease takeover test](tests/runtime.rs) |
+| The rollback receipt disappears | After the recovery deadline the scope requests operator reconciliation. Only a verified host binding completes restoration. | [Recovery protocol](RUNTIME.md#delivery-and-recovery) |
+
+**Upgrading an existing installation** requires a private database, a backup and a review of the adapter contract. Read the [upgrade guide](RUNTIME.md#upgrade-and-operate) before starting a worker. The runtime targets a single machine with a trusted local adapter. A host remains responsible for the origin of its evidence and for the real effects of each job.
+
 ## Connect a project
 
 | What your project supplies | What the runtime does |
 | --- | --- |
 | A tenant, project name, versioned profile and current strategy | Keeps each project's state and audit history separate. The host confirms the baseline before work begins. |
 | A Boolean success metric and numerical guardrails | Compares baseline and candidate on paired cases, checks cost and protected metrics, and reports fixes and regressions. |
-| Feedback events and ordered candidate rules | Selects the first untried patch matching a signal. If no rule matches, it keeps the evidence and waits. An owner can add hypotheses from an external generator with `extend`. |
+| Feedback events and ordered candidate rules | Ranks untried patches by the oldest matching signal, past outcomes for related changes, coverage and patch size. If no rule matches, it keeps the evidence and waits. An owner can add hypotheses from an external generator with `extend`. |
 | An adapter that executes jobs and returns receipts | Reserves budget before dispatch, reconciles pending jobs on restart and checks the effective version after a rollout. |
 | An independent release reviewer | Binds approval to the candidate, evidence, evaluation rules, budget and canary limits. |
 
@@ -89,7 +101,7 @@ target/release/rsi review --profiles examples/generic-profiles.json examples/gen
 
 The sweep returns `"winners":[[1,0,-1]]`. In the example's candidate order, the first pair of thresholds selects **b**, the second selects **a**, and the third admits nobody. The review example reports one corrected routing decision and `insufficient_evidence`: one ticket is useful for checking the integration, but cannot establish a reliable gain. [Sweep input](examples/sweep.json)
 
-Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.11.0 host tools check that it reports exactly `rsi 0.11.0` before using it.
+Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.12.0 host tools check that it reports exactly `rsi 0.12.0` before using it.
 
 ### Evaluating an existing policy offline
 
@@ -148,6 +160,7 @@ For your own comparison, `rsi error-target -` accepts one scored row per case. P
 
 | What you have | Command | What you get |
 | --- | --- | --- |
+| Planning a fixed paired test | `rsi power 100 0.65 0.025` | Conditional power at 100 discordant pairs, an assumed fix share of 65% and a one-sided level of 2.5% |
 | Continuous improvement | `rsi worker DATABASE TENANT PROJECT PROFILE ADAPTER` | Run the Rust scheduler with a project adapter |
 | Durable tenant and strategy rounds | `rsi runtime DATABASE` | Read one authenticated JSON command from stdin. [Host protocol](RUNTIME.md) |
 | Labeled calibration answers, or a fitted policy and new answers | `rsi ensemble FILE` | Fit a categorical voting policy, apply it, or request its next member |
@@ -176,6 +189,8 @@ For live screening, the host gives candidates in priority order, freezes the tas
 ### Paired evaluations and independent confirmation
 
 An experiment identifies a profile, scope, evidence kind, and two distinct strategy versions. Each pair has a case ID, input snapshot, and separate evidence IDs for the two arms. Supply costs in a common unit. Use JSON `null` for missing observations. The built-in profiles cover handoff decisions and issue repair. A host can register its own Boolean primary metric and directional, nonnegative protected metrics. [Handoff example](examples/bi.json) · [Issue repair example](examples/cto.json)
+
+The CLI commands `review` and `review-gate` accept a separate `--policy FILE`. Admission requires a one-sided paired sign test on a fixed panel in addition to the effect thresholds. `evaluate` preserves the historical v1 effect-only decision for offline replay. Use [the runtime gate](RUNTIME.md#evidence-policy) for releases.
 
 The default paired review requires at least 30 comparable cases, improvement in the primary metric, a 5% relative gain for a positive baseline, and checks on protected metrics, costs, contracts, and violations. Descriptive results can still show measured gains when required evidence is missing. A zero baseline leaves relative gain undefined. A verdict of `test_further` supports another experiment on synthetic or replay evidence. `recommend_review` sends a qualifying shadow or live result for host approval. `insufficient_evidence` and `reject` carry reasons in the report.
 

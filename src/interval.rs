@@ -16,7 +16,7 @@ pub fn method(n: usize) -> &'static str {
 // Scale the binomial mass at its mode to one and accumulate downwards and
 // upwards by the adjacent-mass ratios. This avoids computing factorials or
 // underflowing a seed probability when both tails are far from zero.
-fn upper_tail(k: usize, n: usize, p: f64) -> f64 {
+pub(crate) fn upper_tail(k: usize, n: usize, p: f64) -> f64 {
     let mode = (((n + 1) as f64 * p).floor() as usize).min(n);
     let mut total = 1.0;
     let mut tail = if mode >= k { 1.0 } else { 0.0 };

@@ -28,6 +28,8 @@ class HostLedger:
         self.key = json.dumps(scope, sort_keys=True)
         self.db = sqlite3.connect(path, timeout=10)
         self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS worker_fences(
+                scope TEXT PRIMARY KEY, generation INTEGER);
             CREATE TABLE IF NOT EXISTS bindings(
                 scope TEXT PRIMARY KEY, manifest TEXT, active TEXT, canary TEXT, percent INTEGER);
             CREATE TABLE IF NOT EXISTS effects(
@@ -73,6 +75,17 @@ class HostLedger:
             manifest, actual = self.binding()
             if request["epoch"] != manifest["epoch"] or manifest["simulated"] is not self.simulated:
                 raise ValueError("stale writer epoch")
+            # Fencing is transport metadata. The logical job stays immutable
+            # across a lease takeover, including a confirmed-absent retry.
+            request = request.copy()
+            generation = request.pop("worker_fence", None)
+            if generation is not None:
+                prior = self.db.execute("SELECT generation FROM worker_fences WHERE scope=?",
+                                        (self.key,)).fetchone()
+                if prior and prior[0] > generation:
+                    raise ValueError("stale worker fence")
+                self.db.execute("INSERT OR REPLACE INTO worker_fences VALUES (?,?)",
+                                (self.key, generation))
             key = request["job_id"]
             row = self.db.execute("SELECT request,receipt FROM effects WHERE scope=? AND job_id=?",
                                   (self.key, key)).fetchone()

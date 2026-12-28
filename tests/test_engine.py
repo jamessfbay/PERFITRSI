@@ -1,5 +1,6 @@
 import copy
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -79,7 +80,7 @@ class ExperimentTests(unittest.TestCase):
     def test_cli_file_and_stdin_match(self):
         for host in ("cto", "bi"):
             path = ROOT / "examples" / (host + ".json")
-            cmd = [str(ROOT / "rsi"), "evaluate"]
+            cmd = [os.environ.get("RSI_NATIVE_BIN", str(ROOT / "rsi")), "evaluate"]
             def run(pathname, data=None):
                 return subprocess.run(cmd + [pathname], input=data, capture_output=True, text=True)
             self.assertEqual(run(str(path)).stdout, run("-", path.read_text()).stdout)

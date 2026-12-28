@@ -166,7 +166,23 @@ pub fn number_text(n: &Number) -> Result<String, String> {
     }
 }
 
-fn ascii_string(s: &str, out: &mut String) {
+struct HashWriter(Sha256);
+impl HashWriter {
+    fn push(&mut self, c: char) {
+        self.push_str(c.encode_utf8(&mut [0; 4]));
+    }
+    fn push_str(&mut self, text: &str) {
+        self.0.update(text.as_bytes());
+    }
+}
+impl Write for HashWriter {
+    fn write_str(&mut self, text: &str) -> std::fmt::Result {
+        self.push_str(text);
+        Ok(())
+    }
+}
+
+fn ascii_string(s: &str, out: &mut HashWriter) {
     out.push('"');
     for c in s.chars() {
         match c {
@@ -188,7 +204,7 @@ fn ascii_string(s: &str, out: &mut String) {
     out.push('"');
 }
 
-fn canonical(value: &Value, out: &mut String) -> Result<(), String> {
+fn canonical(value: &Value, out: &mut HashWriter) -> Result<(), String> {
     match value {
         Value::Null => out.push_str("null"),
         Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
@@ -222,9 +238,9 @@ fn canonical(value: &Value, out: &mut String) -> Result<(), String> {
 }
 
 pub fn digest(value: &Value) -> Result<String, String> {
-    let mut input = String::new();
+    let mut input = HashWriter(Sha256::new());
     canonical(value, &mut input)?;
-    Ok(format!("{:x}", Sha256::digest(input.as_bytes())))
+    Ok(format!("{:x}", input.0.finalize()))
 }
 
 // serde_json's Value representation normally accepts duplicate object keys.
@@ -268,6 +284,9 @@ impl Parser<'_> {
                 if self.peek() != Some(b'"') {
                     return Err("expected JSON object key".into());
                 }
+                if obj.len() >= 100_000 {
+                    return Err("too many JSON fields".into());
+                }
                 let key: String = self.scalar()?;
                 if obj.contains_key(&key) {
                     return Err(format!("duplicate JSON key: {key}"));
@@ -290,6 +309,9 @@ impl Parser<'_> {
                 return Ok(Value::Array(values));
             }
             loop {
+                if values.len() >= 1_000_000 {
+                    return Err("too many array entries".into());
+                }
                 values.push(self.value(depth + 1)?);
                 if self.take(b']') {
                     return Ok(Value::Array(values));
@@ -300,6 +322,16 @@ impl Parser<'_> {
             }
         }
         if matches!(self.peek(), Some(b'-' | b'0'..=b'9')) {
+            if self
+                .0
+                .bytes()
+                .take_while(|c| matches!(c, b'0'..=b'9' | b'-' | b'+' | b'.' | b'e' | b'E'))
+                .take(257)
+                .count()
+                > 256
+            {
+                return Err("number exceeds 256 bytes".into());
+            }
             let number: Number = self.scalar()?;
             return Ok(Value::Number(
                 number_text(&number)?
@@ -311,7 +343,12 @@ impl Parser<'_> {
     }
 }
 
+pub const MAX_INPUT: usize = 32 * 1024 * 1024;
+
 pub fn parse(input: &str) -> Result<Value, String> {
+    if input.len() > MAX_INPUT {
+        return Err("JSON exceeds 32 MiB".into());
+    }
     let mut parser = Parser(input);
     let value = parser.value(0)?;
     if parser.peek().is_some() {
@@ -348,9 +385,10 @@ mod tests {
             "d1e0d82e852653eed7b2c7db477a69f9e14dc9361e27929bb2e67d4d845c5efc"
         );
         let doc = parse("[1.234567890123456789,1e-999,-0,1,1.0]").unwrap();
-        let mut canonical_text = String::new();
-        canonical(&doc, &mut canonical_text).unwrap();
-        assert_eq!(canonical_text, "[1.2345678901234567,0.0,0,1,1.0]");
+        assert_eq!(
+            digest(&doc).unwrap(),
+            format!("{:x}", Sha256::digest(b"[1.2345678901234567,0.0,0,1,1.0]"))
+        );
     }
 
     #[test]

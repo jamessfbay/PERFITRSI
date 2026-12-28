@@ -3,9 +3,7 @@ mod selftest;
 mod sweep_session;
 mod worker_cli;
 
-use perfit_rsi::{
-    confirmation_units_digest, evaluate, evaluate_detailed, evaluate_study, interval_report, parse,
-};
+use perfit_rsi::{confirmation_units_digest, evaluate, evaluate_study, interval_report, parse};
 use serde_json::{json, Value};
 use std::{
     env, fs,
@@ -13,10 +11,38 @@ use std::{
     process::ExitCode,
 };
 
-const HELP: &str = "rsi runtime DATABASE < command.json\nrsi worker [--once] DATABASE TENANT PROJECT PROFILE /absolute/adapter [args...]\nrsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE]\nrsi review-gate FILE|- [--profiles FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi error-target FILE|-\nrsi ensemble FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi sweep-session\nrsi heldout FILE|-\nrsi scoped-route FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
+const HELP: &str = "rsi runtime DATABASE < command.json\nrsi backup SOURCE NEW_FILE\nrsi restore BACKUP NEW_DATABASE\nrsi worker [--once] DATABASE TENANT PROJECT PROFILE /absolute/adapter [args...]\nrsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE] [--policy FILE]\nrsi review-gate FILE|- [--profiles FILE] [--policy FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi error-target FILE|-\nrsi ensemble FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi sweep-session\nrsi heldout FILE|-\nrsi scoped-route FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi power DISCORDANT FIX_SHARE ALPHA\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
+
+fn bounded(reader: impl Read) -> Result<String, String> {
+    let mut data = String::new();
+    reader
+        .take(perfit_rsi::MAX_INPUT as u64 + 1)
+        .read_to_string(&mut data)
+        .map_err(|e| e.to_string())?;
+    if data.len() > perfit_rsi::MAX_INPUT {
+        return Err("JSON exceeds 32 MiB".into());
+    }
+    Ok(data)
+}
+
+fn read_line(reader: &mut impl io::BufRead, buf: &mut String) -> io::Result<usize> {
+    use io::BufRead;
+    let n = reader
+        .take(perfit_rsi::MAX_INPUT as u64 + 1)
+        .read_line(buf)?;
+    if n > perfit_rsi::MAX_INPUT {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "JSON line exceeds 32 MiB",
+        ));
+    }
+    Ok(n)
+}
 
 fn file(path: &str) -> Result<Value, String> {
-    parse(&fs::read_to_string(path).map_err(|error| format!("{path}: {error}"))?)
+    parse(&bounded(
+        fs::File::open(path).map_err(|error| format!("{path}: {error}"))?,
+    )?)
 }
 
 fn run(args: &[String]) -> Result<u8, String> {
@@ -36,6 +62,17 @@ fn run(args: &[String]) -> Result<u8, String> {
             println!("{report}");
             return Ok(u8::from(report["passed"] != report["total"]));
         }
+        "power" if args.len() == 4 => {
+            let n = args[1]
+                .parse()
+                .map_err(|_| "expected discordant pair count")?;
+            let share = args[2]
+                .parse()
+                .map_err(|_| "expected alternative fix share")?;
+            let alpha = args[3].parse().map_err(|_| "expected alpha")?;
+            println!("{}", perfit_rsi::sign_power(n, share, alpha)?);
+            return Ok(0);
+        }
         "interval" if args.len() == 4 => {
             let count = |s: &str| {
                 s.parse::<usize>()
@@ -47,12 +84,14 @@ fn run(args: &[String]) -> Result<u8, String> {
             );
             return Ok(0);
         }
+        "backup" | "restore" if args.len() == 3 => {
+            perfit_rsi::runtime::backup(&args[1], &args[2])?;
+            println!("{}", json!({"operation":action,"integrity":"ok"}));
+            return Ok(0);
+        }
         "worker" => return worker_cli::run(&args[1..]),
         "runtime" if args.len() == 2 => {
-            let mut data = String::new();
-            io::stdin()
-                .read_to_string(&mut data)
-                .map_err(|e| e.to_string())?;
+            let data = bounded(io::stdin())?;
             println!(
                 "{}",
                 perfit_rsi::runtime::command(&args[1], &parse(&data)?)?
@@ -69,11 +108,18 @@ fn run(args: &[String]) -> Result<u8, String> {
     }
     let mut path = None;
     let mut manifest = None;
+    let mut policy = None;
     while let Some(arg) = iter.next() {
         match arg {
             "--help" | "-h" => {
                 println!("{HELP}");
                 return Ok(0);
+            }
+            "--policy" if matches!(action, "review" | "review-gate") && policy.is_none() => {
+                policy = Some(
+                    serde_json::from_value(file(iter.next().ok_or("--policy needs a file")?)?)
+                        .map_err(|e| e.to_string())?,
+                );
             }
             "--profiles" if manifest.is_none() => {
                 manifest = Some(file(iter.next().ok_or("--profiles needs a file")?)?);
@@ -94,16 +140,22 @@ fn run(args: &[String]) -> Result<u8, String> {
     }
     let doc = match path.ok_or("expected JSON file or -")? {
         "-" => {
-            let mut data = String::new();
-            io::stdin()
-                .read_to_string(&mut data)
-                .map_err(|e| e.to_string())?;
+            let data = bounded(io::stdin())?;
             parse(&data)?
         }
         name => file(name)?,
     };
-    if action == "review-gate" {
-        let (ready, report) = perfit_rsi::review_gate(&doc, manifest.as_ref())?;
+    if matches!(action, "review" | "review-gate") {
+        let (ready, report) = perfit_rsi::review_gate_with_policy(
+            &doc,
+            manifest.as_ref(),
+            &policy.unwrap_or_default(),
+            None,
+        )?;
+        if action == "review" {
+            println!("{}", report["review"]);
+            return Ok(0);
+        }
         println!("{report}");
         return Ok(u8::from(!ready));
     }
@@ -162,7 +214,6 @@ fn run(args: &[String]) -> Result<u8, String> {
     }
     let evaluate_action = match action {
         "study" => evaluate_study,
-        "review" => evaluate_detailed,
         _ => evaluate,
     };
     println!("{}", evaluate_action(&doc, manifest.as_ref())?);
@@ -173,8 +224,17 @@ fn main() -> ExitCode {
     match run(&env::args().skip(1).collect::<Vec<_>>()) {
         Ok(code) => ExitCode::from(code),
         Err(error) => {
-            eprintln!("{}", json!({"error":error}));
-            ExitCode::from(2)
+            let (code, status) = if error.starts_with("database:") {
+                ("storage", 3)
+            } else if error.contains("credential") || error.starts_with("role cannot") {
+                ("authentication", 4)
+            } else if error.starts_with("worker lease") {
+                ("lease_conflict", 6)
+            } else {
+                ("invalid_request", 2)
+            };
+            eprintln!("{}", json!({"error":error,"code":code}));
+            ExitCode::from(status)
         }
     }
 }

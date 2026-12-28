@@ -12,20 +12,40 @@ impl State {
         {
             return Err("invalid signal kind".into());
         }
-        if !ledger.claim("event", event, &Value::Null)? {
+        if ledger.known("legacy_event", event)? {
+            return Ok(());
+        }
+        if version != self.baseline && !ledger.known("event", event)? {
+            return Ok(());
+        }
+        if signal.to_string().len() > 4096 {
+            return Err("signal exceeds 4096 bytes".into());
+        }
+        if !ledger.claim("event", event, signal)? {
             return Ok(());
         }
         if !ledger.claim("signal_evidence", evidence, &json!([case, version, kind]))? {
             return Ok(());
         }
-        if version != self.baseline {
-            return Ok(());
-        }
-        self.pending
-            .insert(digest(&json!([case, kind, version]))?, signal.clone());
+        let key = digest(&json!([case, kind, version]))?;
+        // Only forward the signal contract. Opaque metadata remains in the host.
+        let retained = json!({"case_id":case,"kind":kind,"version":version,"event_id":event,"evidence_id":evidence});
+        self.enqueue(key, retained)?;
         if matches!(self.phase, Idle | AwaitingRules) {
             self.set(Idle, "fresh feedback available");
         }
+        Ok(())
+    }
+
+    pub(super) fn enqueue(&mut self, key: String, signal: Value) -> Result<()> {
+        if !self.pending.contains_key(&key) {
+            if self.pending.len() >= self.limits.max_pending {
+                return Err("pending queue full, retry later".into());
+            }
+            self.arrival += 1;
+            self.queue_order.insert(key.clone(), self.arrival);
+        }
+        self.pending.insert(key, signal);
         Ok(())
     }
 
@@ -68,9 +88,10 @@ impl State {
                 .as_str()
                 .filter(|s| !s.is_empty())
                 .ok_or("invalid NOX id")?;
-            ledger.claim("event", event, &Value::Null)?;
+            ledger.claim("legacy_event", event, &Value::Null)?;
             self.pending.retain(|_, s| s["event_id"] != event);
         }
+        self.queue_order.retain(|k, _| self.pending.contains_key(k));
         for item in manifest["inflight"]
             .as_array()
             .ok_or("missing in-flight roster")?
@@ -118,7 +139,8 @@ impl State {
             "resume" => self.paused = false,
             "approve" | "deny" if self.phase == Approval && !self.paused => {
                 let actor = id(doc, "reviewer")?;
-                if actor == self.owner
+                if actor != self.reviewer_id
+                    || actor == self.owner
                     || id(doc, "binding")? != self.binding()?
                     || doc["binding"] != self.approval["binding"]
                 {
@@ -169,18 +191,19 @@ impl State {
         digest(
             &self.project_context(json!({"purpose":"production-release/v1","tenant":self.tenant,"profile":self.profile,
             "epoch":self.epoch,"simulated":self.simulated,"round":self.round,"candidate":self.candidate,
-            "review":self.review,"rule":crate::engine::RULE_VERSION,"budget":self.budget,"spent":self.spent,
+            "review":self.review,"rule":crate::engine::RULE_VERSION,"policy":self.policy,"limits":self.limits,"attempt":self.attempt,"budget":self.budget,"spent":self.spent,
             "percent":self.canary_percent,"window":self.window_seconds,"snapshot":self.snapshot})),
         )
     }
 
-    fn start(&mut self) -> Result<()> {
+    fn start(&mut self, ledger: &Ledger) -> Result<()> {
         self.pending.retain(|_, s| s["version"] == self.baseline);
+        self.queue_order.retain(|k, _| self.pending.contains_key(k));
         if self.pending.is_empty() {
             self.reason = "waiting for new evidence".into();
             return Ok(());
         }
-        let Some(rule) = self.select_rule().cloned() else {
+        let Some(rule) = self.select_rule(ledger)?.cloned() else {
             self.set(
                 AwaitingRules,
                 "waiting for an untried rule matching pending feedback",
@@ -188,13 +211,20 @@ impl State {
             return Ok(());
         };
         self.triggers.clear();
-        for (key, signal) in std::mem::take(&mut self.pending) {
-            if rule.on.iter().any(|kind| signal["kind"] == *kind) {
-                self.triggers.push(signal);
-            } else {
-                self.pending.insert(key, signal);
-            }
+        let mut keys: Vec<_> = self
+            .pending
+            .iter()
+            .filter(|(_, signal)| rule.on.iter().any(|kind| signal["kind"] == *kind))
+            .map(|(key, _)| key.clone())
+            .collect();
+        keys.sort_by_key(|k| self.queue_order.get(k).copied().unwrap_or_default());
+        for key in keys.into_iter().take(self.limits.batch_size) {
+            self.triggers.push(self.pending.remove(&key).unwrap());
+            self.queue_order.remove(&key);
         }
+        self.monitor = Value::Null;
+        self.rollback_deadline = 0;
+        self.escalated = false;
         self.round += 1;
         self.snapshot.clear();
         self.review = Value::Null;
@@ -209,7 +239,7 @@ impl State {
             self.baseline,
             rule.patch
         ]))?;
-        self.candidate = json!({"version":version,"parent":self.baseline,"patch":rule.patch,
+        self.candidate = json!({"version":version,"parent":self.baseline,"patch":rule.patch,"family":rule.family,
             "target_failures":self.triggers,"goal":rule.goal,"prior_outcome":self.feedback,
             "falsifier":rule.falsifier});
         self.versions.insert(version, self.candidate.clone());
@@ -218,6 +248,14 @@ impl State {
     }
 
     pub(super) fn finish(&mut self, success: bool, reason: &str) {
+        if let Some(family) = self.candidate["family"].as_str() {
+            let h = self.outcomes.entry(family.to_owned()).or_default();
+            if success {
+                h.promoted += 1;
+            } else {
+                h.failed += 1;
+            }
+        }
         if success {
             self.stalled = 0;
             self.feedback = Value::Null
@@ -233,9 +271,21 @@ impl State {
         }
     }
 
-    pub(super) fn tick(&mut self, now: u64) -> Result<Value> {
+    pub(super) fn tick(
+        &mut self,
+        ledger: &Ledger,
+        now: u64,
+        explicit_lookup: bool,
+    ) -> Result<Value> {
+        if self.phase == Observe && self.monitor_late(now) {
+            self.job = None;
+            self.rollback("canary monitoring heartbeat missing");
+        }
+        if self.escalated && self.job.is_some() && !explicit_lookup {
+            return Ok(Value::Null);
+        }
         // A missing read-only observation cannot hold a rollout open indefinitely.
-        if self.phase == Observe && (self.paused || now >= self.due + 30) {
+        if self.phase == Observe && (self.paused || now >= self.due + self.limits.lookup_seconds) {
             self.job = None;
             self.rollback("canary paused or observation deadline expired");
         }
@@ -244,7 +294,7 @@ impl State {
                 return Ok(Value::Null);
             }
             job.probes += 1;
-            job.check_at = now + 30;
+            job.check_at = now + self.limits.lookup_seconds;
             let lookup = json!({"action":"lookup","tenant":self.tenant,"profile":self.profile,
                 "epoch":self.epoch,"job_id":job.request["job_id"],"simulated":self.simulated,
                 "probe":job.probes,"original_action":job.request["action"]});
@@ -253,8 +303,12 @@ impl State {
         if self.paused && !matches!(self.phase, Rollback | Observe) {
             return Ok(Value::Null);
         }
+        if self.phase == Idle && !self.pending.is_empty() && self.spent >= self.budget {
+            self.set(Stopped, "budget exhausted");
+            return Ok(Value::Null);
+        }
         if self.phase == Idle && !self.pending.is_empty() {
-            self.start()?
+            self.start(ledger)?
         }
         if self.phase == Observe && now < self.due {
             return Ok(Value::Null);
@@ -282,6 +336,24 @@ impl State {
             self.set(Stopped, "budget exhausted");
             return Ok(Value::Null);
         }
+        let mut reservation = None;
+        if cost > 0 {
+            if let Some(q) = self.limits.quota {
+                let Some(total) = self
+                    .usage
+                    .add(q.per_job)
+                    .filter(|&total| q.total.covers(total))
+                else {
+                    self.set(Stopped, "resource quota exhausted");
+                    return Ok(Value::Null);
+                };
+                self.usage = total;
+                reservation = Some(q.per_job);
+            }
+            if self.phase == Shadow {
+                self.attempt += 1;
+            }
+        }
         self.spent += cost;
         self.sequence += 1;
         let key = digest(&json!([
@@ -297,11 +369,11 @@ impl State {
             "profile":self.profile,"epoch":self.epoch,"round":self.round,"simulated":self.simulated,
             "action":action,"candidate":self.candidate,"baseline":self.baseline,"snapshot":self.snapshot,
             "canary_percent":self.canary_percent,"window_seconds":self.window_seconds,
-            "observe_after":self.due,"approval":self.approval,"reserved_units":cost,"issued_at":now});
+            "observe_after":self.due,"resource_cap":reservation,"monitor_seconds":self.limits.monitor_seconds,"approval":self.approval,"reserved_units":cost,"issued_at":now});
         let request = self.project_context(request);
         self.job = Some(Job {
             request: request.clone(),
-            check_at: now + 30,
+            check_at: now + self.limits.lookup_seconds,
             probes: 0,
         });
         self.reason = format!("waiting for {action} receipt");

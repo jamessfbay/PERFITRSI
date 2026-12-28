@@ -1,11 +1,13 @@
 use super::*;
 
 impl State {
-    fn evidence(&mut self, ledger: &Ledger, reply: &Value, action: &str) -> Result<()> {
-        if id(reply, "kind")? != action || reply["snapshot"] != self.snapshot {
-            return Err("evidence kind or snapshot mismatch".into());
-        }
-        let pairs = reply["pairs"].as_array().ok_or("missing paired results")?;
+    pub(super) fn experiment(&self, pairs: &[Value], action: &str) -> Value {
+        json!({"schema":"perfit-rsi/v1","scope":self.tenant,"profile":self.profile,
+            "baseline_version":self.baseline,"candidate_version":self.candidate["version"],
+            "pairs":pairs,"evidence_kind":action})
+    }
+
+    pub(super) fn claim_panel(&self, ledger: &Ledger, pairs: &[Value], action: &str) -> Result<()> {
         for pair in pairs {
             if pair["snapshot_id"] != self.snapshot {
                 return Err("case outside frozen snapshot".into());
@@ -23,11 +25,33 @@ impl State {
                 }
             }
         }
-        let experiment = json!({"schema":"perfit-rsi/v1","scope":self.tenant,"profile":self.profile,
-            "baseline_version":self.baseline,"candidate_version":self.candidate["version"],
-            "pairs":pairs,"evidence_kind":action});
+        Ok(())
+    }
+
+    fn evidence(&mut self, ledger: &Ledger, reply: &Value, action: &str) -> Result<()> {
+        if id(reply, "kind")? != action || reply["snapshot"] != self.snapshot {
+            return Err("evidence kind or snapshot mismatch".into());
+        }
+        let pairs = reply["pairs"].as_array().ok_or("missing paired results")?;
+        let prior = if action == "observed" {
+            self.monitor["count"].as_u64().unwrap_or_default() as usize
+        } else {
+            0
+        };
+        self.claim_panel(ledger, &pairs[prior..], action)?;
+        let experiment = self.experiment(pairs, action);
         let phase = self.phase;
-        let result = crate::review_gate(&experiment, self.manifest.as_ref());
+        let attempt = if phase == Replay {
+            None
+        } else {
+            Some(self.attempt.max(1))
+        };
+        let result = crate::review_gate_with_policy(
+            &experiment,
+            self.manifest.as_ref(),
+            &self.policy,
+            attempt,
+        );
         self.review = match result {
             Ok((_, report)) => report,
             Err(error) => {
@@ -61,7 +85,7 @@ impl State {
                 self.retry_phase = Some(phase);
                 self.set(
                     Evidence,
-                    "supply a new complete panel with >=30 pairs and all required observations",
+                    "supply a fresh complete panel meeting the sample and paired evidence gates",
                 );
             }
             "reject" => self.finish(false, "candidate rejected by gate"),
@@ -111,7 +135,13 @@ impl State {
                 let signal = json!({"case_id":self.triggers[0]["case_id"],"kind":"regression",
                     "version":self.baseline,"evidence_id":reply["job_id"],"event_id":reply["job_id"],
                     "source":"confirmed_rollback","outcome":self.feedback});
-                self.pending.insert(digest(&signal)?, signal);
+                self.escalated = false;
+                self.rollback_deadline = 0;
+                // The reserved recovery slot cannot block a verified rollback.
+                let key = digest(&signal)?;
+                self.arrival += 1;
+                self.queue_order.insert(key.clone(), self.arrival);
+                self.pending.insert(key, signal);
                 self.finish(false, "rollback confirmed; online outcome queued");
             }
             Rollback => return Err("baseline restoration unconfirmed".into()),
@@ -147,6 +177,20 @@ impl State {
         {
             return Err("candidate or charge mismatch".into());
         }
+        if !request["resource_cap"].is_null() {
+            let cap: limits::Usage = serde_json::from_value(request["resource_cap"].clone())
+                .map_err(|e| e.to_string())?;
+            let used: limits::Usage =
+                serde_json::from_value(reply["usage"].clone()).map_err(|e| e.to_string())?;
+            if !cap.covers(used)
+                || used.cases != reply["pairs"].as_array().ok_or("missing pairs")?.len() as u64
+            {
+                return Err("resource cap exceeded or case count mismatch".into());
+            }
+            self.usage.cases -= cap.cases - used.cases;
+            self.usage.tokens -= cap.tokens - used.tokens;
+            self.usage.micros -= cap.micros - used.micros;
+        }
         match self.phase {
             Freeze => {
                 if reply["active"] != self.baseline || reply.get("canary") != Some(&Value::Null) {
@@ -172,7 +216,18 @@ impl State {
                 {
                     return Err("unverified canary or observation window".into());
                 }
-                self.evidence(ledger, reply, "observed")?;
+                if self.monitor_late(now)
+                    || !self
+                        .allocation_ok(reply, self.monitor["look"].as_u64().unwrap_or(0) + 1)
+                        .unwrap_or(false)
+                    || self
+                        .check_prefix(reply["pairs"].as_array().ok_or("missing pairs")?)
+                        .is_err()
+                {
+                    self.rollback("missing or inconsistent monitored observations");
+                } else {
+                    self.evidence(ledger, reply, "observed")?;
+                }
             }
             Canary | Rollback | Promote => self.version_receipt(reply, now)?,
             _ => return Err("receipt unexpected in current phase".into()),

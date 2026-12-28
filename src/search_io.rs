@@ -4,7 +4,7 @@ use std::io::{self, BufRead, Write};
 
 fn line(input: &mut impl BufRead, buf: &mut String) -> Result<(), String> {
     buf.clear();
-    match input.read_line(buf) {
+    match super::read_line(input, buf) {
         Ok(0) => Err("unexpected end of search input".into()),
         Ok(_) => Ok(()),
         Err(err) => Err(err.to_string()),
@@ -25,7 +25,7 @@ pub fn run(session_mode: bool, batch_mode: bool) -> Result<u8, String> {
     let mut session = None;
     loop {
         buf.clear();
-        if input.read_line(&mut buf).map_err(|e| e.to_string())? == 0 {
+        if super::read_line(&mut input, &mut buf).map_err(|e| e.to_string())? == 0 {
             return if session_mode {
                 Ok(0)
             } else {

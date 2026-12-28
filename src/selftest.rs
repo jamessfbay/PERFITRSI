@@ -127,11 +127,7 @@ pub fn run() -> Value {
         doc["evidence_kind"] = json!(mode);
         trial(&format!("bi-{mode}"), doc, json!({"verdict":verdict}));
     }
-    trial(
-        "cto-exact-five-percent",
-        cto(20, 21, 20),
-        json!({"verdict":"recommend_review","decision.relative_gain":0.05}),
-    );
+
     trial(
         "cto-high-baseline-below-threshold",
         cto(29, 30, 29),
@@ -197,6 +193,11 @@ pub fn run() -> Value {
             json!({"verdict":"reject"}),
         );
     }
+    checks.push(check(
+        "cto-one-fix-blocked",
+        perfit_rsi::review_gate(&cto(20, 21, 20), None).map(|(_, v)| v),
+        json!({"review.verdict":"insufficient_evidence","review.admission.p_value":0.5}),
+    ));
     checks.push(check("study-independent-confirmation",study_check(cto(0,30,0),false),
         json!({"selection":"awaiting_confirmation","selected":"v2","fresh_improvement":"recommend_review","fresh_regression":"reject"})));
     checks.push(check("v2-independent-issue-confirmation",study_check(cto(12,20,12),true),

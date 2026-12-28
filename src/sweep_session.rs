@@ -10,7 +10,14 @@ fn respond(output: &mut impl Write, message: &Value) -> Result<(), String> {
 }
 
 fn serve(input: impl BufRead, mut output: impl Write) -> Result<(), String> {
-    let mut lines = input.lines();
+    let mut input = input;
+    let mut lines = std::iter::from_fn(|| {
+        let mut buf = String::new();
+        match super::read_line(&mut input, &mut buf) {
+            Ok(0) => None,
+            other => Some(other.map(|_| buf)),
+        }
+    });
     let first = lines
         .next()
         .ok_or("expected frozen sweep session")?

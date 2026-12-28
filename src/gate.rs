@@ -1,13 +1,54 @@
 //! CI admission to human review, with the evidence behind each primary outcome.
 
-use crate::evaluate_detailed;
+use crate::engine::{evaluate_cohort, GatePolicy};
 use serde_json::{json, Value};
 
 /// Recompute the review from the experiment and its host profile. The Boolean is
 /// true only for a candidate eligible for human review. The report includes
 /// every submitted case, even when a missing observation blocks the decision.
 pub fn review_gate(doc: &Value, manifest: Option<&Value>) -> Result<(bool, Value), String> {
-    let review = evaluate_detailed(doc, manifest)?;
+    review_gate_with_policy(doc, manifest, &GatePolicy::default(), None)
+}
+
+/// A standalone review uses one fixed panel. The runtime allocates a decreasing
+/// share of the scope's error budget to each new shadow attempt.
+pub fn review_gate_with_policy(
+    doc: &Value,
+    manifest: Option<&Value>,
+    policy: &GatePolicy,
+    attempt: Option<u64>,
+) -> Result<(bool, Value), String> {
+    policy.validate()?;
+    if attempt == Some(0) {
+        return Err("attempt must start at one".into());
+    }
+    let mut review = evaluate_cohort(doc, manifest, true, policy)?;
+    let d = &review["score_diagnostics"];
+    let wins = d["counts"]["improved"].as_u64().unwrap() as usize;
+    let losses = d["counts"]["regressed"].as_u64().unwrap() as usize;
+    let missing = d["total_pairs"].as_u64().unwrap() - d["comparable_pairs"].as_u64().unwrap();
+    let net = wins as i64 - losses as i64;
+    let alpha =
+        policy.alpha_bps as f64 / 10_000. / attempt.map_or(1., |i| i as f64 * (i as f64 + 1.));
+    let p = crate::interval::upper_tail(wins, wins + losses, 0.5);
+    let significant = p + 1e-18 <= alpha;
+    review["admission"] = json!({"method":"one_sided_paired_sign_fixed_n/v1","policy":policy,
+        "shadow_attempt":attempt,"alpha":alpha,"p_value":p,"significant":significant,
+        "missing_primary_net_bounds":[net-missing as i64,net+missing as i64]});
+    if review["verdict"] == "recommend_review" && !significant {
+        review["verdict"] = json!("insufficient_evidence");
+        review["decision"]["passed"] = json!(false);
+        let reason =
+            json!("Insufficient paired evidence at the allocated one-sided significance level.");
+        for path in ["/reasons", "/decision/reasons"] {
+            review
+                .pointer_mut(path)
+                .unwrap()
+                .as_array_mut()
+                .unwrap()
+                .push(reason.clone());
+        }
+    }
     let primary = review["score_diagnostics"]["primary_metric"]
         .as_str()
         .ok_or("review is missing its primary metric")?;

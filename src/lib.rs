@@ -12,7 +12,8 @@ pub use ensemble::ensemble_document;
 mod error_target;
 pub use error_target::evaluate_error_target;
 mod gate;
-pub use gate::review_gate;
+pub use engine::GatePolicy;
+pub use gate::{review_gate, review_gate_with_policy};
 mod heldout;
 pub use heldout::heldout_document;
 mod interval;
@@ -29,7 +30,7 @@ pub use search::{search_with, ReadOrder, SearchError, SearchPlan, SearchSession,
 pub use sweep::{sweep_document, SweepIndex};
 
 pub use engine::{evaluate, evaluate_detailed};
-pub use protocol::parse;
+pub use protocol::{parse, MAX_INPUT};
 pub use study::{confirmation_digest, confirmation_units_digest, evaluate_study};
 
 /// Describe a fixed iid sample of binary pairs from aggregate transition counts.
@@ -50,5 +51,34 @@ pub fn interval_report(
         serde_json::json!({"role":"descriptive_only", "method":interval::method(n),
         "n":n, "improved":improved, "regressed":regressed,
         "absolute_gain":(improved as f64-regressed as f64)/n as f64, "lower":lower, "upper":upper}),
+    )
+}
+
+/// Conditional power for the one-sided sign test at a planned number of
+/// discordant pairs. This does not model the separate effect and safety gates.
+pub fn sign_power(n: usize, fix_share: f64, alpha: f64) -> Result<serde_json::Value, String> {
+    if !((1..=1_000_000).contains(&n)
+        && fix_share > 0.5
+        && fix_share < 1.
+        && (1e-12..=0.05).contains(&alpha))
+    {
+        return Err(
+            "expected 1..1000000 discordant pairs, 0.5 < fix share < 1 and 1e-12 <= alpha <= 0.05"
+                .into(),
+        );
+    }
+    let (mut lo, mut hi) = (1, n + 1);
+    while lo < hi {
+        let m = (lo + hi) / 2;
+        if interval::upper_tail(m, n, 0.5) + 1e-18 <= alpha {
+            hi = m;
+        } else {
+            lo = m + 1;
+        }
+    }
+    Ok(
+        serde_json::json!({"method":"conditional_sign_power/v1","discordant":n,
+        "fix_share":fix_share,"alpha":alpha,"required_fixes":(lo<=n).then_some(lo),
+        "power":interval::upper_tail(lo,n,fix_share)}),
     )
 }
