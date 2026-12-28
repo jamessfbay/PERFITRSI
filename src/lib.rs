@@ -1,4 +1,4 @@
-//! Offline paired policy evaluation. Hosts own experiments, evidence and deployment.
+//! Durable strategy orchestration and offline paired policy evaluation.
 //!
 //! ```
 //! let document = perfit_rsi::parse(include_str!("../examples/cto.json"))?;
@@ -17,6 +17,7 @@ mod heldout;
 pub use heldout::heldout_document;
 mod interval;
 mod protocol;
+pub mod runtime;
 mod scoped_route;
 pub use scoped_route::scoped_route_document;
 mod score_table;

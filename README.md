@@ -1,6 +1,17 @@
 # PERFITRSI
 
-PERFITRSI is a Rust evaluation engine for projects that improve agent strategies over successive rounds. Give it a baseline and several candidates for the same tasks. It can find the first candidate that meets your thresholds, show which previously solved cases now fail, and check whether a selected strategy holds up on a separate set of cases. A host can link the Rust crate or use the `rsi` executable over JSON.
+PERFITRSI is a Rust runtime for improving agent strategies over successive rounds. It turns failure reports into bounded candidates, schedules experiments, evaluates paired results, waits for an independent release decision and verifies rollout or rollback against the host's actual binding. The original offline evaluator remains available as a Rust library and a JSON CLI.
+
+## Runtime in 0.10.0
+
+Run a complete recovery exercise with a simulated host. It delivers one paid request twice, injects a canary regression, drops the rollback receipt and starts new processes. The host ledger records two paid jobs in total, one replay and one shadow. After confirming A is active, the runtime uses the regression to generate a different second hypothesis.
+
+```sh
+cargo build --release --locked
+python3 scripts/runtime_demo.py "$PWD/target/release/rsi"
+```
+
+The runtime stores tenant and strategy state in SQLite. The BI handoff and CTOLoopRust bounded repair adapters share the same scheduler and review gates. The BI fixture replay yielded two fixes, one regression and insufficient evidence on eleven projects. The production cutover requires the serving and worker hooks in the host. [Protocol, migration and recovery](RUNTIME.md) · [Fault-injection tests](tests/test_runtime.py)
 
 For example, a support team might change how an agent routes tickets. The primary measure is correct routing. Fewer transfers are better, and coverage must stay within an agreed limit. The host runs the agents and supplies the observations. PERFITRSI evaluates the trade-off and returns a decision the team can inspect. [Routing example](examples/generic.json) · [Metric definitions](examples/generic-profiles.json)
 
@@ -9,11 +20,11 @@ For example, a support team might change how an agent routes tickets. The primar
 - **Preserve decision accuracy while reducing evaluation work.** On a fixed binary score table, stop as soon as every possible completion of the unread scores gives the same decision. If the budget runs out first, return `budget_exhausted`.
 - **Expose regressions.** Report cases that both strategies passed, both failed, only the candidate passed, and only the baseline passed. Two candidates with the same net gain can break very different sets of cases.
 - **Check whether improvements transfer.** Select on development cases and confirm the winner against a preregistered, disjoint set. Keep costs, mandatory checks, protected metrics, and evidence provenance visible to reviewers.
-- **Make the evaluator reusable.** Hosts define their metrics and own candidate generation, task execution, deployment, and rollback. The evaluation engine runs offline and has no model-service dependency.
+- **Make the evaluator reusable.** Hosts define metrics and execute the requested tasks and policy changes. The runtime records decisions and reconciles effects. The evaluator runs offline without a model-service dependency.
 
 ## Quick start
 
-With a stable Rust toolchain and Cargo installed, run these commands from the checkout. The first build needs access to the locked dependencies or a populated Cargo cache.
+With a stable Rust toolchain, Cargo and a C compiler for bundled SQLite installed, run these commands from the checkout. The first build needs access to the locked dependencies or a populated Cargo cache.
 
 ```sh
 cargo build --release --locked
@@ -24,7 +35,7 @@ target/release/rsi review --profiles examples/generic-profiles.json examples/gen
 
 The sweep returns `"winners":[[1,0,-1]]`. In the example's candidate order, the first pair of thresholds selects **b**, the second selects **a**, and the third admits nobody. The review example reports one corrected routing decision and `insufficient_evidence`: one ticket is useful for checking the integration, but cannot establish a reliable gain. [Sweep input](examples/sweep.json)
 
-Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.9.0 host tools check that it reports exactly `rsi 0.9.0` before using it.
+Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.10.0 host tools check that it reports exactly `rsi 0.10.0` before using it.
 
 ## Adopting the engine in another project
 
@@ -83,6 +94,7 @@ For your own comparison, `rsi error-target -` accepts one scored row per case. P
 
 | What you have | Command | What you get |
 | --- | --- | --- |
+| Durable tenant and strategy rounds | `rsi runtime DATABASE` | Read one authenticated JSON command from stdin. [Host protocol](RUNTIME.md) |
 | Labeled calibration answers, or a fitted policy and new answers | `rsi ensemble FILE` | Fit a categorical voting policy, apply it, or request its next member |
 | Paired correctness observations and an error-reduction target | `rsi error-target FILE` | Error ratio, fixes, regressions, and target status |
 | Paired case observations for two strategies | `rsi review FILE` | The evaluation verdict plus descriptive results, including the coverage of incomplete inputs |

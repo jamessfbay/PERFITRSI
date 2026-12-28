@@ -35,6 +35,10 @@ def verify(binary, cache, fetch):
             if actual.get("engine_version") != EXPECTED_VERSION:
                 raise ValueError("the replay used an unexpected executable")
             actual["engine_version"] = expected["engine_version"]
+        if filename == "RSI_SCOPE_TRANSFER.json":
+            if actual.get("runtime") != EXPECTED_VERSION:
+                raise ValueError("the replay used an unexpected executable")
+            actual["runtime"] = expected["runtime"]
         if actual != expected:
             raise ValueError(f"replay differs from {filename}")
         matched.append(filename)

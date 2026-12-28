@@ -12,7 +12,7 @@ use std::{
     process::ExitCode,
 };
 
-const HELP: &str = "rsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE]\nrsi review-gate FILE|- [--profiles FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi error-target FILE|-\nrsi ensemble FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi sweep-session\nrsi heldout FILE|-\nrsi scoped-route FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
+const HELP: &str = "rsi runtime DATABASE < command.json\nrsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE]\nrsi review-gate FILE|- [--profiles FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi error-target FILE|-\nrsi ensemble FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi sweep-session\nrsi heldout FILE|-\nrsi scoped-route FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
 
 fn file(path: &str) -> Result<Value, String> {
     parse(&fs::read_to_string(path).map_err(|error| format!("{path}: {error}"))?)
@@ -43,6 +43,17 @@ fn run(args: &[String]) -> Result<u8, String> {
             println!(
                 "{}",
                 interval_report(count(&args[1])?, count(&args[2])?, count(&args[3])?)?
+            );
+            return Ok(0);
+        }
+        "runtime" if args.len() == 2 => {
+            let mut data = String::new();
+            io::stdin()
+                .read_to_string(&mut data)
+                .map_err(|e| e.to_string())?;
+            println!(
+                "{}",
+                perfit_rsi::runtime::command(&args[1], &parse(&data)?)?
             );
             return Ok(0);
         }

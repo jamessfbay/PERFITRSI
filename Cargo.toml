@@ -1,15 +1,22 @@
 [package]
 name = "perfit-rsi"
-version = "0.9.0"
+version = "0.10.0"
 edition = "2021"
-description = "Offline paired evaluation and held-out selection of agent strategies"
+description = "Durable strategy improvement runtime and paired evaluation engine"
 readme = "README.md"
 repository = "https://github.com/jamessfbay/PERFITRSI"
 include = [
     "Cargo.toml",
     "Cargo.lock",
     "rsi",
-    "README.md",
+    "/README.md",
+    "RUNTIME.md",
+    "src/runtime/*.rs",
+    "scripts/runtime_host.py",
+    "scripts/runtime_demo.py",
+    "scripts/runtime_adapters.py",
+    "scripts/runtime_worker.py",
+    "scripts/runtime_bi.py",
     "ADOPTION.md",
     "RSI_ENGINE_COMPARISON.md",
     "RECURRING_SWEEP.md",
@@ -81,6 +88,7 @@ num-bigint = "0.4"
 num-rational = "0.4"
 num-traits = "0.2"
 ryu = "1"
-serde = "1"
+serde = { version = "1", features = ["derive"] }
+rusqlite = { version = "0.32.1", features = ["bundled"] }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
 sha2 = "0.10"
