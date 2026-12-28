@@ -10,6 +10,7 @@ include = [
     "Cargo.lock",
     "rsi",
     "/README.md",
+    "/docs/images/*.svg",
     "RUNTIME.md",
     "src/runtime/*.rs",
     "scripts/runtime_host.py",

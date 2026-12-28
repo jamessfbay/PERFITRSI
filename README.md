@@ -1,25 +1,75 @@
 # PERFITRSI
 
-PERFITRSI is a standalone Rust runtime for recursive self-improvement. Each project registers the strategy it runs, the outcomes it wants to improve, the metrics it must protect and the changes it permits. PERFITRSI turns feedback into experiments, requests an independent release decision, verifies the rollout and feeds regressions into the next round.
+**PERFITRSI is a standalone Rust runtime for recursive self-improvement (RSI).** It turns project feedback into controlled experiments, tracks which cases a change fixes or breaks, and verifies which strategy the host actually runs after a release or rollback.
 
-## Run a project in 0.11.0
+[Run the demo](#quick-start) · [Connect a project](#connect-a-project) · [Runtime API](RUNTIME.md) · [CLI reference](#choosing-an-interface) · [Benchmarks](#comparison-with-other-projects)
 
-The support routing example starts with an existing router. A proposed rule sends any ticket mentioning “charge” to billing. A simulated canary exposes the error on “device will not charge”. The runtime verifies rollback, tries the narrower phrase “invoice charge” and checks the second release against the host's active version.
+![Projects send signals to PERFITRSI. The Rust runtime evaluates candidates and requests approval. The host executes jobs and reports the active version. SQLite preserves state for each project.](docs/images/runtime-architecture.svg)
+
+Each project defines its own baseline, success metric, protected metrics and permitted changes. You can run one **Rust worker** per project profile or embed **`runtime::Worker`** in an application. Projects sharing a SQLite database have separate credentials, job IDs, evidence, budgets and approval records.
+
+## Quick start
+
+Build **0.11.0** from the repository root with stable Rust, Cargo and a C compiler for bundled SQLite. The example uses Python 3.10+ for the ticket router and test harness. The first build needs access to the locked dependencies or a populated Cargo cache.
 
 ```sh
 cargo build --release --locked
+target/release/rsi self-test
 python3 examples/support_runtime.py "$PWD/target/release/rsi"
 ```
 
-The example uses temporary databases, synthetic tickets and independent test credentials. Across two rounds the host records four charged evaluation jobs. On the second 40-ticket canary, the candidate fixes eight cases and breaks zero. [Project configuration](examples/support-runtime.json) · [Example host](examples/support_runtime.py)
+### Two rounds of ticket routing
 
-## Connect another project
+A support team wants to route refund requests to billing while keeping technical questions in support. The example registers two candidate rules and runs the complete lifecycle in temporary databases. Each step starts a fresh Rust worker process.
 
-1. Register a tenant, project, versioned profile and baseline via `rsi runtime DATABASE`. Define a Boolean primary outcome, directional guard metrics and ordered candidate rules in JSON.
-2. Have the project confirm its baseline and send feedback events. The Rust engine persists state, candidate history, budget, pending work and approvals in SQLite.
-3. Run `rsi worker DATABASE TENANT PROJECT PROFILE /absolute/adapter` or embed `runtime::Worker` in Rust. A host adapter executes domain actions and returns receipts. An external generator can add bounded hypotheses using `extend`.
+![On 40 simulated tickets per round, the baseline gets 32 right. The broad rule gets 16 right and rolls back. The narrower rule gets 40 right and is promoted.](docs/images/support-canary.svg)
 
-Different projects can share the same runtime database with independent credentials, job IDs, evidence and budgets. The support router, business handoff and bounded code repair examples use the same lifecycle. [Runtime API and integration guide](RUNTIME.md) · [Isolation and recovery tests](tests/test_runtime.py)
+1. **Roll back.** The first rule sends “refund” or “charge” to billing. It passes replay and shadow evaluation. The canary includes “device will not charge,” a request absent from both earlier tests. The rule fixes eight tickets and misroutes 24 previously correct ones. The runtime waits for the host to confirm restoration of the original router.
+2. **Promote.** The rollback triggers a second experiment. The next rule keeps “refund” and narrows “charge” to “invoice charge.” It fixes eight tickets without breaking any of the other 32. The host confirms the new version is active and the canary is closed.
+
+The demo uses synthetic tickets and a simulated reviewer. Its four budget units cover one replay and one shadow job per round. The returned JSON includes `phases`, `paid_jobs`, `active` and `online_counts`. [Registration file](examples/support-runtime.json) · [Runnable adapter and client](examples/support_runtime.py)
+
+## Connect a project
+
+| What your project supplies | What the runtime does |
+| --- | --- |
+| A tenant, project name, versioned profile and current strategy | Keeps each project's state and audit history separate. The host confirms the baseline before work begins. |
+| A Boolean success metric and numerical guardrails | Compares baseline and candidate on paired cases, checks cost and protected metrics, and reports fixes and regressions. |
+| Feedback events and ordered candidate rules | Selects the first untried patch matching a signal. If no rule matches, it keeps the evidence and waits. An owner can add hypotheses from an external generator with `extend`. |
+| An adapter that executes jobs and returns receipts | Reserves budget before dispatch, reconciles pending jobs on restart and checks the effective version after a rollout. |
+| An independent release reviewer | Binds approval to the candidate, evidence, evaluation rules, budget and canary limits. |
+
+**Run a worker.** Register the project with `init`, confirm its baseline with `bind` and submit feedback with `signal`. Then start the scheduler with the host credential in `RSI_TOKEN`. The adapter can be any executable that reads a JSON job from stdin and writes a JSON receipt to stdout. [Registration and credential setup](RUNTIME.md#register-a-project) · [Delivery and recovery](RUNTIME.md#delivery-and-recovery)
+
+```sh
+target/release/rsi worker "$RSI_DB" "$TENANT" "$PROJECT" "$PROFILE" "$ADAPTER_PATH"
+```
+
+**Embed in Rust.** Call `Worker::new(database, host_token, tenant, project, profile)` once, then call `step` on a timer or when feedback arrives. The adapter runs outside the database transaction. Use `runtime::execute` for registration, signals and release decisions. [Rust API](RUNTIME.md#run-continuously-or-embed-in-rust)
+
+```rust
+use perfit_rsi::runtime::Worker;
+use serde_json::Value;
+
+fn drive_once(
+    worker: &mut Worker<'_>,
+    adapter: impl FnMut(&Value) -> Result<Value, String>,
+) -> Result<Value, String> {
+    worker.step(adapter)
+}
+```
+
+### Recovery and release controls
+
+A host must honor the same job ID across retries, including at any paid provider. After a timeout, the runtime asks the host about the original job. It reissues that job only after the host confirms absence. If a rollback receipt is lost, the runtime waits for the host to report the restored version and zero canary traffic.
+
+The recovery exercise delivers one paid request twice, drops a rollback receipt and reopens the host ledger. It verifies that two evaluation jobs were charged and a new candidate was generated after restoration. The integration tests also cover concurrent workers, project isolation and stale approvals. [Recovery exercise](scripts/runtime_demo.py) · [Runtime tests](tests/test_runtime.py)
+
+```sh
+python3 scripts/runtime_demo.py "$PWD/target/release/rsi"
+```
+
+The same runtime supports business research handoffs and bounded code repair through optional adapters. The business example replays archived decisions. The repair example checks a workflow configuration and uses simulated outcomes. [Adapter examples and scope](RUNTIME.md#optional-adapters-and-010-compatibility)
 
 ## Project goals
 
@@ -28,13 +78,11 @@ Different projects can share the same runtime database with independent credenti
 - **Check whether improvements transfer.** Select on development cases and confirm the winner against a preregistered, disjoint set. Keep costs, mandatory checks, protected metrics, and evidence provenance visible to reviewers.
 - **Make the evaluator reusable.** Hosts define metrics and execute the requested tasks and policy changes. The runtime records decisions and reconciles effects. The evaluator runs offline without a model-service dependency.
 
-## Quick start
+## Offline evaluator
 
-With a stable Rust toolchain, Cargo and a C compiler for bundled SQLite installed, run these commands from the checkout. The first build needs access to the locked dependencies or a populated Cargo cache.
+For an existing score table or paired experiment, run the evaluator directly after the build above.
 
 ```sh
-cargo build --release --locked
-target/release/rsi self-test
 target/release/rsi sweep examples/sweep.json
 target/release/rsi review --profiles examples/generic-profiles.json examples/generic.json
 ```
@@ -43,7 +91,7 @@ The sweep returns `"winners":[[1,0,-1]]`. In the example's candidate order, the 
 
 Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.11.0 host tools check that it reports exactly `rsi 0.11.0` before using it.
 
-## Evaluating an existing policy offline
+### Evaluating an existing policy offline
 
 1. **Start in shadow mode.** Use `review-gate` with the host's metric profile and paired logs. It audits every case and exits nonzero on insufficient evidence, rejection or replay-only success. A passing result sends the candidate to a human reviewer. Ensemble predictions are an optional candidate. The four-model history replay produced 5 fixes and 29 regressions and was blocked.
 2. **Check the actual scorer before batching.** Freeze candidate priority, task order, context and batch size. Run the preflight against the host adapter on a representative panel. It compares repeated scores under different orders and batch widths, then compares the scalar and batched native decisions with a full-table reference.
@@ -178,7 +226,7 @@ On 11 synthetic BI handoff cases, the baseline made 8 correct decisions. Candida
 
 ## Using the crate and reproducing results
 
-Rust projects can add this repository as a path dependency and call `evaluate_detailed`, `evaluate_study`, `SearchSession`, or `SweepIndex`. Use `perfit_rsi::parse` for external JSON to enforce duplicate-key, depth, and Unicode validation. Other languages can send the same JSON over stdin. [Public Rust API](src/lib.rs)
+Rust projects can add this repository as a path dependency and call `runtime::execute`, `runtime::Worker`, `evaluate_detailed`, `evaluate_study`, `SearchSession`, or `SweepIndex`. Use `perfit_rsi::parse` for external JSON to enforce duplicate-key, depth, and Unicode validation. Other languages can send the same JSON over stdin. [Public Rust API](src/lib.rs)
 
 ```sh
 cargo test --locked
