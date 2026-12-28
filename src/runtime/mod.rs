@@ -1,5 +1,8 @@
 //! A single durable writer per tenant and strategy. Host effects happen after commit.
 mod cycle;
+mod project;
+mod worker;
+pub use worker::Worker;
 mod receipt;
 
 use crate::protocol::{digest, identifier as id};
@@ -24,12 +27,9 @@ fn number(doc: &Value, key: &str) -> Result<u64> {
         .ok_or_else(|| format!("{key}: expected nonnegative integer"))
 }
 
-fn token(name: &str) -> Result<String> {
-    let secret = env::var(name).map_err(|_| format!("missing {name}"))?;
+fn token(secret: &str) -> Result<String> {
     if secret.len() < 24 {
-        return Err(format!(
-            "{name}: use a random credential of at least 24 bytes"
-        ));
+        return Err("use a random credential of at least 24 bytes".to_string());
     }
     digest(&json!(secret))
 }
@@ -39,6 +39,7 @@ fn token(name: &str) -> Result<String> {
 enum Phase {
     Observer,
     Idle,
+    AwaitingRules,
     Freeze,
     Replay,
     Shadow,
@@ -62,6 +63,12 @@ struct Job {
 
 #[derive(Serialize, Deserialize)]
 struct State {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    project: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    manifest: Option<Value>,
+    #[serde(default)]
+    rules: Vec<project::Rule>,
     tenant: String,
     profile: String,
     owner: String,
@@ -97,7 +104,26 @@ struct State {
 impl State {
     fn initial(doc: &Value) -> Result<Self> {
         let profile = id(doc, "profile")?.to_string();
-        crate::protocol::profile(&profile, None)?;
+        let project = doc
+            .get("project")
+            .map(|_| id(doc, "project").map(String::from))
+            .transpose()?;
+        let baseline = if project.is_some() {
+            id(doc, "baseline")?
+        } else {
+            "A"
+        };
+        if project.is_none()
+            && ["metrics", "rules", "baseline"]
+                .iter()
+                .any(|k| doc.get(k).is_some())
+        {
+            return Err("project required for custom registration".into());
+        }
+        let manifest = doc.get("metrics").map(|metrics|
+            json!({"schema":"perfit-rsi-profiles/v1","profiles":{(profile.as_str()):metrics}}));
+        crate::protocol::profile(&profile, manifest.as_ref())?;
+        let rules = project::rules(&profile, doc.get("rules"))?;
         let window = number(doc, "window_seconds")?;
         let percent = number(doc, "canary_percent")?;
         let max_stalled = number(doc, "max_stalled")?;
@@ -105,13 +131,21 @@ impl State {
             return Err("expected window 1..2592000s, canary 1..25%, positive stall limit".into());
         }
         Ok(Self {
+            rules,
+            manifest,
+            project: project.clone(),
             tenant: id(doc, "tenant")?.to_string(),
             profile,
             owner: id(doc, "owner")?.to_string(),
             simulated: doc["simulated"].as_bool().ok_or("declare simulated")?,
             epoch: String::new(),
             phase: Observer,
-            reason: "awaiting host fence and owner acceptance".into(),
+            reason: if project.is_some() {
+                "awaiting host baseline confirmation"
+            } else {
+                "awaiting host fence and owner acceptance"
+            }
+            .into(),
             paused: false,
             round: 0,
             sequence: 0,
@@ -122,7 +156,7 @@ impl State {
             window_seconds: window,
             canary_percent: percent,
             due: 0,
-            baseline: "A".into(),
+            baseline: baseline.into(),
             confirmed: Value::Null,
             versions: BTreeMap::new(),
             pending: BTreeMap::new(),
@@ -151,9 +185,11 @@ impl State {
             return "resume";
         }
         match self.phase {
+            Observer if self.project.is_some() && self.handover.is_null() => "bind",
             Observer if self.handover.is_null() => "host_fence",
             Observer => "takeover",
             Idle if self.pending.is_empty() => "signal",
+            AwaitingRules => "extend",
             Evidence => "fresh_evidence",
             EvaluatorFault => "repair_and_retry",
             Approval => "release_decision",
@@ -212,12 +248,39 @@ impl Ledger<'_> {
 
 /// Run one authenticated command. Polling clients execute only the returned dispatch.
 pub fn command(path: &str, doc: &Value) -> Result<Value> {
+    let get = |name: &str| env::var(name).map_err(|_| format!("missing {name}"));
+    let auth = get("RSI_TOKEN")?;
+    if doc["op"] == "init" {
+        return execute(
+            path,
+            doc,
+            &auth,
+            Some((&get("RSI_HOST_TOKEN")?, &get("RSI_REVIEW_TOKEN")?)),
+        );
+    }
+    execute(path, doc, &auth, None)
+}
+
+/// Embedded API. Supply the acting credential directly. For init, also supply
+/// (host, reviewer) to register the other roles. Credentials never enter audit JSON.
+pub fn execute(
+    path: &str,
+    doc: &Value,
+    credential: &str,
+    register: Option<(&str, &str)>,
+) -> Result<Value> {
     if path.is_empty() || path == ":memory:" {
         return Err("persistent database path required".into());
     }
     let op = id(doc, "op")?;
-    let scope = digest(&json!([id(doc, "tenant")?, id(doc, "profile")?]))?;
-    let auth = token("RSI_TOKEN")?;
+    let tenant = id(doc, "tenant")?;
+    let profile = id(doc, "profile")?;
+    let scope = if doc.get("project").is_some() {
+        digest(&json!([tenant, id(doc, "project")?, profile]))?
+    } else {
+        digest(&json!([tenant, profile]))?
+    };
+    let auth = token(credential)?;
     let mut db = Connection::open(path).map_err(db_error)?;
     db.busy_timeout(Duration::from_secs(10)).map_err(db_error)?;
     db.execute_batch("PRAGMA synchronous=FULL;
@@ -231,8 +294,9 @@ pub fn command(path: &str, doc: &Value) -> Result<Value> {
     let ledger = Ledger { conn: &tx, scope };
     if op == "init" {
         let initial = State::initial(doc)?;
-        let host = token("RSI_HOST_TOKEN")?;
-        let reviewer = token("RSI_REVIEW_TOKEN")?;
+        let (host, reviewer) = register.ok_or("missing host and reviewer credentials")?;
+        let host = token(host)?;
+        let reviewer = token(reviewer)?;
         if auth == host || auth == reviewer || host == reviewer {
             return Err("distinct role credentials required".into());
         }
@@ -268,7 +332,7 @@ pub fn command(path: &str, doc: &Value) -> Result<Value> {
     };
     let allowed = match op {
         "status" | "audit" => true,
-        "fence" | "signal" | "tick" | "receipt" | "lookup" | "absent" => role == "host",
+        "bind" | "fence" | "signal" | "tick" | "receipt" | "lookup" | "absent" => role == "host",
         "approve" | "deny" => role == "reviewer",
         _ => role == "owner",
     };
@@ -276,6 +340,10 @@ pub fn command(path: &str, doc: &Value) -> Result<Value> {
         return Err("role cannot perform operation".into());
     }
     let mut state: State = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    // Databases created by 0.10 stored the built-in profile only.
+    if state.rules.is_empty() && state.project.is_none() {
+        state.rules = project::rules(&state.profile, None)?;
+    }
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_err(|e| e.to_string())?

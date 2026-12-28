@@ -7,7 +7,6 @@ import os
 import time
 from pathlib import Path
 
-from runtime_adapters import bi_archive, repair_config, simulated_pairs
 
 
 def call(binary, database, scope, op, credential, **fields):
@@ -24,10 +23,8 @@ def call(binary, database, scope, op, credential, **fields):
 
 
 class HostLedger:
-    def __init__(self, path, scope, *, bi=None, cto=None):
+    def __init__(self, path, scope):
         self.scope = scope
-        self.bi = bi
-        self.cto = cto
         self.key = json.dumps(scope, sort_keys=True)
         self.db = sqlite3.connect(path, timeout=10)
         self.db.executescript("""
@@ -37,6 +34,16 @@ class HostLedger:
                 scope TEXT, job_id TEXT, request TEXT, receipt TEXT, units INTEGER,
                 PRIMARY KEY(scope,job_id));
         """)
+
+    def register(self, active, epoch):
+        """Register the effective version for a new independent host deployment."""
+        manifest = {**self.scope, "active": active, "epoch": epoch, "simulated": self.simulated}
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO bindings VALUES (?,?,?,NULL,0)",
+                            (self.key, json.dumps(manifest), active))
+            if self.binding()[0] != manifest:
+                raise ValueError("different host registration already exists")
+        return manifest
 
     def binding(self):
         row = self.db.execute("SELECT manifest,active,canary,percent FROM bindings WHERE scope=?",
@@ -58,7 +65,8 @@ class HostLedger:
         """Optionally persist the observation scope in the same transaction as deployment."""
 
     def execute(self, request, scenario="pass"):
-        if request["simulated"] is not self.simulated or any(request[k] != v for k, v in self.scope.items()):
+        if (request["simulated"] is not self.simulated or request.get("project") != self.scope.get("project")
+                or any(request[k] != v for k, v in self.scope.items())):
             raise ValueError("wrong execution mode, tenant or strategy")
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
@@ -83,7 +91,7 @@ class HostLedger:
             candidate = request["candidate"]["version"]
             parent = request["baseline"]
             result = {k: request[k] for k in ("job_id", "tenant", "profile", "epoch", "round", "action", "simulated")}
-            result.update(version=candidate, units=request["reserved_units"])
+            result.update(self.scope, version=candidate, units=request["reserved_units"])
             if actual["active"] != parent and not (action == "rollback" and actual["active"] == candidate):
                 raise ValueError("host baseline drift")
             if action == "freeze":
@@ -130,6 +138,11 @@ class HostLedger:
 class SimulatedHost(HostLedger):
     simulated = True
 
+    def __init__(self, path, scope, *, bi=None, cto=None):
+        super().__init__(path, scope)
+        self.bi = bi
+        self.cto = cto
+
     def fence(self, observed_events, inflight=(), nox_ids=()):
         # In this host, ownership and all three legacy write paths share one atomic fence.
         with self.db:
@@ -145,6 +158,7 @@ class SimulatedHost(HostLedger):
             return self.binding()[0]
 
     def freeze(self, request):
+        from runtime_adapters import bi_archive, repair_config
         frozen = None
         if self.bi:
             frozen = bi_archive(self.bi, request["candidate"]["patch"])
@@ -155,6 +169,7 @@ class SimulatedHost(HostLedger):
     def pairs(self, request, frozen, scenario):
         if frozen["frozen_rows"] and request["action"] != "replay":
             raise ValueError("archive is replay only")
+        from runtime_adapters import simulated_pairs
         return simulated_pairs(request, scenario, frozen["frozen_rows"])
 
 

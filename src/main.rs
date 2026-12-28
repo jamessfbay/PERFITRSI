@@ -1,6 +1,7 @@
 mod search_io;
 mod selftest;
 mod sweep_session;
+mod worker_cli;
 
 use perfit_rsi::{
     confirmation_units_digest, evaluate, evaluate_detailed, evaluate_study, interval_report, parse,
@@ -12,7 +13,7 @@ use std::{
     process::ExitCode,
 };
 
-const HELP: &str = "rsi runtime DATABASE < command.json\nrsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE]\nrsi review-gate FILE|- [--profiles FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi error-target FILE|-\nrsi ensemble FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi sweep-session\nrsi heldout FILE|-\nrsi scoped-route FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
+const HELP: &str = "rsi runtime DATABASE < command.json\nrsi worker [--once] DATABASE TENANT PROJECT PROFILE /absolute/adapter [args...]\nrsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE]\nrsi review-gate FILE|- [--profiles FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi error-target FILE|-\nrsi ensemble FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi sweep-session\nrsi heldout FILE|-\nrsi scoped-route FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
 
 fn file(path: &str) -> Result<Value, String> {
     parse(&fs::read_to_string(path).map_err(|error| format!("{path}: {error}"))?)
@@ -46,6 +47,7 @@ fn run(args: &[String]) -> Result<u8, String> {
             );
             return Ok(0);
         }
+        "worker" => return worker_cli::run(&args[1..]),
         "runtime" if args.len() == 2 => {
             let mut data = String::new();
             io::stdin()

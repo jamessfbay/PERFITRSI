@@ -1,0 +1,42 @@
+{
+  "bi-handoff/v1": [
+    {
+      "on": ["cost"],
+      "patch": {"guard":"no_new_sources","only_action":"Test with a customer","require_open_question":true},
+      "goal": "Avoid repeated research without new sources.",
+      "falsifier": "Correct handoffs fail to improve or missed research increases beyond the gate."
+    },
+    {
+      "on": ["failure","regression","cost"],
+      "patch": {"guard":"repeated_without_new_sources","only_action":"Test with a customer","require_open_question":true},
+      "goal": "Improve correct handoffs by stopping repeated questions with no new sources.",
+      "falsifier": "Correct handoffs fail to improve or missed research increases beyond the gate."
+    },
+    {
+      "on": ["failure","regression"],
+      "patch": {"guard":"no_new_sources","only_action":"Test with a customer","require_open_question":true},
+      "goal": "Avoid repeated research without new sources.",
+      "falsifier": "Correct handoffs fail to improve or missed research increases beyond the gate."
+    }
+  ],
+  "ctoloop-repair/v1": [
+    {
+      "on": ["cost"],
+      "patch": {"max_recovery_attempts":1,"require_new_evidence":true},
+      "goal": "Skip stale retries and require new evidence.",
+      "falsifier": "Accepted repairs fail to improve or elapsed time or attempts exceed the gate."
+    },
+    {
+      "on": ["failure","regression","cost"],
+      "patch": {"max_recovery_attempts":2,"require_new_evidence":true},
+      "goal": "Increase accepted repairs with two bounded attempts.",
+      "falsifier": "Accepted repairs fail to improve or elapsed time or attempts exceed the gate."
+    },
+    {
+      "on": ["failure","regression"],
+      "patch": {"max_recovery_attempts":1,"require_new_evidence":true},
+      "goal": "Skip stale retries and require new evidence.",
+      "falsifier": "Accepted repairs fail to improve or elapsed time or attempts exceed the gate."
+    }
+  ]
+}

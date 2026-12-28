@@ -27,7 +27,7 @@ impl State {
             "baseline_version":self.baseline,"candidate_version":self.candidate["version"],
             "pairs":pairs,"evidence_kind":action});
         let phase = self.phase;
-        let result = crate::review_gate(&experiment, None);
+        let result = crate::review_gate(&experiment, self.manifest.as_ref());
         self.review = match result {
             Ok((_, report)) => report,
             Err(error) => {
@@ -130,6 +130,7 @@ impl State {
         let request = &job.request;
         for key in [
             "tenant",
+            "project",
             "profile",
             "epoch",
             "job_id",

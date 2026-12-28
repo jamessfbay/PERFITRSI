@@ -1,0 +1,31 @@
+{
+  "op": "init",
+  "tenant": "example-org",
+  "project": "helpdesk",
+  "profile": "support-routing/v1",
+  "owner": "support-lead",
+  "baseline": "router-2026.12",
+  "simulated": true,
+  "budget": 6,
+  "max_stalled": 2,
+  "canary_percent": 5,
+  "window_seconds": 1,
+  "metrics": {
+    "primary": "correct_route",
+    "protected": {"transfer_count": "lower", "coverage": "higher"}
+  },
+  "rules": [
+    {
+      "on": ["misrouted_ticket"],
+      "patch": {"billing_terms": ["refund", "charge"]},
+      "goal": "Send refund and charge questions to billing.",
+      "falsifier": "Correct routing gains less than 5% or transfer count or coverage fails its guard."
+    },
+    {
+      "on": ["regression", "misrouted_ticket"],
+      "patch": {"billing_terms": ["refund", "invoice charge"]},
+      "goal": "Exclude charging-device issues from billing.",
+      "falsifier": "Ambiguous requests still increase transfers or the gain fails the routing gate."
+    }
+  ]
+}

@@ -1,19 +1,25 @@
 # PERFITRSI
 
-PERFITRSI is a Rust runtime for improving agent strategies over successive rounds. It turns failure reports into bounded candidates, schedules experiments, evaluates paired results, waits for an independent release decision and verifies rollout or rollback against the host's actual binding. The original offline evaluator remains available as a Rust library and a JSON CLI.
+PERFITRSI is a standalone Rust runtime for recursive self-improvement. Each project registers the strategy it runs, the outcomes it wants to improve, the metrics it must protect and the changes it permits. PERFITRSI turns feedback into experiments, requests an independent release decision, verifies the rollout and feeds regressions into the next round.
 
-## Runtime in 0.10.0
+## Run a project in 0.11.0
 
-Run a complete recovery exercise with a simulated host. It delivers one paid request twice, injects a canary regression, drops the rollback receipt and starts new processes. The host ledger records two paid jobs in total, one replay and one shadow. After confirming A is active, the runtime uses the regression to generate a different second hypothesis.
+The support routing example starts with an existing router. A proposed rule sends any ticket mentioning “charge” to billing. A simulated canary exposes the error on “device will not charge”. The runtime verifies rollback, tries the narrower phrase “invoice charge” and checks the second release against the host's active version.
 
 ```sh
 cargo build --release --locked
-python3 scripts/runtime_demo.py "$PWD/target/release/rsi"
+python3 examples/support_runtime.py "$PWD/target/release/rsi"
 ```
 
-The runtime stores tenant and strategy state in SQLite. The BI handoff and CTOLoopRust bounded repair adapters share the same scheduler and review gates. The BI fixture replay yielded two fixes, one regression and insufficient evidence on eleven projects. The production cutover requires the serving and worker hooks in the host. [Protocol, migration and recovery](RUNTIME.md) · [Fault-injection tests](tests/test_runtime.py)
+The example uses temporary databases, synthetic tickets and independent test credentials. Across two rounds the host records four charged evaluation jobs. On the second 40-ticket canary, the candidate fixes eight cases and breaks zero. [Project configuration](examples/support-runtime.json) · [Example host](examples/support_runtime.py)
 
-For example, a support team might change how an agent routes tickets. The primary measure is correct routing. Fewer transfers are better, and coverage must stay within an agreed limit. The host runs the agents and supplies the observations. PERFITRSI evaluates the trade-off and returns a decision the team can inspect. [Routing example](examples/generic.json) · [Metric definitions](examples/generic-profiles.json)
+## Connect another project
+
+1. Register a tenant, project, versioned profile and baseline via `rsi runtime DATABASE`. Define a Boolean primary outcome, directional guard metrics and ordered candidate rules in JSON.
+2. Have the project confirm its baseline and send feedback events. The Rust engine persists state, candidate history, budget, pending work and approvals in SQLite.
+3. Run `rsi worker DATABASE TENANT PROJECT PROFILE /absolute/adapter` or embed `runtime::Worker` in Rust. A host adapter executes domain actions and returns receipts. An external generator can add bounded hypotheses using `extend`.
+
+Different projects can share the same runtime database with independent credentials, job IDs, evidence and budgets. The support router, business handoff and bounded code repair examples use the same lifecycle. [Runtime API and integration guide](RUNTIME.md) · [Isolation and recovery tests](tests/test_runtime.py)
 
 ## Project goals
 
@@ -35,9 +41,9 @@ target/release/rsi review --profiles examples/generic-profiles.json examples/gen
 
 The sweep returns `"winners":[[1,0,-1]]`. In the example's candidate order, the first pair of thresholds selects **b**, the second selects **a**, and the third admits nobody. The review example reports one corrected routing decision and `insufficient_evidence`: one ticket is useful for checking the integration, but cannot establish a reliable gain. [Sweep input](examples/sweep.json)
 
-Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.10.0 host tools check that it reports exactly `rsi 0.10.0` before using it.
+Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.11.0 host tools check that it reports exactly `rsi 0.11.0` before using it.
 
-## Adopting the engine in another project
+## Evaluating an existing policy offline
 
 1. **Start in shadow mode.** Use `review-gate` with the host's metric profile and paired logs. It audits every case and exits nonzero on insufficient evidence, rejection or replay-only success. A passing result sends the candidate to a human reviewer. Ensemble predictions are an optional candidate. The four-model history replay produced 5 fixes and 29 regressions and was blocked.
 2. **Check the actual scorer before batching.** Freeze candidate priority, task order, context and batch size. Run the preflight against the host adapter on a representative panel. It compares repeated scores under different orders and batch widths, then compares the scalar and batched native decisions with a full-table reference.
@@ -94,6 +100,7 @@ For your own comparison, `rsi error-target -` accepts one scored row per case. P
 
 | What you have | Command | What you get |
 | --- | --- | --- |
+| Continuous improvement | `rsi worker DATABASE TENANT PROJECT PROFILE ADAPTER` | Run the Rust scheduler with a project adapter |
 | Durable tenant and strategy rounds | `rsi runtime DATABASE` | Read one authenticated JSON command from stdin. [Host protocol](RUNTIME.md) |
 | Labeled calibration answers, or a fitted policy and new answers | `rsi ensemble FILE` | Fit a categorical voting policy, apply it, or request its next member |
 | Paired correctness observations and an error-reduction target | `rsi error-target FILE` | Error ratio, fixes, regressions, and target status |

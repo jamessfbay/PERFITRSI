@@ -1,5 +1,6 @@
 """Restart, concurrency and isolation tests against the compiled runtime CLI."""
 from concurrent.futures import ThreadPoolExecutor
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -7,11 +8,12 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from runtime_demo import BI, CTO, Fixture, demonstrate
-from runtime_host import drive_once
+from runtime_host import call, drive_once
 from runtime_bi import HandoffHost
 
 BINARY = Path(os.environ.get("RSI_NATIVE_BIN", ROOT / "target/release/rsi"))
@@ -35,6 +37,68 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(result["paid_after_restart"], 2)
         self.assertEqual(result["next_round"], 2)
         self.assertEqual(result["recovered"]["active"], "A")
+
+    def test_independent_routing_project_rolls_back_then_promotes(self):
+        result = subprocess.check_output([sys.executable, ROOT / "examples/support_runtime.py", BINARY.resolve()],
+                                         text=True)
+        report = json.loads(result)
+        self.assertEqual(report["rounds"], 2)
+        self.assertEqual(report["phases"].count("approval"), 2)
+        self.assertEqual(report["online_counts"]["improved"], 8)
+        self.assertEqual(report["online_counts"]["regressed"], 0)
+
+    def test_named_projects_isolate_jobs_and_accept_new_domain_hypotheses(self):
+        config = json.loads((ROOT / "examples/support-runtime.json").read_text())
+        owner, host, reviewer = ("owner-" * 6, "worker-" * 6, "reviewer-" * 6)
+        database = self.root / "projects.db"
+
+        def send(project, op, credential=host, **params):
+            scope = dict(tenant=config["tenant"], project=project, profile=config["profile"])
+            return call(BINARY, database, scope, op, credential, **params)
+
+        signal = dict(kind="misrouted_ticket", version=config["baseline"], case_id="ticket",
+                      event_id="duplicate-across-projects", evidence_id="source")
+        jobs = {}
+        for project in ("chat", "email"):
+            with patch.dict(os.environ, RSI_HOST_TOKEN=host, RSI_REVIEW_TOKEN=reviewer):
+                call(BINARY, database, {}, "init", owner, **{
+                    **{k: v for k, v in config.items() if k != "op"}, "project": project})
+            with self.assertRaises(ValueError):
+                send(project, "bind", active="A", epoch="same", simulated=True, canary=None)
+            send(project, "bind", active=config["baseline"], epoch="same", simulated=True, canary=None)
+            send(project, "signal", signal=signal)
+            jobs[project] = send(project, "tick")["dispatch"]
+        self.assertNotEqual(jobs["chat"]["job_id"], jobs["email"]["job_id"])
+        self.assertNotEqual(jobs["chat"]["candidate"]["version"], jobs["email"]["candidate"]["version"])
+        job = jobs["chat"]
+        reply = {key: job[key] for key in ("job_id", "action", "profile", "round", "tenant", "simulated", "epoch")}
+        reply.update(project="email", snapshot="history", version=job["candidate"]["version"],
+                     units=0, active=config["baseline"], canary=None)
+        with self.assertRaises(ValueError):
+            send("chat", "receipt", receipt=reply)
+        send("chat", "receipt", receipt=dict(reply, project="chat"))
+        self.assertEqual(send("email", "status")["state"]["phase"], "freeze")
+        replay = send("chat", "tick")["dispatch"]
+        pairs = []
+        for index in range(32):
+            pair = dict(case_id=str(index), snapshot_id="history")
+            for arm, version in (("baseline", config["baseline"]), ("candidate", reply["version"])):
+                pair[arm] = dict(strategy_version=version, evidence_id=f"{arm}-{index}",
+                                 contract_passed=True, policy_violations=0, cost=1, transfer_count=0,
+                                 correct_route=arm == "candidate", coverage=int(arm == "baseline"))
+            pairs.append(pair)
+        failed = send("chat", "receipt", receipt=dict(reply, project="chat", job_id=replay["job_id"],
+                      action="replay", kind="replay", units=1, pairs=pairs))["state"]
+        self.assertEqual(failed["review"]["review"]["verdict"], "reject")
+        self.assertIn("coverage", str(failed["review"]["review"]["reasons"]))
+        send("chat", "signal", signal=dict(signal, kind="cost", event_id="next", evidence_id="next"))
+        waiting = send("chat", "tick")["state"]
+        self.assertEqual((waiting["phase"], waiting["spent"]), ("awaiting_rules", 1))
+        new_rule = dict(config["rules"][0], on=["cost"], patch={"limit": 2})
+        with self.assertRaises(ValueError):
+            send("chat", "extend", owner, parent="stale", rules=[new_rule])
+        send("chat", "extend", owner, parent=config["baseline"], rules=[new_rule])
+        self.assertEqual(send("chat", "tick")["dispatch"]["candidate"]["patch"], {"limit": 2})
 
     def test_cto_uses_same_release_path(self):
         result = demonstrate(BINARY, self.root, CTO, success=True)

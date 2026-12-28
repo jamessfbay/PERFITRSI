@@ -7,7 +7,9 @@ impl State {
         let evidence = id(signal, "evidence_id")?;
         let kind = id(signal, "kind")?;
         let version = id(signal, "version")?;
-        if !matches!(kind, "failure" | "regression" | "cost") {
+        if !matches!(kind, "failure" | "regression" | "cost")
+            && !self.rules.iter().any(|r| r.on.iter().any(|s| s == kind))
+        {
             return Err("invalid signal kind".into());
         }
         if !ledger.claim("event", event, &Value::Null)? {
@@ -21,8 +23,8 @@ impl State {
         }
         self.pending
             .insert(digest(&json!([case, kind, version]))?, signal.clone());
-        if self.phase == Idle {
-            self.reason = "fresh failures available".into()
+        if matches!(self.phase, Idle | AwaitingRules) {
+            self.set(Idle, "fresh feedback available");
         }
         Ok(())
     }
@@ -37,7 +39,8 @@ impl State {
         }
         if manifest["tenant"] != self.tenant
             || manifest["profile"] != self.profile
-            || manifest["active"] != "A"
+            || manifest["project"] != json!(self.project)
+            || manifest["active"] != self.baseline
             || manifest["legacy_scan"] != false
             || manifest["legacy_dispatch"] != false
             || manifest["legacy_promotion"] != false
@@ -45,7 +48,7 @@ impl State {
             || manifest["simulated"] != self.simulated
             || number(manifest, "observed_events")? == 0
         {
-            return Err("require A, parallel observation, all legacy writers fenced and outstanding jobs reconciled".into());
+            return Err("require registered baseline, parallel observation, all legacy writers fenced and outstanding jobs reconciled".into());
         }
         self.epoch = id(manifest, "epoch")?.into();
         for (version, artifact) in manifest["versions"]
@@ -57,8 +60,8 @@ impl State {
             }
             self.versions.insert(version.clone(), artifact.clone());
         }
-        if !self.versions.contains_key("A") {
-            return Err("missing A mapping".into());
+        if !self.versions.contains_key(&self.baseline) {
+            return Err("missing baseline mapping".into());
         }
         for event in manifest["nox_ids"].as_array().ok_or("missing NOX ledger")? {
             let event = event
@@ -73,7 +76,7 @@ impl State {
             .ok_or("missing in-flight roster")?
         {
             let old = id(item, "round_id")?;
-            if item["parent"] != "A"
+            if item["parent"] != self.baseline
                 || item["settled"] != true
                 || !ledger.claim("legacy_round", old, item)?
             {
@@ -81,7 +84,7 @@ impl State {
             }
             self.signal(ledger, &item["signal"])?;
         }
-        self.confirmed = json!({"active":"A","canary":null,"epoch":self.epoch});
+        self.confirmed = json!({"active":self.baseline,"canary":null,"epoch":self.epoch});
         self.handover = json!({"sha256":digest(manifest)?,"manifest":manifest});
         self.reason = "owner must accept the fenced host manifest".into();
         Ok(())
@@ -95,6 +98,8 @@ impl State {
         now: u64,
     ) -> Result<()> {
         match op {
+            "bind" => self.bind(doc)?,
+            "extend" => self.extend_rules(doc)?,
             "signal" => self.signal(ledger, &doc["signal"])?,
             "fence" => self.fence(ledger, doc)?,
             "takeover"
@@ -144,6 +149,7 @@ impl State {
                     && matches!(
                         self.phase,
                         Idle | Replay
+                            | AwaitingRules
                             | Shadow
                             | Freeze
                             | Evidence
@@ -161,58 +167,51 @@ impl State {
 
     pub(super) fn binding(&self) -> Result<String> {
         digest(
-            &json!({"purpose":"production-release/v1","tenant":self.tenant,"profile":self.profile,
+            &self.project_context(json!({"purpose":"production-release/v1","tenant":self.tenant,"profile":self.profile,
             "epoch":self.epoch,"simulated":self.simulated,"round":self.round,"candidate":self.candidate,
             "review":self.review,"rule":crate::engine::RULE_VERSION,"budget":self.budget,"spent":self.spent,
-            "percent":self.canary_percent,"window":self.window_seconds,"snapshot":self.snapshot}),
+            "percent":self.canary_percent,"window":self.window_seconds,"snapshot":self.snapshot})),
         )
     }
 
     fn start(&mut self) -> Result<()> {
-        self.triggers = std::mem::take(&mut self.pending)
-            .into_values()
-            .filter(|s| s["version"] == self.baseline)
-            .collect();
-        if self.triggers.is_empty() {
+        self.pending.retain(|_, s| s["version"] == self.baseline);
+        if self.pending.is_empty() {
+            self.reason = "waiting for new evidence".into();
             return Ok(());
         }
-        self.round += 1;
-        let cost = self.triggers.iter().any(|s| s["kind"] == "cost");
-        let tried_conservative = self.versions.values().any(|v| {
-            v["patch"]["guard"] == "no_new_sources" || v["patch"]["max_recovery_attempts"] == 1
-        });
-        let cautious = !tried_conservative && (cost || self.round > 1);
-        let (patch, goal) = match self.profile.as_str() {
-            "bi-handoff/v1" => (
-                json!({"guard":if cautious {"no_new_sources"} else {"repeated_without_new_sources"},
-                    "only_action":"Test with a customer","require_open_question":true}),
-                "Improve correct handoffs without increasing missed research",
-            ),
-            "ctoloop-repair/v1" => (
-                json!({"max_recovery_attempts":if cautious {1} else {2},"require_new_evidence":true}),
-                "Increase accepted repairs without more attempts or elapsed time",
-            ),
-            _ => return Err("no generator for profile".into()),
+        let Some(rule) = self.select_rule().cloned() else {
+            self.set(
+                AwaitingRules,
+                "waiting for an untried rule matching pending feedback",
+            );
+            return Ok(());
         };
-        let version = digest(&json!([
-            self.tenant,
-            self.profile,
-            self.epoch,
-            self.round,
-            self.baseline,
-            patch
-        ]))?;
-        self.candidate = json!({"version":version,"parent":self.baseline,"patch":patch,
-            "target_failures":self.triggers,"goal":goal,"prior_outcome":self.feedback,
-            "falsifier":"relative gain below 5%, protected or cost gate failure, contract or policy veto"});
+        self.triggers.clear();
+        for (key, signal) in std::mem::take(&mut self.pending) {
+            if rule.on.iter().any(|kind| signal["kind"] == *kind) {
+                self.triggers.push(signal);
+            } else {
+                self.pending.insert(key, signal);
+            }
+        }
+        self.round += 1;
         self.snapshot.clear();
         self.review = Value::Null;
         self.approval = Value::Null;
         self.due = 0;
-        if self.versions.values().any(|v| v["patch"] == patch) {
-            self.set(Stopped, "bounded candidate rules exhausted");
-            return Ok(());
-        }
+        let version = digest(&json!([
+            self.tenant,
+            self.project,
+            self.profile,
+            self.epoch,
+            self.round,
+            self.baseline,
+            rule.patch
+        ]))?;
+        self.candidate = json!({"version":version,"parent":self.baseline,"patch":rule.patch,
+            "target_failures":self.triggers,"goal":rule.goal,"prior_outcome":self.feedback,
+            "falsifier":rule.falsifier});
         self.versions.insert(version, self.candidate.clone());
         self.set(Freeze, "freeze baseline and host evidence");
         Ok(())
@@ -246,11 +245,10 @@ impl State {
             }
             job.probes += 1;
             job.check_at = now + 30;
-            return Ok(
-                json!({"action":"lookup","tenant":self.tenant,"profile":self.profile,
+            let lookup = json!({"action":"lookup","tenant":self.tenant,"profile":self.profile,
                 "epoch":self.epoch,"job_id":job.request["job_id"],"simulated":self.simulated,
-                "probe":job.probes,"original_action":job.request["action"]}),
-            );
+                "probe":job.probes,"original_action":job.request["action"]});
+            return Ok(self.project_context(lookup));
         }
         if self.paused && !matches!(self.phase, Rollback | Observe) {
             return Ok(Value::Null);
@@ -274,8 +272,7 @@ impl State {
         if matches!(self.phase, Canary | Promote)
             && (self.approval["decision"] != "approve"
                 || self.approval["rule_version"] != crate::engine::RULE_VERSION
-                || self.approval["profile_sha256"]
-                    != crate::protocol::profile(&self.profile, None)?.fingerprint
+                || self.approval["profile_sha256"] != self.profile_spec()?.fingerprint
                 || (self.phase == Canary && self.approval["binding"] != self.binding()?))
         {
             return Err("production approval required".into());
@@ -289,6 +286,7 @@ impl State {
         self.sequence += 1;
         let key = digest(&json!([
             self.tenant,
+            self.project.as_ref(),
             self.profile,
             self.epoch,
             self.round,
@@ -300,6 +298,7 @@ impl State {
             "action":action,"candidate":self.candidate,"baseline":self.baseline,"snapshot":self.snapshot,
             "canary_percent":self.canary_percent,"window_seconds":self.window_seconds,
             "observe_after":self.due,"approval":self.approval,"reserved_units":cost,"issued_at":now});
+        let request = self.project_context(request);
         self.job = Some(Job {
             request: request.clone(),
             check_at: now + 30,
