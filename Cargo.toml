@@ -1,13 +1,15 @@
 [package]
 name = "perfit-rsi"
-version = "0.12.0"
+version = "0.13.0"
 rust-version = "1.89"
 edition = "2021"
+license = "MIT"
 description = "Durable strategy improvement runtime and paired evaluation engine"
 readme = "README.md"
 repository = "https://github.com/jamessfbay/PERFITRSI"
 include = [
     "Cargo.toml",
+    "LICENSE",
     "Cargo.lock",
     "rsi",
     "/README.md",
@@ -15,6 +17,11 @@ include = [
     "RUNTIME.md",
     "src/runtime/*.rs",
     "scripts/runtime_host.py",
+    "scripts/runtime_soak.py",
+    "scripts/disk_full.py",
+    "scripts/check_windows.ps1",
+    "scripts/postgres_failover.py",
+    "scripts/postgres_cluster.py",
     "scripts/runtime_demo.py",
     "scripts/runtime_adapters.py",
     "scripts/runtime_worker.py",
@@ -77,6 +84,8 @@ include = [
     "tests/*.py",
     "examples/*.json",
     "examples/support_runtime.py",
+    "examples/autonomous_runtime.py",
+    "examples/signed_capture.py",
 ]
 
 [lib]
@@ -86,7 +95,14 @@ name = "perfit_rsi"
 name = "rsi"
 path = "src/main.rs"
 
+[features]
+postgres-store = ["dep:postgres", "dep:native-tls", "dep:postgres-native-tls"]
+
 [dependencies]
+ed25519-dalek = { version = "2.2", default-features = false, features = ["std"] }
+postgres = { version = "0.19.14", optional = true }
+postgres-native-tls = { version = "0.5.3", optional = true }
+native-tls = { version = "0.2", optional = true }
 getrandom = "0.2"
 subtle = "2.6"
 libc = "0.2"

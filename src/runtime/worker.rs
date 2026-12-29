@@ -25,16 +25,8 @@ impl Ledger<'_> {
         if !matches!(op, "tick" | "lookup" | "absent" | "receipt") {
             return Ok(None);
         }
-        let row: Option<(String, u64, u64)> = self
-            .conn
-            .query_row(
-                "SELECT holder,generation,expires FROM leases WHERE scope=?",
-                [&self.scope],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-            )
-            .optional()
-            .map_err(db_error)?;
-        let (holder, generation, expires) = row.unwrap_or_default();
+        let (holder,generation,expires)=read_sql!(self.conn,"SELECT holder,generation,expires FROM leases WHERE scope=$1",[self.scope],[0:String,1:i64,2:i64]).pop().unwrap_or_default();
+        let expires = expires as u64;
         let Some(lease) = lease else {
             if expires > now {
                 return Err("worker lease busy".into());
@@ -52,13 +44,8 @@ impl Ledger<'_> {
             }
             generation
         };
-        self.conn
-            .execute(
-                "INSERT OR REPLACE INTO leases VALUES(?,?,?,?)",
-                params![self.scope, lease.holder, next, now + lease.ttl],
-            )
-            .map_err(db_error)?;
-        Ok(Some(next))
+        write_sql!(self.conn,"INSERT INTO leases VALUES($1,$2,$3,$4) ON CONFLICT(scope) DO UPDATE SET holder=excluded.holder,generation=excluded.generation,expires=excluded.expires",self.scope,lease.holder,next,(now + lease.ttl) as i64);
+        Ok(Some(next as u64))
     }
 }
 

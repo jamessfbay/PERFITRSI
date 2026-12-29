@@ -1,4 +1,4 @@
-# PERFITRSI Runtime 0.12.0
+# PERFITRSI Runtime 0.13.0
 
 The Rust runtime owns a durable round for each tenant, project and versioned strategy profile. It selects a bounded change, requests work, runs the existing paired evaluator, waits for release approval, and reconciles host state. The host owns real observations, effect identities and the binding used by the business application. A timer can restart at any point.
 
@@ -32,8 +32,8 @@ The following operations use the host credential in `RSI_TOKEN`. Submit each JSO
 | Registration field | Project contract |
 | --- | --- |
 | `baseline` | Current strategy version in the host's own namespace. The host confirms this same value at bind and freeze. |
-| `metrics` | One Boolean primary metric and a map of nonnegative numeric protected metrics with direction `lower` or `higher`. The existing evaluator validates and fingerprints the profile. Register a new profile version for a metric change. |
-| `rules` | Ordered array of signal kinds in `on`, a nonempty JSON `patch`, a measurable `goal` and a `falsifier`. The host interprets and validates its own patch vocabulary. |
+| `metrics` | One Boolean or bounded numeric primary metric and a map of nonnegative numeric protected metrics with direction `lower` or `higher`. The existing evaluator validates and fingerprints the profile. Register a new profile version for a metric change. |
+| `rules` | Optional with a generator. Ordered array of signal kinds in `on`, a nonempty JSON `patch`, a measurable `goal` and a `falsifier`. The host interprets and validates its own patch vocabulary. |
 | `simulated` | Immutable mode echoed by the host. Keep test projects and live workloads in separate scopes. |
 | `budget`, `max_stalled` | Total reservation units and consecutive unsuccessful rounds allowed for this registration. |
 | `canary_percent`, `window_seconds` | Integer percentage from 1 to 25 and observation window from one second to 30 days. |
@@ -66,11 +66,11 @@ The owner may set `policy` and `limits` during registration or send `configure` 
 
 The policy shown gives the defaults in basis points. Save just the inner `policy` object for `review --policy FILE` or `review-gate --policy FILE`. Relative gain, protected regression and cost thresholds use exact rational comparisons. The cost threshold permits higher spend with better unit efficiency. Missing observations block release. The report includes worst and best net fixes for missing primary values. Mandatory checks and zero policy violations remain hard requirements.
 
-A fixed shadow or observed panel also has to pass a one-sided paired sign test against equal fix and regression probabilities. Only discordant pairs enter the test. With one fix and no regressions, the p-value is 0.5. The test checks the direction of the effect. The separate observed gain requirement does not establish a confidence bound on its magnitude. Under independent, fresh, fixed panels, shadow attempt `i` spends `alpha / (i × (i + 1))`. Attempts start at one and persist across retries and reconfiguration. Final online confirmation must independently pass at the same level. Standalone CLI invocations have no shared attempt ledger. Select the sample size and independent units in advance. Reusing outcomes, selecting cases after seeing results or repeatedly inspecting an unfinished panel invalidates the interpretation.
+A fixed binary shadow or observed panel also has to pass a one-sided paired sign test against equal fix and regression probabilities. Only discordant pairs enter the test. With one fix and no regressions, the p-value is 0.5. The test checks the direction of the effect. The separate observed gain requirement does not establish a confidence bound on its magnitude. Under independent, fresh, fixed panels, shadow attempt `i` spends `alpha / (i × (i + 1))`. Attempts start at one and persist across retries and reconfiguration. Final online confirmation must independently pass at the same level. Standalone CLI invocations have no shared attempt ledger. Select the sample size and independent units in advance. Reusing outcomes, selecting cases after seeing results or repeatedly inspecting an unfinished panel invalidates the interpretation.
 
 Use `rsi power 5 0.8 0.05` to plan a fixed sign test. With five discordant pairs and a true fix share of 0.8, all five must favor the candidate. Conditional power is 0.32768. The calculation excludes concordant pairs, missing data and the other admission checks.
 
-A normal queue accepts 1,024 pending case groups and takes 32 per round by default. Backpressure returns an error and rolls back both ID claims. Confirmed rollback feedback can exceed the normal queue limit. An optional `quota` reserves all three per-job maxima before replay or shadow. The host must enforce `resource_cap` and report actual `usage` in the same units, including the exact number of pairs. Define one currency per project for millionths (`micros`). Uncertain delivery holds the full reservation. A valid receipt releases the unused portion once. The demo adapter uses the default job-only budget.
+A normal queue accepts 1,024 pending case groups and takes 32 per round by default. Backpressure returns an error and rolls back both ID claims. Confirmed rollback feedback can exceed the normal queue limit. An optional `quota` reserves all three per-job maxima before a proposal, replay or shadow job. The host must enforce `resource_cap` and report actual `usage` in the same units, including the exact number of pairs. Define one currency per project for millionths (`micros`). Uncertain delivery holds the full reservation. A valid receipt releases the unused portion once. The demo adapter uses the default job-only budget.
 
 Use `configure` with `restart: true` and sufficient `budget` and `max_stalled` to reopen a stopped scope for fresh feedback. This preserves attempts, spent resources and evidence identities. Existing approvals are cleared. A new metric definition requires a new profile version.
 
@@ -81,6 +81,68 @@ During `observe`, send `monitor` with the scope, a unique `look_id`, `epoch`, `b
 * Contract or policy failures and missing required observations stop the canary immediately. After `harm_min_pairs` (default 10), a protected metric breach or a one-sided regression sign test at `0.05 / (look × (look + 1))` also requests rollback. Protected metric thresholds are operational stops. The statistical spending rule applies to the sign test at prescheduled looks only.
 * With `require_allocation`, supply `"allocation":{"canary":50,"control":950}` on each look and the final observation. Counts must be cumulative across all assignments. A two-sided Hoeffding alarm compares the observed split with the requested share using `0.01 / (look × (look + 1))`. Counts alone cannot establish randomization, balance within subgroups or completeness.
 * Windows over 60 seconds default to a 60-second heartbeat. A shorter interval can be configured. Short windows allow optional updates by default. The next tick requests rollback if a required update is overdue, the wall clock moves behind the last persisted transition, or observations time out. Keep a worker running and install a host-side expiry for outages. No intermediate look can promote.
+
+## Generating new candidates
+
+A named project may omit `rules` when it registers a `generator`. Both generation modes require a nonempty `limits.patch_keys` allowlist. Static rules take priority when any untried one matches. Generated patches have the same version archive, duplicate checks, approval binding and rollout limits as static ones. Changes remain declarative data. Only the host can interpret them.
+
+**Native learning** uses the following registration fields.
+
+```json
+{
+  "generator": {"kind":"learn", "features":["topic","locale"], "actions":["billing","tech"]},
+  "limits": {"patch_keys":["override"], "batch_size":32}
+}
+```
+
+Each failure carries `features` with declared scalar fields and a `desired_action` from the action list. The solver builds conjunctions of observed feature values, preferring predicates that exclude conflicting labels. It selects an untried consistent rule with the highest observed coverage and then the fewest predicates. For example, two refund failures and one device failure can yield `{"override":{"when":{"topic":"refund"},"action":"billing"}}`. Apply the override only when every predicate matches. Conflicting or exhausted examples can end a round without dispatch. After a rollback the engine requeues labeled triggers subject to capacity and excludes the failed patch. Use pseudonymous, non-sensitive features.
+
+**Open-ended generation** is a metered adapter operation. Register `"generator":{"kind":"adapter","protocol":"ticket-phrases/v1"}` with `"limits":{"patch_keys":["terms"]}`. The `propose` job includes `generator`, `failures`, `prior_outcome`, `baseline`, `policy`, `patch_keys` and a null candidate. The adapter can implement a domain program, search process or model. Give any external service the original job ID for idempotency. Return the normal receipt envelope plus `version: null`, `parent` equal to the baseline, and exactly one `rule` with `on`, `patch`, `goal` and `falsifier`. With quotas, report zero evaluated cases and actual token and currency usage. A valid proposal advances to freeze. Duplicate patches end the attempt. Code execution, patch semantics and isolation belong to the host. See [the two-round example](examples/autonomous_runtime.py).
+
+## Continuous and repeated measurements
+
+Add a `measurement` object inside the owner-controlled `policy` or use this JSON as the CLI `--policy` file.
+
+```json
+{
+  "measurement": {
+    "repeats": 3, "judge_version": "quality/v1",
+    "latency_metric": "latency_ms", "groups": ["chat","email"],
+    "min_group_pairs": 20, "max_group_loss_bps": 100
+  }
+}
+```
+
+* The default `repeats: 0` uses Boolean outcomes. One uses a single number in [0,1]. Values from 2 through 128 require a pinned judge and exactly that many numeric scores per arm. Use independent repeat seeds and store the frozen judge version on both arms. Missing scores block admission. Version drift or invalid numbers invalidate the input.
+* For numeric outcomes, compute the mean of each arm within a case. Each independent case contributes one difference in [−1,1]. The one-sided Hoeffding bound is `exp(−n × max(mean_delta,0)² / 2)`. The final gate compares this bound to the allocated level. Early safety checks use the opposite direction. The report includes paired variance, average within-case variance, case counts and worst/best mean bounds with missing values. The bound assumes independent cases from a fixed sampling design. More repeats cannot create additional cases.
+* Supply a nonnegative latency field on both arms. The nearest-rank p95 and p99 are compared separately with `protected_bps`. A positive tail against a zero baseline is a breach. Declare required labels in `groups` and put `group` on each pair. An unknown group invalidates the panel. An undersized required group blocks final admission. An adequately sampled group losing more than `max_group_loss_bps / 10000` in absolute mean utility vetoes release. These are operational limits, with no claim of subgroup statistical significance.
+
+## Signed captures
+
+New named projects with `simulated: false` must include `trust` with `source_key` and `receipt_key`, distinct hex-encoded 32-byte Ed25519 public keys. Existing registrations retain their old mode. An owner can enroll keys once with `configure` while quiescent. Key replacement requires a separate registration. Do not share private keys or pass them in runtime commands. The signed path covers receipts and monitoring panels. Other commands retain their role credentials.
+
+1. The independent capture service writes an immutable UTF-8 JSON record. For a receipt this is the exact receipt body without `proof`. For a safety look it is the complete scoped `monitor` command without `proof`. Give each arm a unique immutable `source_record_id` in addition to its evidence ID. Keep source records available to auditors.
+2. Calculate `H` as lowercase hexadecimal SHA-256 of the original UTF-8 bytes. The source signs the UTF-8 bytes of `perfit-rsi/source/v1\nH`. Replace `H` with the actual digest and `\n` with one LF byte. Encode the 64-byte signature as hexadecimal `S`.
+3. After checking the source and actual execution, the adapter signs `perfit-rsi/receipt/v1\nH\nS` with its independent key. Attach `proof` with `raw` (the original JSON string), `source_signature` (`S`) and `receipt_signature` (hex). Use no trailing newline in either signing message.
+4. The runtime verifies both signatures, checks parsed capture equality, binds the job or look ID to the source hash and checks the original arm identities. A changed receipt, mismatched scope, reused record or invalid signature leaves the transaction uncommitted. The audit retains the hash and signatures. The 32 MiB message limit includes the embedded raw record.
+
+Run `python3 examples/signed_capture.py "$PWD/target/release/rsi"` with an Ed25519-capable OpenSSL executable. The [interoperability demo](examples/signed_capture.py) generates two temporary key pairs, changes the payload, changes the raw bytes only and substitutes a signature. It requires three rejections followed by successful replay of the original capture. Both signers run locally for this exercise.
+
+The [signed integration test](tests/runtime.rs) includes a reference encoder using test keys. This proves what the two key holders attested. It cannot detect collusion, fabricated upstream logs or omitted traffic. Keep collection, signing and adapter operation independent.
+
+## Shared PostgreSQL storage
+
+```sh
+cargo build --release --locked --features postgres-store
+target/release/rsi runtime postgres < registration.json
+target/release/rsi worker postgres "$TENANT" "$PROJECT" "$PROFILE" "$ADAPTER_PATH"
+```
+
+Load `RSI_DATABASE_URL` through a secret manager on each worker. Use a PostgreSQL connection configuration with one or more host names, ports, database and user, for example `host=db-a,db-b port=5432,5432 dbname=rsi user=rsi_service`. TCP connections require TLS with trusted server certificates. A private Unix socket can be used locally. The service account needs privileges to initialize the `perfit_rsi` schema on first registration. Avoid putting credentials in arguments. A binary without the feature rejects the reserved `postgres` name.
+
+The client selects a read-write endpoint. Each mutation takes a transaction-scoped advisory lock derived from the project scope. Lease deadlines use database time. Reads use a repeatable snapshot. State, audit, reservations, claims, versions and lease generations use the same transaction. The host effect ledger must also be shared and enforce job uniqueness and monotonic fences atomically. A SQLite file on each worker cannot coordinate cross-machine effects.
+
+Provision replication, fencing of the old primary, backups and failover externally. The runtime sets synchronous commit on writes. Durable replication depends on the PostgreSQL cluster having synchronous standbys. `health` reports whether the server is in recovery and whether synchronous standbys are configured. Configuration alone cannot prove a healthy replica. Use a common writable service endpoint or a multi-host configuration. Keep deployment clocks aligned. Ambiguous failures require reconciliation with the original job ID. The SQLite backup commands operate only on SQLite files. Changing the backend does not migrate existing scopes.
 
 ## Run continuously or embed in Rust
 
@@ -109,6 +171,7 @@ Construct the worker with `Worker::new(path, host_key, tenant, project, profile)
 | --- | --- |
 | observer | Accept signals while waiting for host baseline confirmation. Existing installations can import a writer fence instead. |
 | idle | Group pending cases by tenant, project, profile, baseline, case and issue type. Wait for new evidence. |
+| propose | For adapter generation, reserve one unit and request a fresh hypothesis using the current parent, failure batch and last online feedback. |
 | freeze → replay | Preserve the parent, targeted cases, patch, hypothesis and falsifier. Run a frozen history panel. |
 | shadow | A replay verdict of `test_further` requests fresh executions. Execution and evidence identities cannot be counted twice. |
 | evidence / evaluator_fault | Record the missing fields, sample shortfall or evaluation error. Wait for an owner retry with a new input identity and fresh snapshot. |
@@ -131,11 +194,11 @@ All project commands repeat `tenant`, `project` and `profile`. The primary respo
 | Host | `bind`, `monitor`, `signal`, `fence` with a manifest, `tick`, `receipt` with the resulting receipt, `lookup` on recovery, `absent` with a matching probe and job ID after confirmed absence |
 | Release reviewer | `approve` or `deny` with `reviewer` and the exact `state.approval.binding`. The credential is bound to the registered `reviewer_id`, which defaults to `release-reviewer`. |
 
-Registered signal names supplement `failure`, `regression` and `cost`. An identical event is idempotent. A changed event under an accepted ID conflicts, including changes to metadata. New stale signals consume neither ID. A new event for the same evidence, case, kind and version produces no extra work. The queue keeps only the five documented signal fields. Budget units count reserved replay and shadow jobs. A reservation survives an uncertain delivery. Monetary billing and the per-arm compute costs recorded by the evaluator require host measurements.
+Registered signal names supplement `failure`, `regression` and `cost`. An identical event is idempotent. A changed event under an accepted ID conflicts, including changes to metadata. New stale signals consume neither ID. A new event for the same evidence, case, kind and version produces no extra work. The queue keeps only the five documented signal fields. Budget units count reserved proposal, replay and shadow jobs. A reservation survives an uncertain delivery. Monetary billing and the per-arm compute costs recorded by the evaluator require host measurements.
 
 ## Delivery and recovery
 
-SQLite commits the state, claim identities, reservation and audit together under an immediate transaction. Transport is at least once. The host must enforce unique job IDs atomically with effects, or propagate that key to a provider that guarantees idempotency. An ambiguous provider result must remain pending. After `limits.lookup_seconds` (default 30) the next tick issues a lookup. Only authoritative absence can reissue the original job and key. A retry after missing evidence or an evaluator fault is a separately budgeted experiment.
+State, claim identities, reservations and audit events commit together. SQLite uses an immediate transaction for mutations. PostgreSQL serializes mutations for each scope. Transport is at least once. The host must enforce unique job IDs atomically with effects, or propagate that key to a provider that guarantees idempotency. An ambiguous provider result must remain pending. After `limits.lookup_seconds` (default 30) the next tick issues a lookup. Only authoritative absence can reissue the original job and key. A retry after missing evidence or an evaluator fault is a separately budgeted experiment.
 
 The worker invokes an absolute adapter executable with one JSON request and expects a single JSON receipt. For a Python adapter, pass the absolute interpreter path and the script path as its first argument. On lookup, return a committed receipt or `{"absent":"job-id"}` when the host can prove absence. A pending job exits nonzero and the worker polls again. Rollout lookups read the actual binding.
 
@@ -170,11 +233,50 @@ CLI errors include `code` and `error`. Exit 2 indicates a request or adapter err
 
 | Area | What the operator still owns |
 | --- | --- |
-| Evidence | Store the original logs, verify provenance and enforce independent sampling. A trusted host can relabel a run, omit a subgroup or misstate a bill. The protocol has no independently signed log feed. |
-| Measurement | Primary outcomes are binary. Protected checks use aggregate means. Measure tail latency and subgroup harm separately. For stochastic judges, freeze the scoring protocol and validate repeatability before using exact search. |
-| Operations | This release uses a single local SQLite writer. The current state is still a JSON document. History and claims require storage planning. Use a supervisor, backup drills, external monitoring and host-side cancellation or expiry. |
+| Evidence | Operate an independent signer, retain source logs, verify collection completeness and enforce independent sampling. |
+| Measurement | Opt into the required tail and group limits and validate the sampling plan. For stochastic judges, freeze the scoring protocol and validate repeatability before using exact search. |
+| Operations | Choose single-machine SQLite or provision a replicated PostgreSQL service. The current state is still a JSON document. History and claims require storage planning. Use a supervisor, backup drills, external monitoring and host-side cancellation or expiry. |
 | Isolation | Credentials identify roles within one scope. Database administrators and executable adapters remain trusted. A process group and a clean environment do not isolate arbitrary code. |
-| Testing | Run `python3 scripts/check_target.py` on the actual deployment machine. Deterministic parser comparisons and short failure drills leave long-running load, disk exhaustion and Windows process supervision unverified. |
+| Testing | Run `python3 scripts/check_target.py` on the actual deployment machine. Repeat the drills below with deployment-specific traffic and a native OS runner. |
+
+## Verification and fault injection
+
+Build the release binary from the repository root. The commands below run against disposable projects only. The failover exercise requires a non-root account with PostgreSQL server tools available in `PATH`. It creates two private socket-only instances, enables synchronous replication, races eight processes for one paid job, stops the primary and promotes the replica. It then verifies that lookup returns the original pending job and that the reservation count is one.
+
+```sh
+python3 scripts/check_target.py
+cargo build --locked --release --features postgres-store
+python3 scripts/postgres_failover.py "$PWD/target/release/rsi"
+python3 scripts/runtime_soak.py "$PWD/target/release/rsi" --seconds 3600 --clients 4
+```
+
+To exercise actual network clients, run `python3 scripts/postgres_cluster.py /path/to/linux/rsi` on a Docker host with OpenSSL and a local `postgres:16` image. Build the binary for the container's Linux architecture with `postgres-store`. The script creates an internal network, two database nodes and two client containers. It uses short-lived test keys, TLS and synchronous physical replication. No host ports are published. After an immediate primary shutdown and explicit standby promotion, one worker loses a lookup response. A competing worker must see a lease conflict, then recover the same job with a higher fence after expiry. The script stops the test containers on exit.
+
+The soak periodically redelivers a signal. It compares the count of committed event identities to unique submissions and checks database integrity. Report the elapsed time and workload alongside the result. The sampled latencies cover two CLI calls, including process startup.
+
+Run [the disk exhaustion test](scripts/disk_full.py) only in a disposable Linux container with a private empty `/dev/shm`, such as `--shm-size=8m`. With no other writers, run `RSI_DISPOSABLE_SHM=yes python3 scripts/disk_full.py /absolute/path/to/rsi`. The test fills that temporary filesystem after freeze, checks that the failed paid dispatch emitted no job and left state unchanged, frees the space and verifies exactly one reservation on retry. Never point this drill at production storage.
+
+For a native Windows x64 run, use a Developer PowerShell with Python and Rust installed. Run `.\scripts\check_windows.ps1`. The script enforces a native Windows host toolchain, runs acceptance, exercises two rollout paths and prints the binary hash. A GNU cross-build or Wine execution provides separate compatibility evidence.
+
+## 0.13.0 validation results
+
+These checks used synthetic workloads on one Apple Silicon host. The same Rust files, Rust test files and lockfile were used for all three targets. The Windows run used the default SQLite feature set. The database drills exercised the optional PostgreSQL build separately.
+
+| Environment or drill | Observed result | Boundary |
+| --- | --- | --- |
+| macOS ARM64, Rust 1.91.1, Python 3.14.3 | 63 Rust tests including the doc test, 62 Python tests, 28/28 self-checks and 102/102 reference cases passed. The optional timing test passed separately in release mode. | The timing study has no speed threshold. |
+| Ubuntu 24.04.5 x86-64, Rust 1.101.0, Python 3.12.3 | Locked release build, 63 Rust tests, 62 Python tests, 28/28 self-checks and 102/102 reference cases passed. One timing study was ignored. | QEMU on ARM64. Functional recheck of the original software stack. No native x86 timing comparison. |
+| Windows x64 GNU, Rust 1.101.0 | 62 Rust tests, 28/28 self-checks, registration, binding and SQLite health passed. | Cross-compiled and executed under Wine 9 on QEMU. Used `QEMU_RESERVED_VA=0x800000000000` and serial test execution after Wine hit an address-space assertion. The batch test binary was built separately. No native Windows, Python or doc-test result. |
+| PostgreSQL 15, two local instances | Eight processes contended for one paid replay. One reservation survived explicit standby promotion. | Private Unix sockets on one Linux host. |
+| PostgreSQL 16, four networked containers | Eight competing requests produced one paid dispatch. The standby recovered the same job after immediate primary shutdown. The second Rust worker was blocked before expiry, then acquired fence 2 after fence 1 with no extra reservation. | TLS and synchronous replication on one Docker host. No physical host loss, network partition or automatic leader election tested. |
+| Signed capture | OpenSSL-generated signatures were accepted. A changed body, changed raw bytes and substituted countersignature were each rejected. | Two disposable keys. Upstream truth and organizational independence require operational controls. |
+| Disk exhaustion | SQLite returned a storage error without dispatch or state change. One retry reserved one unit. Integrity was OK. | Private Linux tmpfs at 8 MiB on ARM64 and 64 MiB on emulated x86-64. |
+| One-hour SQLite soak | Two clients sent 1,011,987 unique events and 31,625 duplicate deliveries in 3,600.01 s. The database recorded exactly 1,011,987 event identities, passed the integrity check and occupied 1,092,857,856 bytes. | macOS release CLI, one shared scope. Sampled original-plus-duplicate delivery took 12.50 ms at the median and 26.40 ms at p99, including both process launches. |
+| Concurrent delivery | In 600.01 s, four clients delivered 117,375 unique events and 3,670 duplicates. The database retained exactly 117,375 event identities. Integrity was OK. | Release CLI on macOS with concurrent builds. The drill measured local durability and deduplication. |
+
+Reproduce the one-hour workload with `python3 scripts/runtime_soak.py "$PWD/target/release/rsi" --seconds 3600 --clients 2`. Each client reuses its own case ID with fresh event and evidence IDs. The run exercises deduplication and sustained transactional writes. It does not measure a growing backlog of unique cases, multi-day retention, model throughput or production latency.
+
+The original support example on Ubuntu completed with four paid jobs, eight improvements, 32 both-correct pairs and zero regressions on its second canary. The dropped-receipt drill restored A, retained two paid jobs and opened round two. The adaptive example generated two different proposals and reserved six units. These results describe simulated behavior only.
 
 ## Optional adapters and 0.10 compatibility
 

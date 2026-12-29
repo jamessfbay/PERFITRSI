@@ -7,6 +7,8 @@
 //! # Ok::<(), String>(())
 //! ```
 mod engine;
+mod measurement;
+pub use measurement::Measurement;
 mod ensemble;
 pub use ensemble::ensemble_document;
 mod error_target;

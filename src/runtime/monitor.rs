@@ -89,7 +89,16 @@ impl State {
         let wins = number(counts, "improved")? as usize;
         let look = self.monitor["look"].as_u64().unwrap_or(0) + 1;
         let alpha = 0.05 / (look as f64 * (look as f64 + 1.));
-        let p = crate::interval::upper_tail(losses, losses + wins, 0.5);
+        let p = if policy.measurement.as_ref().is_some_and(|m| m.repeats > 0) {
+            crate::measurement::bound(
+                -review["score_diagnostics"]["absolute_gain"]
+                    .as_f64()
+                    .unwrap_or_default(),
+                pairs.len() as u64,
+            )
+        } else {
+            crate::interval::upper_tail(losses, losses + wins, 0.5)
+        };
         let hard_veto = pairs.iter().any(|pair| {
             pair["candidate"]["contract_passed"] == false
                 || pair["candidate"]["policy_violations"]

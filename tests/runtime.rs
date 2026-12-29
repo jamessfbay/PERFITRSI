@@ -168,3 +168,186 @@ fn family_outcomes_change_the_next_bounded_hypothesis() {
         .unwrap();
     assert_eq!(saved["version"], freeze["candidate"]);
 }
+
+fn hex(data: &[u8]) -> String {
+    data.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn sign_payload(mut body: Value) -> Value {
+    use ed25519_dalek::{Signer, SigningKey};
+    use sha2::{Digest, Sha256};
+    let raw = serde_json::to_string(&body).unwrap();
+    let hash = format!("{:x}", Sha256::digest(raw.as_bytes()));
+    let source = SigningKey::from_bytes(&[1; 32]);
+    let adapter = SigningKey::from_bytes(&[2; 32]);
+    let a = hex(&source
+        .sign(format!("perfit-rsi/source/v1\n{hash}").as_bytes())
+        .to_bytes());
+    let b = hex(&adapter
+        .sign(format!("perfit-rsi/receipt/v1\n{hash}\n{a}").as_bytes())
+        .to_bytes());
+    body["proof"] = json!({"raw":raw,"source_signature":a,"receipt_signature":b});
+    body
+}
+
+fn response(job: &Value) -> Value {
+    let mut receipt = json!({"version":job["candidate"]["version"],"units":job["reserved_units"]});
+    for key in [
+        "tenant",
+        "project",
+        "profile",
+        "epoch",
+        "job_id",
+        "action",
+        "simulated",
+        "round",
+    ] {
+        receipt[key] = job[key].clone();
+    }
+    receipt
+}
+fn automatic(kind: Value) -> Value {
+    let mut cfg = perfit_rsi::parse(include_str!("../examples/support-runtime.json")).unwrap();
+    cfg.as_object_mut().unwrap().remove("rules");
+    cfg["generator"] = kind;
+    cfg["limits"] = json!({"patch_keys":["override"]});
+    cfg
+}
+
+#[test]
+fn signed_source_and_learned_rule_reach_graded_shadow_review() {
+    use ed25519_dalek::SigningKey;
+    let db = Database::new();
+    let mut cfg = automatic(
+        json!({"kind":"learn","features":["topic","locale"],"actions":["billing","tech"]}),
+    );
+    cfg["simulated"] = json!(false);
+    cfg["policy"] = json!({"measurement":{"repeats":3,"judge_version":"quality/v1","latency_metric":"ms","groups":["chat","email"],"min_group_pairs":10}});
+    let init = |v: &Value| execute(db.path(), v, OWNER, Some((HOST, REVIEWER)));
+    assert!(init(&cfg).is_err());
+    let key = |byte| {
+        hex(SigningKey::from_bytes(&[byte; 32])
+            .verifying_key()
+            .as_bytes())
+    };
+    cfg["trust"] = json!({"source_key":key(1),"receipt_key":key(1)});
+    assert!(init(&cfg).is_err());
+    cfg["trust"]["receipt_key"] = json!(key(2));
+    init(&cfg).unwrap();
+    db.send(
+        json!({"op":"bind","active":cfg["baseline"],"epoch":"e","simulated":false,"canary":null}),
+    )
+    .unwrap();
+    for (i, label) in ["billing", "billing", "tech"].iter().enumerate() {
+        db.send(json!({"op":"signal","signal":{"event_id":i.to_string(),"case_id":i.to_string(),"evidence_id":i.to_string(),
+            "kind":"failure","version":cfg["baseline"],"features":{"topic":if i<2{"refund"}else{"device"},"locale":"en"},"desired_action":label}})).unwrap();
+    }
+    let tick = || db.send(json!({"op":"tick"})).unwrap()["dispatch"].clone();
+    let submit = |r: &Value| db.send(json!({"op":"receipt","receipt":r}));
+    let freeze = tick();
+    assert_eq!(
+        freeze["candidate"]["patch"],
+        json!({"override":{"when":{"topic":"refund"},"action":"billing"}})
+    );
+    let mut r = response(&freeze);
+    r["active"] = cfg["baseline"].clone();
+    r["canary"] = Value::Null;
+    r["snapshot"] = json!("panel");
+    assert!(submit(&r).is_err());
+    let signed = sign_payload(r);
+    for key in ["receipt_signature", "source_signature"] {
+        let mut bad = signed.clone();
+        bad["proof"][key] = json!("00".repeat(64));
+        assert!(submit(&bad).is_err());
+    }
+    let mut changed = signed.clone();
+    changed["snapshot"] = json!("relabel");
+    assert!(submit(&changed).is_err());
+    submit(&signed).unwrap();
+    submit(&signed).unwrap();
+    for action in ["replay", "shadow"] {
+        let job = tick();
+        assert_eq!(job["action"], action);
+        let mut r = response(&job);
+        r["kind"] = json!(action);
+        r["snapshot"] = json!("panel");
+        let mut pairs = vec![];
+        for i in 0..40 {
+            let arm = |name: &str, version: &Value, score: f64| {
+                json!({"strategy_version":version,"evidence_id":format!("{action}-{name}-{i}"),"source_record_id":format!("log-{action}-{name}-{i}"),
+                "correct_route":[score,score+0.1,score],"ms":5,"judge_version":"quality/v1",
+                "coverage":1,"transfer_count":0,"cost":1,"contract_passed":true,"policy_violations":0})
+            };
+            pairs.push(json!({"case_id":format!("c{i}"),"execution_id":format!("{action}-{i}"),"snapshot_id":"panel",
+                "group":if i%2==0{"chat"}else{"email"},"baseline":arm("base",&cfg["baseline"],0.1),
+                "candidate":arm("new",&freeze["candidate"]["version"],0.8)}));
+        }
+        r["pairs"] = json!(pairs);
+        let signed = sign_payload(r);
+        let mut changed = signed.clone();
+        changed["pairs"][0]["candidate"]["cost"] = json!(0);
+        assert!(submit(&changed).is_err());
+        let state = submit(&signed).unwrap()["state"].clone();
+        assert_eq!(
+            state["phase"],
+            if action == "replay" {
+                "shadow"
+            } else {
+                "approval"
+            }
+        );
+        let d = &state["review"]["review"]["score_diagnostics"];
+        assert_eq!(d["comparable_pairs"], 40);
+        assert!(d["within_case_variance"][0].as_f64().unwrap() > 0.);
+    }
+    let audit = db.send(json!({"op":"audit"})).unwrap();
+    assert!(
+        audit["events"].as_array().unwrap().last().unwrap()["provenance"]["source_sha256"]
+            .is_string()
+    );
+}
+
+#[test]
+fn metered_open_proposal_is_bound_to_parent_and_allowlist() {
+    let db = Database::new();
+    let cfg = automatic(json!({"kind":"adapter","protocol":"example/project-rules-v1"}));
+    execute(db.path(), &cfg, OWNER, Some((HOST, REVIEWER))).unwrap();
+    db.send(
+        json!({"op":"bind","active":cfg["baseline"],"epoch":"e","canary":null,"simulated":true}),
+    )
+    .unwrap();
+    db.send(json!({"op":"signal","signal":{"event_id":"a","evidence_id":"b","case_id":"c","kind":"failure","version":cfg["baseline"]}})).unwrap();
+    let job = db.send(json!({"op":"tick"})).unwrap()["dispatch"].clone();
+    assert_eq!(job["action"], "propose");
+    assert_eq!(job["reserved_units"], 1);
+    assert_eq!(job["failures"][0]["case_id"], "c");
+    let mut r = response(&job);
+    r["parent"] = cfg["baseline"].clone();
+    r["rule"] = json!({"on":["failure"],"patch":{"other":"invalid"},"goal":"improve","falsifier":"quality falls"});
+    assert!(db.send(json!({"op":"receipt","receipt":r})).is_err());
+    r["rule"]["patch"] = json!({"override":{"topic":"refund"}});
+    let state = db.send(json!({"op":"receipt","receipt":r})).unwrap()["state"].clone();
+    assert_eq!(state["phase"], "freeze");
+    assert_eq!(state["spent"], 1);
+    assert!(state["approval"].is_null());
+}
+
+#[test]
+fn existing_project_can_pin_trust_once_and_cannot_disable_it() {
+    use ed25519_dalek::SigningKey;
+    let db = Database::new();
+    db.register();
+    let key = |v| hex(SigningKey::from_bytes(&[v; 32]).verifying_key().as_bytes());
+    let mut config = json!({"op":"configure","tenant":"example-org","project":"helpdesk","profile":"support-routing/v1",
+        "trust":{"source_key":key(1),"receipt_key":key(2)}});
+    execute(db.path(), &config, OWNER, None).unwrap();
+    config["trust"] = Value::Null;
+    assert!(execute(db.path(), &config, OWNER, None).is_err());
+    let mut r = response(&db.send(json!({"op":"tick"})).unwrap()["dispatch"]);
+    r["active"] = json!("router-2026.12");
+    r["snapshot"] = json!("old");
+    r["canary"] = Value::Null;
+    assert!(db.send(json!({"op":"receipt","receipt":r})).is_err());
+    db.send(json!({"op":"receipt","receipt":sign_payload(r)}))
+        .unwrap();
+}

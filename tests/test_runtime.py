@@ -47,6 +47,18 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(report["online_counts"]["improved"], 8)
         self.assertEqual(report["online_counts"]["regressed"], 0)
 
+    def test_autonomous_router_learns_from_rollback_and_counts_cases_once(self):
+        output = subprocess.check_output([sys.executable, ROOT / "examples/autonomous_runtime.py",
+                                          BINARY.resolve()], text=True)
+        result = json.loads(output)
+        self.assertTrue(result["simulated"])
+        self.assertEqual(result["proposals"], [{"terms": ["charge"]}, {"terms": ["account", "invoice"]}])
+        self.assertEqual(result["paid_jobs"], 6)
+        self.assertEqual(result["phases"].count("approval"), 2)
+        self.assertLess(result["phases"].index("rollback"), result["phases"].index("promote"))
+        self.assertEqual(result["review"]["comparable_pairs"], 80)
+        self.assertEqual(result["review"]["counts"], {"improved": 48, "regressed": 0, "tied": 32})
+
     def test_named_projects_isolate_jobs_and_accept_new_domain_hypotheses(self):
         config = json.loads((ROOT / "examples/support-runtime.json").read_text())
         owner, host, reviewer = ("owner-" * 6, "worker-" * 6, "reviewer-" * 6)

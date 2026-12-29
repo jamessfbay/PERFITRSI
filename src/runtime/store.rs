@@ -148,23 +148,16 @@ impl Ledger<'_> {
         if !(1..=200).contains(&limit) {
             return Err("audit limit must be 1..200".into());
         }
-        let mut stmt = self
-            .conn
-            .prepare("SELECT seq,body FROM audit WHERE scope=? AND seq>? ORDER BY seq LIMIT ?")
-            .map_err(db_error)?;
-        let mut rows = stmt
-            .query(params![self.scope, after, limit + 1])
-            .map_err(db_error)?;
+        let rows = read_sql!(self.conn,"SELECT seq,body FROM audit WHERE scope=$1 AND seq>$2 ORDER BY seq LIMIT $3",[self.scope,i64::try_from(after).map_err(|_|"cursor out of range")?,(limit+1) as i64],[0:i64,1:String]);
         let mut events = vec![];
         let mut cursor = after;
         out["has_more"] = json!(false);
-        while let Some(row) = rows.next().map_err(db_error)? {
+        for (seq, raw) in rows {
             if events.len() >= limit as usize {
                 out["has_more"] = json!(true);
                 break;
             }
-            cursor = row.get(0).map_err(db_error)?;
-            let raw: String = row.get(1).map_err(db_error)?;
+            cursor = seq as u64;
             let mut event: Value =
                 serde_json::from_str(&raw).map_err(|_| "database: invalid audit event")?;
             // Do not expose legacy payloads through the paginated API.
@@ -182,12 +175,13 @@ impl Ledger<'_> {
 
     pub(super) fn archive_versions(&self, state: &mut State) -> Result<()> {
         for (version, artifact) in &state.versions {
-            self.conn
-                .execute(
-                    "INSERT OR IGNORE INTO versions VALUES(?,?,?)",
-                    params![self.scope, version, artifact.to_string()],
-                )
-                .map_err(db_error)?;
+            write_sql!(
+                self.conn,
+                "INSERT INTO versions VALUES($1,$2,$3) ON CONFLICT DO NOTHING",
+                self.scope,
+                version,
+                artifact.to_string()
+            );
             if !artifact["patch"].is_null() {
                 self.claim("patch", &digest(&artifact["patch"])?, &Value::Null)?;
             }
@@ -198,12 +192,6 @@ impl Ledger<'_> {
         Ok(())
     }
     pub(super) fn known(&self, kind: &str, key: &str) -> Result<bool> {
-        self.conn
-            .query_row(
-                "SELECT EXISTS(SELECT 1 FROM claims WHERE scope=? AND kind=? AND id=?)",
-                params![self.scope, kind, key],
-                |r| r.get(0),
-            )
-            .map_err(db_error)
+        Ok(!read_sql!(self.conn,"SELECT hash FROM claims WHERE scope=$1 AND kind=$2 AND id=$3",[self.scope,kind,key],[0:String]).is_empty())
     }
 }

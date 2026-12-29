@@ -166,3 +166,75 @@ fn parser_limits_and_differential_roundtrip() {
         );
     }
 }
+
+#[test]
+fn continuous_gate_blocks_rare_slices_tails_drift_and_pseudoreplication() {
+    use perfit_rsi::{review_gate_with_policy, GatePolicy, Measurement};
+    let mut doc = shadow_pairs();
+    let manifest = perfit_rsi::parse(include_str!("../examples/generic-profiles.json")).unwrap();
+    let policy = GatePolicy {
+        measurement: Some(Measurement {
+            repeats: 1,
+            groups: vec!["large".into(), "small".into()],
+            min_group_pairs: 3,
+            latency_metric: Some("latency".into()),
+            judge_version: Some("v3".into()),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    let assess = |d: &Value| review_gate_with_policy(d, Some(&manifest), &policy, None);
+    for (i, p) in doc["pairs"].as_array_mut().unwrap().iter_mut().enumerate() {
+        p["group"] = json!(if i < 3 { "small" } else { "large" });
+        for arm in ["baseline", "candidate"] {
+            p[arm]["judge_version"] = json!("v3");
+            p[arm]["latency"] = json!(10);
+            p[arm]["correct_route"] = json!(if arm == "candidate" { 0.9 } else { 0.1 });
+        }
+    }
+    let (ready, good) = assess(&doc).unwrap();
+    assert!(ready);
+    assert_eq!(good["review"]["slices"]["groups"]["small"]["pairs"], 3);
+    let mut tail = doc.clone();
+    tail["pairs"][0]["candidate"]["latency"] = json!(1000);
+    let (_, report) = assess(&tail).unwrap();
+    assert_eq!(report["review"]["verdict"], "reject");
+    assert_eq!(report["review"]["slices"]["latency"]["p99"]["breach"], true);
+    assert_eq!(
+        report["review"]["slices"]["latency"]["p95"]["breach"],
+        false
+    );
+    let mut harmed = doc.clone();
+    for i in 0..3 {
+        harmed["pairs"][i]["candidate"]["correct_route"] = json!(0.);
+    }
+    let (_, report) = assess(&harmed).unwrap();
+    assert_eq!(report["review"]["verdict"], "reject");
+    assert_eq!(
+        report["review"]["slices"]["groups"]["small"]["breach"],
+        true
+    );
+    let mut missing = doc.clone();
+    missing["pairs"][0]["group"] = json!("large");
+    assert_eq!(
+        assess(&missing).unwrap().1["review"]["verdict"],
+        "insufficient_evidence"
+    );
+    let mut invalid = doc.clone();
+    invalid["pairs"][0]["baseline"]["judge_version"] = json!("drift");
+    assert!(assess(&invalid).is_err());
+    invalid = doc.clone();
+    invalid["pairs"][0]["baseline"]["correct_route"] = json!(1.01);
+    assert!(assess(&invalid).is_err());
+    let mut repeated = policy.clone();
+    repeated.measurement.as_mut().unwrap().repeats = 20;
+    doc["pairs"].as_array_mut().unwrap().truncate(4);
+    for p in doc["pairs"].as_array_mut().unwrap() {
+        for arm in ["baseline", "candidate"] {
+            p[arm]["correct_route"] = json!(vec![p[arm]["correct_route"].clone(); 20]);
+        }
+    }
+    let (_, report) = review_gate_with_policy(&doc, Some(&manifest), &repeated, None).unwrap();
+    assert_eq!(report["review"]["score_diagnostics"]["comparable_pairs"], 4);
+    assert_eq!(report["review"]["verdict"], "insufficient_evidence");
+}

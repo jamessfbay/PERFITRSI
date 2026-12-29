@@ -6,11 +6,11 @@
 
 ![Projects send signals to PERFITRSI. The Rust runtime evaluates candidates and requests approval. The host executes jobs and reports the active version. SQLite preserves state for each project.](docs/images/runtime-architecture.svg)
 
-Each project defines its own baseline, success metric, protected metrics and permitted changes. You can run one **Rust worker** per project profile or embed **`runtime::Worker`** in an application. Projects sharing a SQLite database have separate credentials, job IDs, evidence, budgets and approval records.
+Each project defines its own baseline, success metric, protected metrics and permitted changes. You can run one **Rust worker** per project profile or embed **`runtime::Worker`** in an application. Projects sharing a SQLite or PostgreSQL database have separate credentials, job IDs, evidence, budgets and approval records.
 
 ## Quick start
 
-Build **0.12.0** from the repository root with Rust 1.89 or later, Cargo and a C compiler for bundled SQLite. The example uses Python 3.10+ for the ticket router and test harness. The first build needs access to the locked dependencies or a populated Cargo cache.
+Build **0.13.0** from the repository root with Rust 1.89 or later, Cargo and a C compiler for bundled SQLite. The example uses Python 3.10+ for the ticket router and test harness. The first build needs access to the locked dependencies or a populated Cargo cache.
 
 ```sh
 cargo build --release --locked
@@ -29,24 +29,46 @@ A support team wants to route refund requests to billing while keeping technical
 
 The demo uses synthetic tickets and a simulated reviewer. Its four budget units cover one replay and one shadow job per round. The returned JSON includes `phases`, `paid_jobs`, `active` and `online_counts`. [Registration file](examples/support-runtime.json) · [Runnable adapter and client](examples/support_runtime.py)
 
-## What changed in 0.12
+## Runtime 0.13
+
+| Capability | How to use it |
+| --- | --- |
+| Distributed scheduling | Build with `--features postgres-store`. Workers on separate machines coordinate through a writable PostgreSQL endpoint, database time and per-scope transaction locks. [Failover protocol](RUNTIME.md#shared-postgresql-storage) |
+| Verified receipts | Pin two Ed25519 verification keys. The source signs the raw record, the adapter countersigns it and the engine checks it against the submitted result. New live named projects require both keys. [Wire format](RUNTIME.md#signed-captures) · [OpenSSL example](examples/signed_capture.py) |
+| Noisy and continuous outcomes | Set a repeat count, judge version, latency metric and required groups. The gate averages repeated scores within each case, checks p95 and p99 and blocks under-sampled or harmed groups. [Measurement policy](RUNTIME.md#continuous-and-repeated-measurements) |
+| Autonomous proposals | Start without a rule list. Learn a conditional override from labeled failures or connect an open-ended proposal adapter. Both enter replay, shadow and approval through the same state machine. [Generator contracts](RUNTIME.md#generating-new-candidates) |
+| Reproducibility | [Run the failover, load and disk drills](RUNTIME.md#verification-and-fault-injection). The project ships under the [MIT License](LICENSE). |
+
+In a one-hour SQLite test, two clients submitted **1,011,987 unique events** and **31,625 repeat deliveries** to one scope. The database retained exactly 1,011,987 event identities and passed its integrity check. In a separate four-container PostgreSQL exercise, eight concurrent requests produced one paid dispatch. The same job and reservation survived an immediate primary shutdown and manual standby promotion.
+
+[Read the 0.13.0 validation results](RUNTIME.md#0130-validation-results) for platform details, failover, duplicate delivery and full-disk recovery. The Ubuntu x86-64 run used QEMU. The Windows x64 tests ran under Wine. Native Windows acceptance and physical multi-host failure testing remain open.
+
+### Run a feedback-driven generator
+
+```sh
+python3 examples/autonomous_runtime.py "$PWD/target/release/rsi"
+```
+
+The [example adapter](examples/autonomous_runtime.py) starts with two misrouted tickets and no predefined candidate list. It proposes the common word `charge`. The first simulated canary exposes errors on device charging questions. After confirmed rollback, the generator removes phrases that matched those mistakes and proposes `account` and `invoice`. A fresh online panel records 48 improvements, 32 ties and zero losses on 80 synthetic tickets. Three scores per case still count as one case. The six reserved jobs cover two proposals, two replays and two shadow runs. The test harness supplies an independent simulated approval for each rollout.
+
+## Operational safeguards
 
 | Risk | Runtime behavior | Check |
 | --- | --- | --- |
 | A noisy win reaches review | Moving from 20 to 21 successes on 30 pairs with one fix and zero regressions gives a one-sided p-value of 0.5. Both `review` and `review-gate` return `insufficient_evidence`. The runtime also reduces the significance level on later shadow attempts. | [Gate tests](tests/quality_gate.rs) |
 | A harmful canary runs for the entire window | The host can stream cumulative safety panels. A contract violation stops the rollout on the first observation. A long window requires heartbeats. Promotion still requires the final panel and deployment readback. | [Safety tests](tests/test_runtime_safety.py) |
 | A duplicate signal changes meaning | Reusing a current event ID with different content raises a conflict. New stale events leave both identifiers available for corrected delivery. | [Signal handling](src/runtime/cycle.rs) |
-| Two workers race to deliver a paid job | An expiring SQLite lease covers adapter execution. Takeover advances a host-visible fence and reconciles the original job key. The adapter must enforce both the fence and job idempotency. | [Lease takeover test](tests/runtime.rs) |
+| Two workers race to deliver a paid job | An expiring database lease covers adapter execution. Takeover advances a host-visible fence and reconciles the original job key. The adapter must enforce both the fence and job idempotency. | [Lease takeover test](tests/runtime.rs) |
 | The rollback receipt disappears | After the recovery deadline the scope requests operator reconciliation. Only a verified host binding completes restoration. | [Recovery protocol](RUNTIME.md#delivery-and-recovery) |
 
-**Upgrading an existing installation** requires a private database, a backup and a review of the adapter contract. Read the [upgrade guide](RUNTIME.md#upgrade-and-operate) before starting a worker. The runtime targets a single machine with a trusted local adapter. A host remains responsible for the origin of its evidence and for the real effects of each job.
+**Upgrading an existing installation** requires a private database, a backup and a review of the adapter contract. Read the [upgrade guide](RUNTIME.md#upgrade-and-operate) before starting a worker. Use SQLite on a single machine or the PostgreSQL backend with a shared effect ledger across machines. A host remains responsible for the origin of its evidence and for the real effects of each job.
 
 ## Connect a project
 
 | What your project supplies | What the runtime does |
 | --- | --- |
 | A tenant, project name, versioned profile and current strategy | Keeps each project's state and audit history separate. The host confirms the baseline before work begins. |
-| A Boolean success metric and numerical guardrails | Compares baseline and candidate on paired cases, checks cost and protected metrics, and reports fixes and regressions. |
+| A Boolean or bounded continuous primary metric and numerical guardrails | Compares baseline and candidate on paired cases, checks cost and protected metrics, and reports fixes and regressions. |
 | Feedback events and ordered candidate rules | Ranks untried patches by the oldest matching signal, past outcomes for related changes, coverage and patch size. If no rule matches, it keeps the evidence and waits. An owner can add hypotheses from an external generator with `extend`. |
 | An adapter that executes jobs and returns receipts | Reserves budget before dispatch, reconciles pending jobs on restart and checks the effective version after a rollout. |
 | An independent release reviewer | Binds approval to the candidate, evidence, evaluation rules, budget and canary limits. |
@@ -101,7 +123,7 @@ target/release/rsi review --profiles examples/generic-profiles.json examples/gen
 
 The sweep returns `"winners":[[1,0,-1]]`. In the example's candidate order, the first pair of thresholds selects **b**, the second selects **a**, and the third admits nobody. The review example reports one corrected routing decision and `insufficient_evidence`: one ticket is useful for checking the integration, but cannot establish a reliable gain. [Sweep input](examples/sweep.json)
 
-Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.12.0 host tools check that it reports exactly `rsi 0.12.0` before using it.
+Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.13.0 host tools check that it reports exactly `rsi 0.13.0` before using it.
 
 ### Evaluating an existing policy offline
 
@@ -252,3 +274,7 @@ python3 scripts/benchmark_sweep.py target/release/rsi /tmp/perfit-cache
 ```
 
 The Python reference and its tests require Python 3.10 or later. The sweep benchmark also requires NumPy. External replay scripts download pinned public inputs on the first run and verify their hashes. Local examples and native self-tests run offline after building. The repository includes [query-cost verification](scripts/verify_search_cli.py), [historical paired-review results](RSI_REVIEW_VALIDATION.json), and the [Rust migration and benchmark comparison](RSI_RUST_COMPARISON.md).
+
+## License
+
+PERFITRSI is available under the [MIT License](LICENSE). External models, benchmark data and third-party dependencies retain their own terms.

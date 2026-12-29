@@ -36,12 +36,18 @@ fn exchange(program: &[String], request: &Value, timeout: u64) -> Result<Value, 
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
+    #[cfg(windows)]
+    if let Some(root) = env::var_os("SystemRoot") {
+        command.env("SystemRoot", root);
+    }
     for key in env::var("RSI_ADAPTER_ENV")
         .unwrap_or_default()
         .split(',')
         .filter(|s| !s.is_empty())
     {
-        if key.starts_with("RSI_") || !key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+        if key.to_ascii_uppercase().starts_with("RSI_")
+            || !key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        {
             return Err("invalid adapter environment allowlist".into());
         }
         if let Some(value) = env::var_os(key) {

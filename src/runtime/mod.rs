@@ -1,4 +1,7 @@
 //! A single durable writer per tenant and strategy. Host effects happen after commit.
+#[macro_use]
+mod database;
+use database::Database;
 mod cycle;
 mod limits;
 mod monitor;
@@ -7,10 +10,12 @@ pub use store::backup;
 mod project;
 mod worker;
 pub use worker::Worker;
+mod generator;
 mod receipt;
+mod trust;
 
 use crate::protocol::{digest, identifier as id};
-use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
+use rusqlite::{Connection, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -44,6 +49,7 @@ enum Phase {
     Observer,
     Idle,
     AwaitingRules,
+    Propose,
     Freeze,
     Replay,
     Shadow,
@@ -67,6 +73,10 @@ struct Job {
 
 #[derive(Serialize, Deserialize)]
 struct State {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    generator: Option<generator::Generator>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    trust: Option<trust::Trust>,
     #[serde(default)]
     outcomes: BTreeMap<String, project::Outcomes>,
     #[serde(default)]
@@ -151,7 +161,12 @@ impl State {
         let manifest = doc.get("metrics").map(|metrics|
             json!({"schema":"perfit-rsi-profiles/v1","profiles":{(profile.as_str()):metrics}}));
         crate::protocol::profile(&profile, manifest.as_ref())?;
-        let rules = project::rules(&profile, doc.get("rules"))?;
+        let generator = generator::Generator::parse(doc)?;
+        let rules = if generator.is_some() && doc.get("rules").is_none() {
+            vec![]
+        } else {
+            project::rules(&profile, doc.get("rules"))?
+        };
         let window = number(doc, "window_seconds")?;
         let percent = number(doc, "canary_percent")?;
         let max_stalled = number(doc, "max_stalled")?;
@@ -167,6 +182,8 @@ impl State {
             return Err("reviewer must be independent".into());
         }
         let mut state = Self {
+            generator,
+            trust: trust::Trust::parse(doc)?,
             outcomes: BTreeMap::new(),
             reviewer_id: reviewer_id.into(),
             policy: Default::default(),
@@ -254,28 +271,22 @@ impl State {
 
 // Claims, receipt identities, evidence and audit events commit with the transition.
 struct Ledger<'a> {
-    conn: &'a Connection,
+    conn: &'a Database,
     scope: String,
 }
 impl Ledger<'_> {
     fn claim(&self, kind: &str, key: &str, value: &Value) -> Result<bool> {
         let hash = digest(value)?;
-        let inserted = self
-            .conn
-            .execute(
-                "INSERT OR IGNORE INTO claims VALUES (?1,?2,?3,?4)",
-                params![self.scope, kind, key, hash],
-            )
-            .map_err(db_error)?;
+        let inserted = write_sql!(
+            self.conn,
+            "INSERT INTO claims VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+            self.scope,
+            kind,
+            key,
+            hash
+        );
         if inserted == 0 {
-            let prior: String = self
-                .conn
-                .query_row(
-                    "SELECT hash FROM claims WHERE scope=?1 AND kind=?2 AND id=?3",
-                    params![self.scope, kind, key],
-                    |r| r.get(0),
-                )
-                .map_err(db_error)?;
+            let (prior,)=read_sql!(self.conn,"SELECT hash FROM claims WHERE scope=$1 AND kind=$2 AND id=$3",[self.scope,kind,key],[0:String]).pop().ok_or("database: missing claim")?;
             if prior != hash {
                 return Err(format!("conflicting {kind} identity"));
             }
@@ -335,15 +346,8 @@ fn execute_inner(
         digest(&json!([tenant, profile]))?
     };
     let auth = token(credential)?;
-    let mut db = store::open(path, op == "init")?;
     let readonly = matches!(op, "audit" | "status" | "health" | "version");
-    let tx = db
-        .transaction_with_behavior(if readonly {
-            TransactionBehavior::Deferred
-        } else {
-            TransactionBehavior::Immediate
-        })
-        .map_err(db_error)?;
+    let tx = Database::begin(path, op == "init", readonly, &scope)?;
     let ledger = Ledger { conn: &tx, scope };
     if op == "init" {
         let initial = State::initial(doc)?;
@@ -353,27 +357,17 @@ fn execute_inner(
         if auth == host || auth == reviewer || host == reviewer {
             return Err("distinct role credentials required".into());
         }
-        tx.execute(
-            "INSERT INTO scopes VALUES (?1,?2,?3,?4,?5)",
-            params![
-                ledger.scope,
-                store::salted(&auth)?,
-                store::salted(&host)?,
-                store::salted(&reviewer)?,
-                json!(initial).to_string()
-            ],
-        )
-        .map_err(db_error)?;
+        write_sql!(
+            &tx,
+            "INSERT INTO scopes VALUES ($1,$2,$3,$4,$5)",
+            ledger.scope,
+            store::salted(&auth)?,
+            store::salted(&host)?,
+            store::salted(&reviewer)?,
+            json!(initial).to_string()
+        );
     }
-    let (owner, host, reviewer, raw): (String, String, String, String) = tx
-        .query_row(
-            "SELECT owner,host,reviewer,state FROM scopes WHERE scope=?",
-            [&ledger.scope],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
-        )
-        .optional()
-        .map_err(db_error)?
-        .ok_or("unknown scope or credential")?;
+    let (owner,host,reviewer,raw)=read_sql!(&tx,"SELECT owner,host,reviewer,state FROM scopes WHERE scope=$1",[ledger.scope],[0:String,1:String,2:String,3:String]).pop().ok_or("unknown scope or credential")?;
     let roles = [("owner", &owner), ("host", &host), ("reviewer", &reviewer)];
     let mut acting = None;
     for (name, hash) in roles {
@@ -399,22 +393,16 @@ fn execute_inner(
     if state.rules.is_empty() && state.project.is_none() {
         state.rules = project::rules(&state.profile, None)?;
     }
-    let wall = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_err(|e| e.to_string())?
-        .as_secs();
+    let wall = tx.wall()?;
     let now = wall.max(state.last_time);
-    let expires: Option<u64> = tx
-        .query_row(
-            "SELECT expires FROM credential_expiry WHERE scope=? AND role=?",
-            params![ledger.scope, role],
-            |r| r.get(0),
-        )
-        .optional()
-        .map_err(db_error)?;
+    let expires=read_sql!(&tx,"SELECT expires FROM credential_expiry WHERE scope=$1 AND role=$2",[ledger.scope,role],[0:i64]).pop().map(|(n,)|n as u64);
     if expires.is_some_and(|end| now >= end) {
         return Err("credential expired or revoked".into());
     }
+    let provenance = match (&state.trust, op) {
+        (Some(t), "receipt" | "monitor") => t.verify(&ledger, doc)?,
+        _ => Value::Null,
+    };
     let before = json!(state);
     if state.reviewer_id.is_empty() {
         state.reviewer_id = "release-reviewer".into();
@@ -424,11 +412,12 @@ fn execute_inner(
     if !readonly {
         for (name, stored) in roles {
             if !stored.contains(':') {
-                tx.execute(
-                    &format!("UPDATE scopes SET {name}=? WHERE scope=?"),
-                    params![store::salted(stored)?, ledger.scope],
-                )
-                .map_err(db_error)?;
+                write_sql!(
+                    &tx,
+                    &format!("UPDATE scopes SET {name}=$1 WHERE scope=$2"),
+                    store::salted(stored)?,
+                    ledger.scope
+                );
             }
         }
         if wall < state.last_time && state.phase == Observe {
@@ -445,7 +434,7 @@ fn execute_inner(
         "init" | "status" => (),
         "prune_audit" => {
             let through = number(doc, "through")?;
-            let deleted=tx.execute("DELETE FROM audit WHERE scope=?1 AND seq<=?2 AND seq<(SELECT max(seq) FROM audit WHERE scope=?1)",params![ledger.scope,through]).map_err(db_error)?;
+            let deleted=write_sql!(&tx,"DELETE FROM audit WHERE scope=$1 AND seq<=$2 AND seq<(SELECT max(seq) FROM audit WHERE scope=$1)",ledger.scope,i64::try_from(through).map_err(|_|"cursor out of range")?);
             out["deleted"] = json!(deleted);
         }
         "rotate" => {
@@ -474,49 +463,52 @@ fn execute_inner(
                 }
                 state.reviewer_id = reviewer.into();
             }
-            tx.execute(
-                &format!("UPDATE scopes SET {target}=? WHERE scope=?"),
-                params![store::salted(&hash)?, ledger.scope],
-            )
-            .map_err(db_error)?;
-            tx.execute(
-                "DELETE FROM credential_expiry WHERE scope=? AND role=?",
-                params![ledger.scope, target],
-            )
-            .map_err(db_error)?;
+            write_sql!(
+                &tx,
+                &format!("UPDATE scopes SET {target}=$1 WHERE scope=$2"),
+                store::salted(&hash)?,
+                ledger.scope
+            );
+            write_sql!(
+                &tx,
+                "DELETE FROM credential_expiry WHERE scope=$1 AND role=$2",
+                ledger.scope,
+                target
+            );
             if doc.get("expires_at").is_some() {
                 let end = number(doc, "expires_at")?;
                 if end <= now {
                     return Err("expiry must be in the future".into());
                 }
-                tx.execute(
-                    "INSERT INTO credential_expiry VALUES(?,?,?)",
-                    params![ledger.scope, target, end],
-                )
-                .map_err(db_error)?;
+                write_sql!(
+                    &tx,
+                    "INSERT INTO credential_expiry VALUES($1,$2,$3)",
+                    ledger.scope,
+                    target,
+                    i64::try_from(end).map_err(|_| "expiry out of range")?
+                );
             }
             if target == "host" {
-                tx.execute("UPDATE leases SET expires=0 WHERE scope=?", [&ledger.scope])
-                    .map_err(db_error)?;
+                write_sql!(
+                    &tx,
+                    "UPDATE leases SET expires=0 WHERE scope=$1",
+                    ledger.scope
+                );
             }
         }
         "health" => {
-            store::integrity(&tx)?;
-            out["health"] = json!({"schema_version":store::SCHEMA,"sqlite":"ok","pending":state.pending.len(),
+            let storage = tx.health()?;
+            out["health"] = json!({"schema_version":store::SCHEMA,"pending":state.pending.len(),
                 "rollback_overdue":state.escalated || (state.phase==Rollback && state.rollback_deadline!=0 && now>=state.rollback_deadline),
                 "clock_regression":wall<state.last_time,"spent":state.spent,"attempt":state.attempt,
                 "probes":state.job.as_ref().map(|j|j.probes).unwrap_or_default()});
+            out["health"]
+                .as_object_mut()
+                .unwrap()
+                .extend(storage.as_object().unwrap().clone());
         }
         "version" => {
-            let raw: String = tx
-                .query_row(
-                    "SELECT body FROM versions WHERE scope=? AND id=?",
-                    params![ledger.scope, id(doc, "version")?],
-                    |r| r.get(0),
-                )
-                .optional()
-                .map_err(db_error)?
-                .ok_or("unknown version")?;
+            let (raw,)=read_sql!(&tx,"SELECT body FROM versions WHERE scope=$1 AND id=$2",[ledger.scope,id(doc,"version")?],[0:String]).pop().ok_or("unknown version")?;
             out["version"] =
                 serde_json::from_str(&raw).map_err(|_| "database: invalid artifact")?;
         }
@@ -553,8 +545,11 @@ fn execute_inner(
     }
     if let Some(generation) = generation {
         if out["dispatch"].is_null() {
-            tx.execute("UPDATE leases SET expires=0 WHERE scope=?", [&ledger.scope])
-                .map_err(db_error)?;
+            write_sql!(
+                &tx,
+                "UPDATE leases SET expires=0 WHERE scope=$1",
+                ledger.scope
+            );
         } else {
             out["dispatch"]["worker_fence"] = json!(generation);
         }
@@ -567,27 +562,26 @@ fn execute_inner(
     {
         state.last_time = now;
         ledger.archive_versions(&mut state)?;
-        let record = json!({"at":now,"round":state.round,"role":role,"op":op,"command_sha256":digest(doc)?,
+        let record = json!({"at":now,"round":state.round,"role":role,"op":op,"command_sha256":digest(doc)?,"provenance":provenance,
             "phase":state.phase,"version":state.candidate["version"],"binding":state.approval["binding"],
             "reviewer":state.approval["reviewer"],"decision":state.approval["decision"],
             "verdict":state.review["review"]["verdict"],"spent":state.spent,"usage":state.usage,
             "action":out["dispatch"]["action"],"worker_fence":generation,"escalated":state.escalated});
-        tx.execute(
-            "INSERT INTO audit(scope,body) VALUES (?,?)",
-            params![ledger.scope, record.to_string()],
-        )
-        .map_err(db_error)?;
-        tx.execute(
-            "UPDATE scopes SET state=? WHERE scope=?",
-            params![
-                serde_json::to_string(&state).map_err(|e| e.to_string())?,
-                ledger.scope
-            ],
-        )
-        .map_err(db_error)?;
+        write_sql!(
+            &tx,
+            "INSERT INTO audit(scope,body) VALUES ($1,$2)",
+            ledger.scope,
+            record.to_string()
+        );
+        write_sql!(
+            &tx,
+            "UPDATE scopes SET state=$1 WHERE scope=$2",
+            serde_json::to_string(&state).map_err(|e| e.to_string())?,
+            ledger.scope
+        );
     }
     out["next"] = json!(state.next());
     out["state"] = json!(state);
-    tx.commit().map_err(db_error)?;
+    tx.commit()?;
     Ok(out)
 }

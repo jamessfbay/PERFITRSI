@@ -29,7 +29,10 @@ impl State {
         }
         let key = digest(&json!([case, kind, version]))?;
         // Only forward the signal contract. Opaque metadata remains in the host.
-        let retained = json!({"case_id":case,"kind":kind,"version":version,"event_id":event,"evidence_id":evidence});
+        let mut retained = json!({"case_id":case,"kind":kind,"version":version,"event_id":event,"evidence_id":evidence});
+        if let Some(g) = &self.generator {
+            g.retain(signal, &mut retained)?;
+        }
         self.enqueue(key, retained)?;
         if matches!(self.phase, Idle | AwaitingRules) {
             self.set(Idle, "fresh feedback available");
@@ -170,7 +173,8 @@ impl State {
                 if self.job.is_none()
                     && matches!(
                         self.phase,
-                        Idle | Replay
+                        Idle | Propose
+                            | Replay
                             | AwaitingRules
                             | Shadow
                             | Freeze
@@ -188,12 +192,17 @@ impl State {
     }
 
     pub(super) fn binding(&self) -> Result<String> {
-        digest(
-            &self.project_context(json!({"purpose":"production-release/v1","tenant":self.tenant,"profile":self.profile,
+        let mut data=self.project_context(json!({"purpose":"production-release/v1","tenant":self.tenant,"profile":self.profile,
             "epoch":self.epoch,"simulated":self.simulated,"round":self.round,"candidate":self.candidate,
             "review":self.review,"rule":crate::engine::RULE_VERSION,"policy":self.policy,"limits":self.limits,"attempt":self.attempt,"budget":self.budget,"spent":self.spent,
-            "percent":self.canary_percent,"window":self.window_seconds,"snapshot":self.snapshot})),
-        )
+            "percent":self.canary_percent,"window":self.window_seconds,"snapshot":self.snapshot}));
+        if self.generator.is_some() {
+            data["generator"] = json!(self.generator);
+        }
+        if self.trust.is_some() {
+            data["trust"] = json!(self.trust);
+        }
+        digest(&data)
     }
 
     fn start(&mut self, ledger: &Ledger) -> Result<()> {
@@ -204,24 +213,21 @@ impl State {
             return Ok(());
         }
         let Some(rule) = self.select_rule(ledger)?.cloned() else {
+            if self.generator.is_some() {
+                return self.generate(ledger);
+            }
             self.set(
                 AwaitingRules,
                 "waiting for an untried rule matching pending feedback",
             );
             return Ok(());
         };
-        self.triggers.clear();
-        let mut keys: Vec<_> = self
-            .pending
-            .iter()
-            .filter(|(_, signal)| rule.on.iter().any(|kind| signal["kind"] == *kind))
-            .map(|(key, _)| key.clone())
-            .collect();
-        keys.sort_by_key(|k| self.queue_order.get(k).copied().unwrap_or_default());
-        for key in keys.into_iter().take(self.limits.batch_size) {
-            self.triggers.push(self.pending.remove(&key).unwrap());
-            self.queue_order.remove(&key);
-        }
+        self.take_batch(Some(&rule.on));
+        self.new_round();
+        self.install(rule)
+    }
+
+    pub(super) fn new_round(&mut self) {
         self.monitor = Value::Null;
         self.rollback_deadline = 0;
         self.escalated = false;
@@ -230,6 +236,9 @@ impl State {
         self.review = Value::Null;
         self.approval = Value::Null;
         self.due = 0;
+    }
+
+    pub(super) fn install(&mut self, rule: project::Rule) -> Result<()> {
         let version = digest(&json!([
             self.tenant,
             self.project,
@@ -314,6 +323,7 @@ impl State {
             return Ok(Value::Null);
         }
         let action = match self.phase {
+            Propose => "propose",
             Freeze => "freeze",
             Replay => "replay",
             Shadow => "shadow",
@@ -331,7 +341,7 @@ impl State {
         {
             return Err("production approval required".into());
         }
-        let cost = u64::from(matches!(self.phase, Replay | Shadow));
+        let cost = u64::from(matches!(self.phase, Propose | Replay | Shadow));
         if self.budget - self.spent < cost || (self.phase == Freeze && self.budget == self.spent) {
             self.set(Stopped, "budget exhausted");
             return Ok(Value::Null);
@@ -370,7 +380,14 @@ impl State {
             "action":action,"candidate":self.candidate,"baseline":self.baseline,"snapshot":self.snapshot,
             "canary_percent":self.canary_percent,"window_seconds":self.window_seconds,
             "observe_after":self.due,"resource_cap":reservation,"monitor_seconds":self.limits.monitor_seconds,"approval":self.approval,"reserved_units":cost,"issued_at":now});
-        let request = self.project_context(request);
+        let mut request = self.project_context(request);
+        if self.phase == Propose {
+            request["generator"] = json!(self.generator);
+            request["failures"] = json!(self.triggers);
+            request["prior_outcome"] = self.feedback.clone();
+            request["patch_keys"] = json!(self.limits.patch_keys);
+            request["policy"] = json!(self.policy);
+        }
         self.job = Some(Job {
             request: request.clone(),
             check_at: now + self.limits.lookup_seconds,

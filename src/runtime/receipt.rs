@@ -139,6 +139,25 @@ impl State {
                 self.rollback_deadline = 0;
                 // The reserved recovery slot cannot block a verified rollback.
                 let key = digest(&signal)?;
+                if matches!(self.generator, Some(generator::Generator::Learn { .. })) {
+                    for trigger in &self.triggers {
+                        if trigger.get("features").is_none() {
+                            continue;
+                        }
+                        let k = digest(&json!([
+                            trigger["case_id"],
+                            trigger["kind"],
+                            trigger["version"]
+                        ]))?;
+                        if !self.pending.contains_key(&k)
+                            && self.pending.len() < self.limits.max_pending
+                        {
+                            self.arrival += 1;
+                            self.queue_order.insert(k.clone(), self.arrival);
+                            self.pending.insert(k, trigger.clone());
+                        }
+                    }
+                }
                 self.arrival += 1;
                 self.queue_order.insert(key.clone(), self.arrival);
                 self.pending.insert(key, signal);
@@ -183,7 +202,12 @@ impl State {
             let used: limits::Usage =
                 serde_json::from_value(reply["usage"].clone()).map_err(|e| e.to_string())?;
             if !cap.covers(used)
-                || used.cases != reply["pairs"].as_array().ok_or("missing pairs")?.len() as u64
+                || used.cases
+                    != if self.phase == Propose {
+                        0
+                    } else {
+                        reply["pairs"].as_array().ok_or("missing pairs")?.len() as u64
+                    }
             {
                 return Err("resource cap exceeded or case count mismatch".into());
             }
@@ -192,6 +216,12 @@ impl State {
             self.usage.micros -= cap.micros - used.micros;
         }
         match self.phase {
+            Propose => {
+                if reply["parent"] != self.baseline || reply.get("version") != Some(&Value::Null) {
+                    return Err("stale proposal parent".into());
+                }
+                self.install_generated(ledger, &reply["rule"])?;
+            }
             Freeze => {
                 if reply["active"] != self.baseline || reply.get("canary") != Some(&Value::Null) {
                     return Err("host baseline drift".into());

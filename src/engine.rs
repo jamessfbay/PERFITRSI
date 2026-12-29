@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, HashSet};
 
 pub const RULE_VERSION: &str = "perfit-rsi-rules/1.1";
 
-fn ratio(n: impl Into<BigInt>, d: impl Into<BigInt>) -> Ratio {
+pub(crate) fn ratio(n: impl Into<BigInt>, d: impl Into<BigInt>) -> Ratio {
     Ratio::new(n.into(), d.into())
 }
 
@@ -16,6 +16,8 @@ fn ratio(n: impl Into<BigInt>, d: impl Into<BigInt>) -> Ratio {
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct GatePolicy {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub measurement: Option<crate::Measurement>,
     pub min_pairs: usize,
     pub gain_bps: usize,
     pub protected_bps: usize,
@@ -25,6 +27,7 @@ pub struct GatePolicy {
 impl Default for GatePolicy {
     fn default() -> Self {
         Self {
+            measurement: None,
             min_pairs: 30,
             gain_bps: 500,
             protected_bps: 200,
@@ -35,6 +38,9 @@ impl Default for GatePolicy {
 }
 impl GatePolicy {
     pub(crate) fn validate(&self) -> Result<(), String> {
+        if let Some(m) = &self.measurement {
+            m.validate()?;
+        }
         if !(1..=1_000_000).contains(&self.min_pairs)
             || !(1..=10_000).contains(&self.gain_bps)
             || self.protected_bps > 10_000
@@ -53,7 +59,7 @@ impl GatePolicy {
     }
 }
 
-fn finite(x: &Ratio) -> Result<f64, String> {
+pub(crate) fn finite(x: &Ratio) -> Result<f64, String> {
     x.to_f64()
         .filter(|f| f.is_finite())
         .ok_or_else(|| "aggregate exceeds the JSON result numeric range".into())
@@ -78,7 +84,7 @@ fn rounded(x: &Ratio) -> Result<f64, String> {
 
 // Match Python's JSON boundary: integer tokens stay exact; decimal tokens first
 // become finite binary64 and thresholds use the shortest decimal spelling.
-fn number(value: &Value, integer_only: bool) -> Option<Ratio> {
+pub(crate) fn number(value: &Value, integer_only: bool) -> Option<Ratio> {
     let token = number_text(value.as_number()?).ok()?;
     let float: f64 = token.parse().ok()?;
     if !float.is_finite() || float < 0.0 {
@@ -107,7 +113,7 @@ fn number(value: &Value, integer_only: bool) -> Option<Ratio> {
 
 #[derive(Default)]
 struct Totals {
-    wins: usize,
+    reward: Ratio,
     passed: usize,
     violations: BigInt,
     cost: Ratio,
@@ -123,9 +129,7 @@ impl Totals {
         let efficiency = if self.cost.is_zero() {
             None
         } else {
-            Some(finite(
-                &(Ratio::from_integer(self.wins.into()) / &self.cost),
-            )?)
+            Some(finite(&(&self.reward / &self.cost))?)
         };
         let violations: serde_json::Number = self
             .violations
@@ -133,7 +137,7 @@ impl Totals {
             .parse()
             .map_err(|_| "policy violation total cannot be represented")?;
         Ok(
-            json!({"primary_metric": self.wins as f64 / n as f64, "compute_cost": finite(&self.cost)?,
+            json!({"primary_metric": finite(&(&self.reward/ratio(n,1)))?, "compute_cost": finite(&self.cost)?,
             "effective_results_per_cost": efficiency, "contract_pass_rate": self.passed as f64 / n as f64,
             "policy_violations": violations, "protected_metrics": guards}),
         )
@@ -177,6 +181,7 @@ impl Observation<'_> {
 
 #[derive(Default)]
 struct Cohort<'a> {
+    panel: crate::measurement::Panel,
     totals: [Totals; 2],
     receipts: HashSet<&'a str>,
     cases: HashSet<&'a str>,
@@ -195,6 +200,7 @@ impl<'a> Cohort<'a> {
         versions: [&str; 2],
         name: &str,
         spec: &Profile,
+        measurement: Option<&crate::Measurement>,
     ) -> Result<(), String> {
         if !pair.is_object() {
             return Err("pair: expected object".into());
@@ -205,6 +211,7 @@ impl<'a> Cohort<'a> {
             return Err(format!("duplicate case_id: {case}"));
         }
         let mut wins = [None; 2];
+        let mut scores = [None, None];
         for (i, arm) in ["baseline", "candidate"].iter().enumerate() {
             let record = &pair[*arm];
             let path = format!("{case}.{arm}");
@@ -223,8 +230,21 @@ impl<'a> Cohort<'a> {
                 missing: &mut self.missing,
             };
             let total = &mut self.totals[i];
-            wins[i] = row.boolean(&spec.primary)?;
-            total.wins += usize::from(wins[i] == Some(true));
+            if let Some(cfg) = measurement {
+                if let Some((n, variance)) = cfg.score(record, &spec.primary)? {
+                    self.panel.variances[i] += variance;
+                    total.reward += &n;
+                    if cfg.repeats == 0 {
+                        wins[i] = Some(!n.is_zero());
+                    }
+                    scores[i] = Some(n);
+                } else {
+                    row.missing.push(format!("{}.{}", row.path, spec.primary));
+                }
+            } else {
+                wins[i] = row.boolean(&spec.primary)?;
+                total.reward += ratio(u8::from(wins[i] == Some(true)), 1);
+            }
             total.cost += row.metric("cost", "number")?;
             let checked = row.boolean("contract_passed")?;
             total.passed += usize::from(checked == Some(true));
@@ -248,6 +268,18 @@ impl<'a> Cohort<'a> {
                 };
                 *total.protected.entry(key.clone()).or_default() += row.metric(key, kind)?;
             }
+        }
+        if let Some(cfg) = measurement {
+            if cfg.repeats > 0 {
+                if let [Some(a), Some(b)] = &scores {
+                    match b.cmp(a) {
+                        std::cmp::Ordering::Greater => self.improved.push(case),
+                        std::cmp::Ordering::Less => self.regressed.push(case),
+                        _ => (),
+                    }
+                }
+            }
+            self.panel.observe(pair, cfg, scores, &mut self.missing)?;
         }
         match wins {
             [Some(false), Some(true)] => self.improved.push(case),
@@ -317,13 +349,13 @@ impl<'a> Cohort<'a> {
         let [base, candidate] = &self.totals;
         let n = self.cases.len();
         let mut reasons = Vec::new();
-        let gain = BigInt::from(candidate.wins) - BigInt::from(base.wins);
-        let relative_gain = if base.wins > 0 {
-            Some(rounded(&ratio(gain.clone(), base.wins))?)
+        let gain = &candidate.reward - &base.reward;
+        let relative_gain = if !base.reward.is_zero() {
+            Some(rounded(&(&gain / &base.reward))?)
         } else {
             None
         };
-        if !policy.gain_met(base.wins, candidate.wins) {
+        if !gain.is_positive() || gain < &base.reward * ratio(policy.gain_bps, 10000) {
             reasons.push(format!(
                 "Primary metric improvement is below {}%.",
                 policy.gain_bps as f64 / 100.
@@ -367,8 +399,7 @@ impl<'a> Cohort<'a> {
         } else {
             let change = (&candidate.cost - &base.cost) / &base.cost;
             if change > ratio(policy.cost_bps, 10_000)
-                && &base.cost * BigInt::from(candidate.wins)
-                    <= &candidate.cost * BigInt::from(base.wins)
+                && &base.cost * &candidate.reward <= &candidate.cost * &base.reward
             {
                 reasons.push(format!(
                     "Compute cost increased by more than {}% without better unit efficiency.",
@@ -443,14 +474,37 @@ pub(crate) fn evaluate_checked(
     let pairs = doc["pairs"].as_array().ok_or("pairs: expected array")?;
     let mut cohort = Cohort::default();
     for pair in pairs {
-        cohort.read_pair(pair, versions, name, &spec)?;
+        cohort.read_pair(pair, versions, name, &spec, policy.measurement.as_ref())?;
     }
     let mut output = json!({"schema":"perfit-rsi-result/v1","profile":name,"scope":scope,"evidence_kind":mode,
         "versions":{"baseline":versions[0],"candidate":versions[1]},"sample_size":pairs.len(),
         "rule_version":RULE_VERSION,"missing":cohort.missing,"decision":null,"paired":null,
         "profile_sha256":spec.fingerprint,"input_sha256":digest(doc)?});
+    let graded = policy.measurement.as_ref().is_some_and(|m| m.repeats > 0);
+    let mut extra_guard = false;
+    if let Some(m) = &policy.measurement {
+        let prior = cohort.vetoes.len();
+        output["slices"] = cohort.panel.guards(
+            m,
+            policy.protected_bps,
+            safety.is_some(),
+            &mut cohort.missing,
+            &mut cohort.vetoes,
+        )?;
+        output["missing"] = json!(cohort.missing);
+        extra_guard = cohort.vetoes.len() > prior;
+        output["slices"]["breach"] = json!(extra_guard);
+    }
     if detailed {
-        output["score_diagnostics"] = cohort.score_diagnostics(&spec.primary, policy)?;
+        output["score_diagnostics"] = if graded {
+            cohort.panel.diagnostics(
+                &spec.primary,
+                cohort.improved.len(),
+                cohort.regressed.len(),
+            )?
+        } else {
+            cohort.score_diagnostics(&spec.primary, policy)?
+        };
     }
     if pairs.is_empty() || !cohort.missing.is_empty() {
         output["verdict"] = json!(if cohort.vetoes.is_empty() {
@@ -470,9 +524,13 @@ pub(crate) fn evaluate_checked(
         return Ok(output);
     }
 
-    let (decision, rules, protected) = cohort.decision(&spec, policy)?;
+    let (mut decision, rules, protected) = cohort.decision(&spec, policy)?;
     if let Some(flag) = safety {
-        *flag = protected;
+        *flag = protected || extra_guard;
+    }
+    if extra_guard {
+        decision["passed"] = json!(false);
+        decision["reasons"] = json!(cohort.vetoes);
     }
     let passed = rules.is_empty();
     let mut reasons = cohort.vetoes.clone();
@@ -490,7 +548,12 @@ pub(crate) fn evaluate_checked(
         "recommend_review"
     };
     output["decision"] = decision;
-    output["paired"] = cohort.paired();
+    output["paired"] = if graded {
+        json!({"improved_cases":cohort.improved,"regressed_cases":cohort.regressed,
+        "improved":cohort.improved.len(),"regressed":cohort.regressed.len(),"absolute_gain":output["score_diagnostics"]["absolute_gain"]})
+    } else {
+        cohort.paired()
+    };
     output["verdict"] = json!(verdict);
     output["reasons"] = json!(reasons);
     output["metrics"] = json!({"baseline":cohort.totals[0].metrics(pairs.len())?, "candidate":cohort.totals[1].metrics(pairs.len())?});

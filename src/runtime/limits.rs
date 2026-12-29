@@ -92,6 +92,12 @@ impl State {
         if self.job.is_some() || !matches!(self.phase, Idle | Stopped | AwaitingRules | Observer) {
             return Err("configuration requires a quiescent scope".into());
         }
+        if doc["op"] == "configure" && doc.get("trust").is_some() {
+            if self.trust.is_some() {
+                return Err("verification keys are already pinned".into());
+            }
+            self.trust = trust::Trust::parse(doc)?;
+        }
         if let Some(v) = doc.get("policy") {
             let p: crate::GatePolicy =
                 serde_json::from_value(v.clone()).map_err(|e| e.to_string())?;
@@ -136,6 +142,6 @@ impl State {
             self.retry_phase = None;
             self.set(Idle, "owner reopened scope for fresh feedback");
         }
-        Ok(())
+        self.validate_generator()
     }
 }

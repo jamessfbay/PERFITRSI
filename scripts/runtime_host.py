@@ -66,6 +66,10 @@ class HostLedger:
     def update_capture(self, request):
         """Optionally persist the observation scope in the same transaction as deployment."""
 
+    def propose(self, request):
+        """Return a new project-specific rule when adapter generation is enabled."""
+        raise ValueError("this adapter does not provide a generator")
+
     def execute(self, request, scenario="pass"):
         if (request["simulated"] is not self.simulated or request.get("project") != self.scope.get("project")
                 or any(request[k] != v for k, v in self.scope.items())):
@@ -101,13 +105,15 @@ class HostLedger:
                 if json.loads(row[0]) != request:
                     raise ValueError("conflicting delivery")
                 return json.loads(row[1])
-            candidate = request["candidate"]["version"]
+            candidate = None if action == "propose" else request["candidate"]["version"]
             parent = request["baseline"]
             result = {k: request[k] for k in ("job_id", "tenant", "profile", "epoch", "round", "action", "simulated")}
             result.update(self.scope, version=candidate, units=request["reserved_units"])
             if actual["active"] != parent and not (action == "rollback" and actual["active"] == candidate):
                 raise ValueError("host baseline drift")
-            if action == "freeze":
+            if action == "propose":
+                result.update(parent=parent, rule=self.propose(request))
+            elif action == "freeze":
                 result.update(actual, **self.freeze(request))
             elif action in ("replay", "shadow", "observed"):
                 freeze = self.db.execute(
