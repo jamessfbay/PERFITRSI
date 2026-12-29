@@ -1,4 +1,4 @@
-# PERFITRSI Runtime 0.13.0
+# PERFITRSI Runtime 0.14.0
 
 The Rust runtime owns a durable round for each tenant, project and versioned strategy profile. It selects a bounded change, requests work, runs the existing paired evaluator, waits for release approval, and reconciles host state. The host owns real observations, effect identities and the binding used by the business application. A timer can restart at any point.
 
@@ -116,6 +116,14 @@ Add a `measurement` object inside the owner-controlled `policy` or use this JSON
 * The default `repeats: 0` uses Boolean outcomes. One uses a single number in [0,1]. Values from 2 through 128 require a pinned judge and exactly that many numeric scores per arm. Use independent repeat seeds and store the frozen judge version on both arms. Missing scores block admission. Version drift or invalid numbers invalidate the input.
 * For numeric outcomes, compute the mean of each arm within a case. Each independent case contributes one difference in [−1,1]. The one-sided Hoeffding bound is `exp(−n × max(mean_delta,0)² / 2)`. The final gate compares this bound to the allocated level. Early safety checks use the opposite direction. The report includes paired variance, average within-case variance, case counts and worst/best mean bounds with missing values. The bound assumes independent cases from a fixed sampling design. More repeats cannot create additional cases.
 * Supply a nonnegative latency field on both arms. The nearest-rank p95 and p99 are compared separately with `protected_bps`. A positive tail against a zero baseline is a breach. Declare required labels in `groups` and put `group` on each pair. An unknown group invalidates the panel. An undersized required group blocks final admission. An adequately sampled group losing more than `max_group_loss_bps / 10000` in absolute mean utility vetoes release. These are operational limits, with no claim of subgroup statistical significance.
+
+## Preserving checker milestones
+
+Set `policy.measurement.preserve_level` to an integer from 0 to 4 to protect a previously achieved level. Both arms must supply an integer `milestone` from −1 (explicitly invalid) through 4. Missing levels block admission. A candidate dropping below the configured level on any previously qualifying case is rejected even if it improves the primary mean. The report separates `slices.milestone.lost_cases` and `gained_cases`. Omit `preserve_level` for the existing contract.
+
+For example, a threshold of 4 protects a move from 4 down to 3. A threshold of 3 allows that move and protects a move from 3 down to 2. The existing canary minimum `limits.harm_min_pairs` applies to the early protection check. A confirmed rollback passes the affected case IDs to the next candidate through `prior_outcome.milestone`. Signed panels must include the levels in the original capture.
+
+Use the [cascade planner](OPENPHYSICS.md#host-contract) in a host adapter to request only the next unresolved stage. The adapter remains responsible for the session, individual effects and spending limits. Planning does not grant approval, bypass a holdout or replace the normal runtime ledger.
 
 ## Signed captures
 

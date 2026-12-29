@@ -238,3 +238,45 @@ fn continuous_gate_blocks_rare_slices_tails_drift_and_pseudoreplication() {
     assert_eq!(report["review"]["score_diagnostics"]["comparable_pairs"], 4);
     assert_eq!(report["review"]["verdict"], "insufficient_evidence");
 }
+
+#[test]
+fn milestone_floor_is_independent_of_the_primary_score() {
+    use perfit_rsi::{review_gate_with_policy, GatePolicy, Measurement};
+    let mut doc = shadow_pairs();
+    let manifest = perfit_rsi::parse(include_str!("../examples/generic-profiles.json")).unwrap();
+    let assess = |d: &Value, level| {
+        let policy = GatePolicy {
+            measurement: Some(Measurement {
+                preserve_level: Some(level),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        review_gate_with_policy(d, Some(&manifest), &policy, None)
+    };
+    for pair in doc["pairs"].as_array_mut().unwrap() {
+        pair["baseline"]["correct_route"] = json!(false);
+        pair["candidate"]["correct_route"] = json!(true);
+        pair["baseline"]["milestone"] = json!(4);
+        pair["candidate"]["milestone"] = json!(4);
+    }
+    doc["pairs"][0]["candidate"]["milestone"] = json!(3);
+    assert!(assess(&doc, 3).unwrap().0);
+    let (ready, report) = assess(&doc, 4).unwrap();
+    assert!(!ready);
+    assert_eq!(report["review"]["verdict"], "reject");
+    assert_eq!(
+        report["review"]["slices"]["milestone"]["lost_cases"],
+        json!(["ticket-0"])
+    );
+    assert!(assess(&doc, 5).is_err());
+    doc["pairs"][0]["candidate"]["milestone"] = Value::Null;
+    assert_eq!(
+        assess(&doc, 4).unwrap().1["review"]["verdict"],
+        "insufficient_evidence"
+    );
+    doc["pairs"][0]["candidate"]["milestone"] = json!(-1);
+    assert_eq!(assess(&doc, 0).unwrap().1["review"]["verdict"], "reject");
+    doc["pairs"][0]["candidate"]["milestone"] = json!(5);
+    assert!(assess(&doc, 4).is_err());
+}

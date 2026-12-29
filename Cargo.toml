@@ -1,6 +1,6 @@
 [package]
 name = "perfit-rsi"
-version = "0.13.0"
+version = "0.14.0"
 rust-version = "1.89"
 edition = "2021"
 license = "MIT"
@@ -15,6 +15,9 @@ include = [
     "/README.md",
     "/docs/images/*.svg",
     "RUNTIME.md",
+    "OPENPHYSICS.md",
+    "OPENPHYSICS_REPLAY.json",
+    "scripts/replay_openphysics.py",
     "src/runtime/*.rs",
     "scripts/runtime_host.py",
     "scripts/runtime_soak.py",

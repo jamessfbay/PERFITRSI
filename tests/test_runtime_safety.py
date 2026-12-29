@@ -119,6 +119,33 @@ class RuntimeSafetyTests(unittest.TestCase):
         self.assertEqual(state["phase"], "promote")
         self.assertEqual(state["review"]["review"]["paired"]["improved"], len(pairs))
 
+    def test_milestone_loss_survives_rollback_even_when_primary_improves(self):
+        f = self.f
+        self.configure(window_seconds=180, policy=dict(measurement=dict(preserve_level=4)))
+        self.assertEqual(f.step()["phase"], "replay")
+        for phase in ("shadow", "approval"):
+            reply = f.host.execute(f.send("tick")["dispatch"])
+            for pair in reply["pairs"]:
+                for arm in ("baseline", "candidate"):
+                    pair[arm]["milestone"] = 4
+            self.assertEqual(f.send("receipt", receipt=reply)["state"]["phase"], phase)
+        f.approve()
+        state = f.step()
+        fields = {k: state[k] for k in ("epoch", "baseline", "canary_percent", "snapshot")}
+        pairs = simulated_pairs(dict(state, action="observed", job_id="online"), "pass")[:10]
+        for pair in pairs:
+            pair["baseline"].update(milestone=4, correct_handoff=False)
+            pair["candidate"].update(milestone=4, correct_handoff=True)
+        pairs[0]["candidate"]["milestone"] = 3
+        seen = f.send("monitor", **fields, look_id="m1", pairs=pairs,
+                      window_start=state["due"] - state["window_seconds"],
+                      version=state["candidate"]["version"])["state"]
+        self.assertEqual(seen["phase"], "rollback")
+        self.assertEqual(seen["monitor"]["counts"]["improved"], 10)
+        self.assertEqual(f.step()["confirmed"]["active"], "A")
+        feedback = f.step()["candidate"]["prior_outcome"]
+        self.assertEqual(feedback["milestone"]["lost_cases"], [pairs[0]["case_id"]])
+
     def test_contract_failure_stops_on_one_observation(self):
         fields, pairs = self.canary()
         pairs[0]["candidate"]["contract_passed"] = False

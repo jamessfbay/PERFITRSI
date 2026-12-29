@@ -14,12 +14,18 @@ pub struct Measurement {
     pub repeats: usize,
     pub judge_version: Option<String>,
     pub latency_metric: Option<String>,
+    /// Veto loss of a previously reached checker milestone on any pair.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preserve_level: Option<u8>,
     pub groups: Vec<String>,
     pub min_group_pairs: usize,
     pub max_group_loss_bps: usize,
 }
 impl Measurement {
     pub(crate) fn validate(&self) -> Result<(), String> {
+        if self.preserve_level.is_some_and(|level| level > 4) {
+            return Err("preserve_level must be in 0..4".into());
+        }
         if self.repeats > 128
             || self.repeats > 1 && self.judge_version.is_none()
             || self
@@ -94,6 +100,8 @@ pub(crate) struct Panel {
     pub scores: Vec<[Option<Ratio>; 2]>,
     pub variances: [f64; 2],
     latency: [Vec<Ratio>; 2],
+    level_losses: Vec<String>,
+    level_gains: Vec<String>,
     groups: BTreeMap<String, (usize, Ratio)>,
 }
 
@@ -105,6 +113,30 @@ impl Panel {
         scores: [Option<Ratio>; 2],
         missing: &mut Vec<String>,
     ) -> Result<(), String> {
+        if let Some(level) = cfg.preserve_level {
+            let mut met = [None; 2];
+            for (i, arm) in ["baseline", "candidate"].iter().enumerate() {
+                let v = &pair[arm]["milestone"];
+                if v.is_null() {
+                    missing.push(format!("{}.{}.milestone", pair["case_id"], arm));
+                } else {
+                    let value = v
+                        .as_i64()
+                        .filter(|x| (-1..=4).contains(x))
+                        .ok_or("expected integer milestone -1..4")?;
+                    met[i] = Some(value >= i64::from(level));
+                }
+            }
+            match met {
+                [Some(true), Some(false)] => {
+                    self.level_losses.push(identifier(pair, "case_id")?.into())
+                }
+                [Some(false), Some(true)] => {
+                    self.level_gains.push(identifier(pair, "case_id")?.into())
+                }
+                _ => (),
+            }
+        }
         if let Some(key) = &cfg.latency_metric {
             for (i, arm) in ["baseline", "candidate"].iter().enumerate() {
                 let v = &pair[arm][key];
@@ -139,6 +171,14 @@ impl Panel {
         vetoes: &mut Vec<String>,
     ) -> Result<Value, String> {
         let mut out = json!({"groups":{}});
+        if let Some(level) = cfg.preserve_level {
+            let breach = !self.level_losses.is_empty();
+            if breach {
+                vetoes.push(format!("candidate lost previously reached level {level}"));
+            }
+            out["milestone"] = json!({"level":level,"breach":breach,
+                "lost_cases":self.level_losses,"gained_cases":self.level_gains});
+        }
         if let Some(key) = &cfg.latency_metric {
             for v in &mut self.latency {
                 v.sort_unstable();

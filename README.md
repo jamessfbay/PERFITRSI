@@ -10,7 +10,7 @@ Each project defines its own baseline, success metric, protected metrics and per
 
 ## Quick start
 
-Build **0.13.0** from the repository root with Rust 1.89 or later, Cargo and a C compiler for bundled SQLite. The example uses Python 3.10+ for the ticket router and test harness. The first build needs access to the locked dependencies or a populated Cargo cache.
+Build **0.14.0** from the repository root with Rust 1.89 or later, Cargo and a C compiler for bundled SQLite. The example uses Python 3.10+ for the ticket router and test harness. The first build needs access to the locked dependencies or a populated Cargo cache.
 
 ```sh
 cargo build --release --locked
@@ -29,7 +29,26 @@ A support team wants to route refund requests to billing while keeping technical
 
 The demo uses synthetic tickets and a simulated reviewer. Its four budget units cover one replay and one shadow job per round. The returned JSON includes `phases`, `paid_jobs`, `active` and `online_counts`. [Registration file](examples/support-runtime.json) · [Runnable adapter and client](examples/support_runtime.py)
 
-## Runtime 0.13
+## Milestone routing in 0.14
+
+`rsi cascade` requests a more expensive attempt only when the current checker result misses a required level or point floor. `review-gate` and the runtime can also protect milestones that an existing strategy already achieves. Both features are opt-in.
+
+```sh
+target/release/rsi cascade examples/cascade.json
+python3 scripts/replay_openphysics.py "$PWD/target/release/rsi" --fetch --check
+```
+
+We reproduced the 27 Full and 27 Lite means from 1,550 [OpenRSI Physics](https://openrsi.foundation/openrsi-physics/) runs. On 50 tasks, the following policies reused one archived run per requested stage. The direct path used GPT-6.3 Astra. The two-stage path tried DeepSeek V4.1 Flash (1214) first. The three-stage path also tried Gemini 4 Carbon before Astra.
+
+| Policy | Runs | L3+ | L4 | Mean points | Estimated cost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Direct | 50 | 41 | 21 | 54.51 | $4,857.30 |
+| Stop at L3, three stages | 99 | 41 | 13 | 44.09 | $2,789.65 |
+| Stop at L4, two stages | 95 | 41 | 21 | 54.01 | $4,655.98 |
+
+The L3 policy cut estimated cost by 42.57% and lost eight L4 results. Set `policy.measurement.preserve_level` to 4 to veto such losses. The L4 policy still lost points on three tasks. Neither policy demonstrated higher accuracy. These exploratory replays use different compute budgets and provide no official PERFITRSI leaderboard score. [Methods and all comparisons](OPENPHYSICS.md) · [Derived results](OPENPHYSICS_REPLAY.json) · [OpenRSI Foundation data, CC BY 4.0](https://github.com/OpenRSI-Foundation/openrsi-physics#license)
+
+## Runtime capabilities
 
 | Capability | How to use it |
 | --- | --- |
@@ -123,7 +142,7 @@ target/release/rsi review --profiles examples/generic-profiles.json examples/gen
 
 The sweep returns `"winners":[[1,0,-1]]`. In the example's candidate order, the first pair of thresholds selects **b**, the second selects **a**, and the third admits nobody. The review example reports one corrected routing decision and `insufficient_evidence`: one ticket is useful for checking the integration, but cannot establish a reliable gain. [Sweep input](examples/sweep.json)
 
-Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.13.0 host tools check that it reports exactly `rsi 0.13.0` before using it.
+Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.14.0 host tools check that it reports exactly `rsi 0.14.0` before using it.
 
 ### Evaluating an existing policy offline
 
@@ -192,6 +211,7 @@ For your own comparison, `rsi error-target -` accepts one scored row per case. P
 | A caller using the original evaluation contract | `rsi evaluate FILE` | The stable v1 verdict and report |
 | Complete binary score tables | `rsi screen FILE` | Every candidate's net change on the required and control tasks and the list that qualifies |
 | A frozen table with thresholds arriving over time | `rsi sweep-session` | A reusable index and the first qualifying candidate for each round and query |
+| Ordered stages with trustworthy intermediate checker results | `rsi cascade FILE` | Next requests, task outcomes and consumed costs. [Example](examples/cascade.json) |
 | An immutable roster of graded numeric attempts and resource budgets | `rsi heldout FILE` | Equal-task-weighted scores and resource-cap sensitivity |
 | Development score strings grouped by observable scope | `rsi scoped-route FILE` | A scope-to-strategy map at one or several regression limits |
 | A frozen table and several threshold pairs | `rsi sweep FILE` | The first qualifying candidate for every round and threshold pair |

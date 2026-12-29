@@ -1,0 +1,13 @@
+{
+  "schema": "perfit-rsi-cascade/v1",
+  "session_id": "demo/physics/round-1",
+  "mode": "plan",
+  "tasks": ["alpha", "beta"],
+  "stages": ["economy", "specialist"],
+  "target_level": 3,
+  "min_score_ppm": 500000,
+  "results": [
+    {"task":"alpha","stage":"economy","level":3,"score_ppm":500000,"cost_micros":100,"evidence_id":"a-1"},
+    {"task":"beta","stage":"economy","level":3,"score_ppm":320000,"cost_micros":100,"evidence_id":"b-1"}
+  ]
+}

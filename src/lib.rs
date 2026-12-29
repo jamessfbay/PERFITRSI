@@ -6,6 +6,8 @@
 //! assert_eq!(report["verdict"], "insufficient_evidence");
 //! # Ok::<(), String>(())
 //! ```
+mod cascade;
+pub use cascade::cascade_document;
 mod engine;
 mod measurement;
 pub use measurement::Measurement;

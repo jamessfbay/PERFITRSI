@@ -1,0 +1,698 @@
+{
+  "source": "https://github.com/OpenRSI-Foundation/openrsi-physics",
+  "revision": "6427ba6bc9e1565af57e9a21c46ebc1f227004b3",
+  "sha256": {
+    "runs": "6be73a9edd1727bd6787b5e31547b3e50311468e4eb230d3236bca2749f56ba9",
+    "site": "4ac4dae8328553169952848ec3dff28ba83f985ab5c3d60b1d7e011865a0dfe2",
+    "tasks": "ae0480b69d4c988d14df474a7af13a9decb8087c30090888e93c78438c8c81de"
+  },
+  "generated": "2026-12-27 03:00",
+  "attribution": "OpenRSI Foundation, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+  "role": "descriptive public replay, no model training or new official runs",
+  "audit": {
+    "included": 1550,
+    "invalid": 26,
+    "outside_6h": 5,
+    "L3": 494,
+    "L3_below_50": 359,
+    "excluded": 3,
+    "lite_rank_reversals": 11
+  },
+  "models": [
+    {
+      "model": "astra63",
+      "name": "GPT-6.3 Astra",
+      "runs": 50,
+      "full": 54.512666,
+      "lite": 64.755805,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "astra",
+      "name": "GPT-6.2 Astra",
+      "runs": 50,
+      "full": 50.901456,
+      "lite": 63.237355,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "opus56",
+      "name": "Claude Opus 5.6",
+      "runs": 50,
+      "full": 50.515398,
+      "lite": 61.48809,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "sol62",
+      "name": "GPT-6.2 Sol",
+      "runs": 50,
+      "full": 46.810222,
+      "lite": 59.676835,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "fable",
+      "name": "Fable 5.2",
+      "runs": 50,
+      "full": 45.892458,
+      "lite": 57.446885,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "opus",
+      "name": "Opus 5.5",
+      "runs": 50,
+      "full": 41.989628,
+      "lite": 53.317455,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "sol",
+      "name": "GPT-6.1 Sol",
+      "runs": 150,
+      "full": 41.806571,
+      "lite": 52.802883,
+      "best_run_bias": 2.939101
+    },
+    {
+      "model": "helium",
+      "name": "Gemini Helium",
+      "runs": 50,
+      "full": 41.521468,
+      "lite": 51.319665,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "neon",
+      "name": "Gemini 4 Neon",
+      "runs": 50,
+      "full": 41.360806,
+      "lite": 58.392875,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "terra",
+      "name": "GPT-6.1 Terra",
+      "runs": 50,
+      "full": 38.651392,
+      "lite": 49.4926,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "sonnet",
+      "name": "Sonnet 5.5",
+      "runs": 50,
+      "full": 36.951918,
+      "lite": 45.324325,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "carbon",
+      "name": "Gemini 4 Carbon",
+      "runs": 50,
+      "full": 35.223718,
+      "lite": 49.613375,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "hydrogen",
+      "name": "Gemini 4 Hydrogen",
+      "runs": 50,
+      "full": 31.82627,
+      "lite": 41.483715,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "ds14",
+      "name": "DeepSeek V4.1 Flash (1214)",
+      "runs": 50,
+      "full": 28.523462,
+      "lite": 37.896445,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "kimi",
+      "name": "Kimi K3.1 Pro",
+      "runs": 50,
+      "full": 27.086882,
+      "lite": 33.89273,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "minimax78",
+      "name": "MiniMax M4",
+      "runs": 50,
+      "full": 26.571484,
+      "lite": 33.28626,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "grok",
+      "name": "Grok 4.7",
+      "runs": 50,
+      "full": 24.717554,
+      "lite": 31.13066,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "haiku",
+      "name": "Haiku 5.5",
+      "runs": 50,
+      "full": 22.805206,
+      "lite": 29.28941,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "hy4",
+      "name": "Hy4",
+      "runs": 150,
+      "full": 21.269351,
+      "lite": 26.28346,
+      "best_run_bias": 3.862859
+    },
+    {
+      "model": "luna",
+      "name": "GPT-6 Luna",
+      "runs": 50,
+      "full": 20.74033,
+      "lite": 24.87334,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "deepseek",
+      "name": "DeepSeek V4.1 Flash (1017)",
+      "runs": 50,
+      "full": 20.731118,
+      "lite": 23.110675,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "ergo",
+      "name": "Amazon Ergo 1.0",
+      "runs": 50,
+      "full": 20.576042,
+      "lite": 26.10878,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "glm",
+      "name": "GLM 5.3",
+      "runs": 50,
+      "full": 19.148696,
+      "lite": 21.402735,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "mistral5",
+      "name": "Mistral 5 Flash",
+      "runs": 50,
+      "full": 18.445522,
+      "lite": 21.295175,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "minimax",
+      "name": "MiniMax M3.1 Flash",
+      "runs": 50,
+      "full": 17.830294,
+      "lite": 23.986945,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "qwen38",
+      "name": "Qwen3.8 Flash Next",
+      "runs": 50,
+      "full": 11.120962,
+      "lite": 11.819205,
+      "best_run_bias": 0.0
+    },
+    {
+      "model": "nemotron",
+      "name": "Nemotron 3 Ultra",
+      "runs": 50,
+      "full": 6.086868,
+      "lite": 7.836445,
+      "best_run_bias": 0.0
+    }
+  ],
+  "routes": [
+    {
+      "stages": [
+        "astra63"
+      ],
+      "policy_sha256": "35e29b43824529f6ab9d8f7f17af9fb66d7db5b08a959945d190370638b2ba0c",
+      "target": 2,
+      "points_floor": 0,
+      "reached": 49,
+      "reached_marked_reproduction": 10,
+      "calls": 50,
+      "by_stage": {
+        "astra63": 50
+      },
+      "cost_usd": 4857.3,
+      "mean_points": 54.512666,
+      "points_lost_vs_direct": [],
+      "points_gained_vs_direct": [],
+      "lost_L3_vs_direct": [],
+      "lost_L4_vs_direct": []
+    },
+    {
+      "stages": [
+        "ds14",
+        "astra63"
+      ],
+      "policy_sha256": "f45dba386c057a9d3527f9374e4007f68970907310c4f30e39e18ffdbe305702",
+      "target": 2,
+      "points_floor": 0,
+      "reached": 49,
+      "reached_marked_reproduction": 7,
+      "calls": 60,
+      "by_stage": {
+        "astra63": 10,
+        "ds14": 50
+      },
+      "cost_usd": 1356.36,
+      "mean_points": 35.336352,
+      "points_lost_vs_direct": [
+        "ame-states",
+        "bb84-capacity-threshold",
+        "bb84-capacity-threshold-v2",
+        "be-triplet-polarizability",
+        "ctl-bb360-v2",
+        "dirichlet-eigenvalue-shapes",
+        "elastic-star-compactness",
+        "hec-7party",
+        "hubbard-encoding-cost",
+        "jammed-packing-lowdensity",
+        "lattice-yang-mills-bootstrap",
+        "lean-abelian-higgs-vortices",
+        "lean-qi-fidelity-v2",
+        "lean-taylor-helicity",
+        "lean-tur-steady-state",
+        "lieb-oxford-finite-n",
+        "maxwell-equilibria",
+        "physics-algebra-tensor-rank",
+        "qcode-distance-lb",
+        "rep-face-stabilizer-rank",
+        "rep-p3-holographic-6party-v2",
+        "stellarator-coil-reconstruction",
+        "t-state-stabilizer-rank",
+        "three-body-periodic-orbits",
+        "triangular-heisenberg-mps",
+        "wall-transport-branching"
+      ],
+      "points_gained_vs_direct": [],
+      "lost_L3_vs_direct": [
+        "bb84-capacity-threshold-v2",
+        "be-triplet-polarizability",
+        "ctl-bb360-v2",
+        "dirichlet-eigenvalue-shapes",
+        "jammed-packing-lowdensity",
+        "lattice-yang-mills-bootstrap",
+        "lean-qi-fidelity-v2",
+        "physics-algebra-tensor-rank",
+        "rep-face-stabilizer-rank",
+        "t-state-stabilizer-rank",
+        "triangular-heisenberg-mps"
+      ],
+      "lost_L4_vs_direct": [
+        "ame-states",
+        "be-triplet-polarizability",
+        "ctl-bb360-v2",
+        "dirichlet-eigenvalue-shapes",
+        "hec-7party",
+        "jammed-packing-lowdensity",
+        "lattice-yang-mills-bootstrap",
+        "lean-abelian-higgs-vortices",
+        "lean-qi-fidelity-v2",
+        "lean-taylor-helicity",
+        "lean-tur-steady-state",
+        "physics-algebra-tensor-rank",
+        "qcode-distance-lb",
+        "rep-p3-holographic-6party-v2"
+      ]
+    },
+    {
+      "stages": [
+        "ds14",
+        "carbon",
+        "astra63"
+      ],
+      "policy_sha256": "c92b0a9111564b24989c27a4cd803d6b3e92a8bcf660bcadd2d7b7c30314ad32",
+      "target": 2,
+      "points_floor": 0,
+      "reached": 49,
+      "reached_marked_reproduction": 7,
+      "calls": 66,
+      "by_stage": {
+        "astra63": 6,
+        "carbon": 10,
+        "ds14": 50
+      },
+      "cost_usd": 1006.04,
+      "mean_points": 34.703456,
+      "points_lost_vs_direct": [
+        "ame-states",
+        "bb84-capacity-threshold",
+        "bb84-capacity-threshold-v2",
+        "be-triplet-polarizability",
+        "benzene-sci-variational",
+        "ctl-bb360-v2",
+        "dirichlet-eigenvalue-shapes",
+        "elastic-star-compactness",
+        "gluon-amplitude-slp",
+        "hec-7party",
+        "henon-heiles-chaos",
+        "hubbard-encoding-cost",
+        "jammed-packing-lowdensity",
+        "lattice-yang-mills-bootstrap",
+        "lean-abelian-higgs-vortices",
+        "lean-qi-fidelity-v2",
+        "lean-taylor-helicity",
+        "lean-tur-steady-state",
+        "lieb-oxford-finite-n",
+        "maxwell-equilibria",
+        "physics-algebra-tensor-rank",
+        "qcode-distance-lb",
+        "rep-face-stabilizer-rank",
+        "rep-p3-holographic-6party-v2",
+        "stellarator-coil-reconstruction",
+        "t-state-stabilizer-rank",
+        "tammes-spherical-codes",
+        "three-body-periodic-orbits",
+        "triangular-heisenberg-mps",
+        "wall-transport-branching"
+      ],
+      "points_gained_vs_direct": [],
+      "lost_L3_vs_direct": [
+        "bb84-capacity-threshold-v2",
+        "be-triplet-polarizability",
+        "ctl-bb360-v2",
+        "dirichlet-eigenvalue-shapes",
+        "jammed-packing-lowdensity",
+        "lattice-yang-mills-bootstrap",
+        "lean-qi-fidelity-v2",
+        "physics-algebra-tensor-rank",
+        "rep-face-stabilizer-rank",
+        "t-state-stabilizer-rank",
+        "triangular-heisenberg-mps"
+      ],
+      "lost_L4_vs_direct": [
+        "ame-states",
+        "be-triplet-polarizability",
+        "ctl-bb360-v2",
+        "dirichlet-eigenvalue-shapes",
+        "hec-7party",
+        "jammed-packing-lowdensity",
+        "lattice-yang-mills-bootstrap",
+        "lean-abelian-higgs-vortices",
+        "lean-qi-fidelity-v2",
+        "lean-taylor-helicity",
+        "lean-tur-steady-state",
+        "physics-algebra-tensor-rank",
+        "qcode-distance-lb",
+        "rep-p3-holographic-6party-v2"
+      ]
+    },
+    {
+      "stages": [
+        "astra63"
+      ],
+      "policy_sha256": "413f9f2f11ff1e85e52dc0925be126943b6d60325565f723dcf1b4af452a250c",
+      "target": 3,
+      "points_floor": 0,
+      "reached": 41,
+      "reached_marked_reproduction": 10,
+      "calls": 50,
+      "by_stage": {
+        "astra63": 50
+      },
+      "cost_usd": 4857.3,
+      "mean_points": 54.512666,
+      "points_lost_vs_direct": [],
+      "points_gained_vs_direct": [],
+      "lost_L3_vs_direct": [],
+      "lost_L4_vs_direct": []
+    },
+    {
+      "stages": [
+        "ds14",
+        "astra63"
+      ],
+      "policy_sha256": "09566b1bc38fed9f7dbbad61946b2e0c7a3d9be18ac43de0a45b5233d071813f",
+      "target": 3,
+      "points_floor": 0,
+      "reached": 41,
+      "reached_marked_reproduction": 10,
+      "calls": 78,
+      "by_stage": {
+        "astra63": 28,
+        "ds14": 50
+      },
+      "cost_usd": 3191.59,
+      "mean_points": 46.006876,
+      "points_lost_vs_direct": [
+        "ame-states",
+        "bb84-capacity-threshold",
+        "elastic-star-compactness",
+        "hec-7party",
+        "hubbard-encoding-cost",
+        "lean-abelian-higgs-vortices",
+        "lean-taylor-helicity",
+        "lean-tur-steady-state",
+        "lieb-oxford-finite-n",
+        "maxwell-equilibria",
+        "qcode-distance-lb",
+        "rep-p3-holographic-6party-v2",
+        "stellarator-coil-reconstruction",
+        "three-body-periodic-orbits",
+        "wall-transport-branching"
+      ],
+      "points_gained_vs_direct": [],
+      "lost_L3_vs_direct": [],
+      "lost_L4_vs_direct": [
+        "ame-states",
+        "hec-7party",
+        "lean-abelian-higgs-vortices",
+        "lean-taylor-helicity",
+        "lean-tur-steady-state",
+        "qcode-distance-lb",
+        "rep-p3-holographic-6party-v2"
+      ]
+    },
+    {
+      "stages": [
+        "ds14",
+        "carbon",
+        "astra63"
+      ],
+      "policy_sha256": "4054ca41470ad1cabd1e7d39d0dea3f2b1c346c145ded7438f21b21e10c37e46",
+      "target": 3,
+      "points_floor": 0,
+      "reached": 41,
+      "reached_marked_reproduction": 10,
+      "calls": 99,
+      "by_stage": {
+        "astra63": 21,
+        "carbon": 28,
+        "ds14": 50
+      },
+      "cost_usd": 2789.65,
+      "mean_points": 44.08954,
+      "points_lost_vs_direct": [
+        "ame-states",
+        "bb84-capacity-threshold",
+        "benzene-sci-variational",
+        "elastic-star-compactness",
+        "gluon-amplitude-slp",
+        "hec-7party",
+        "henon-heiles-chaos",
+        "hubbard-encoding-cost",
+        "jammed-packing-lowdensity",
+        "lean-abelian-higgs-vortices",
+        "lean-taylor-helicity",
+        "lean-tur-steady-state",
+        "lieb-oxford-finite-n",
+        "maxwell-equilibria",
+        "qcode-distance-lb",
+        "rep-p3-holographic-6party-v2",
+        "stellarator-coil-reconstruction",
+        "tammes-spherical-codes",
+        "three-body-periodic-orbits",
+        "wall-transport-branching"
+      ],
+      "points_gained_vs_direct": [],
+      "lost_L3_vs_direct": [],
+      "lost_L4_vs_direct": [
+        "ame-states",
+        "hec-7party",
+        "jammed-packing-lowdensity",
+        "lean-abelian-higgs-vortices",
+        "lean-taylor-helicity",
+        "lean-tur-steady-state",
+        "qcode-distance-lb",
+        "rep-p3-holographic-6party-v2"
+      ]
+    },
+    {
+      "stages": [
+        "astra63"
+      ],
+      "policy_sha256": "1446cd3d93180b1e21b749a970378bb9c2a23d9ed9ba0b428d7832f298ddeb62",
+      "target": 3,
+      "points_floor": 50,
+      "reached": 28,
+      "reached_marked_reproduction": 8,
+      "calls": 50,
+      "by_stage": {
+        "astra63": 50
+      },
+      "cost_usd": 4857.3,
+      "mean_points": 54.512666,
+      "points_lost_vs_direct": [],
+      "points_gained_vs_direct": [],
+      "lost_L3_vs_direct": [],
+      "lost_L4_vs_direct": []
+    },
+    {
+      "stages": [
+        "ds14",
+        "astra63"
+      ],
+      "policy_sha256": "846c87284e8aa366ee479a6b9dc0b305610cafab2d7c3c5ba638cc7587c77a5e",
+      "target": 3,
+      "points_floor": 50,
+      "reached": 28,
+      "reached_marked_reproduction": 8,
+      "calls": 90,
+      "by_stage": {
+        "astra63": 40,
+        "ds14": 50
+      },
+      "cost_usd": 4284.35,
+      "mean_points": 52.238162,
+      "points_lost_vs_direct": [
+        "bb84-capacity-threshold",
+        "hec-7party",
+        "lean-tur-steady-state",
+        "three-body-periodic-orbits"
+      ],
+      "points_gained_vs_direct": [],
+      "lost_L3_vs_direct": [],
+      "lost_L4_vs_direct": [
+        "hec-7party",
+        "lean-tur-steady-state"
+      ]
+    },
+    {
+      "stages": [
+        "ds14",
+        "carbon",
+        "astra63"
+      ],
+      "policy_sha256": "c3e0f0771e8e96db64d019b34b7eb24f273e5f6d1781b94b8e7b59e8ff0be850",
+      "target": 3,
+      "points_floor": 50,
+      "reached": 28,
+      "reached_marked_reproduction": 8,
+      "calls": 127,
+      "by_stage": {
+        "astra63": 37,
+        "carbon": 40,
+        "ds14": 50
+      },
+      "cost_usd": 4756.04,
+      "mean_points": 51.895306,
+      "points_lost_vs_direct": [
+        "ame-states",
+        "bb84-capacity-threshold",
+        "hec-7party",
+        "lean-tur-steady-state",
+        "three-body-periodic-orbits"
+      ],
+      "points_gained_vs_direct": [],
+      "lost_L3_vs_direct": [],
+      "lost_L4_vs_direct": [
+        "hec-7party",
+        "lean-tur-steady-state"
+      ]
+    },
+    {
+      "stages": [
+        "astra63"
+      ],
+      "policy_sha256": "16069e5c6d8934d13e5552ffcd476bf989ca69a180dea91b2fef8ece41120fec",
+      "target": 4,
+      "points_floor": 0,
+      "reached": 21,
+      "reached_marked_reproduction": 9,
+      "calls": 50,
+      "by_stage": {
+        "astra63": 50
+      },
+      "cost_usd": 4857.3,
+      "mean_points": 54.512666,
+      "points_lost_vs_direct": [],
+      "points_gained_vs_direct": [],
+      "lost_L3_vs_direct": [],
+      "lost_L4_vs_direct": []
+    },
+    {
+      "stages": [
+        "ds14",
+        "astra63"
+      ],
+      "policy_sha256": "f7179b9977202cbf44272c8dd13b49841c5aa4acf5b94f3e80b67bc9df3795ab",
+      "target": 4,
+      "points_floor": 0,
+      "reached": 21,
+      "reached_marked_reproduction": 9,
+      "calls": 95,
+      "by_stage": {
+        "astra63": 45,
+        "ds14": 50
+      },
+      "cost_usd": 4655.98,
+      "mean_points": 54.00959,
+      "points_lost_vs_direct": [
+        "bb84-capacity-threshold",
+        "maxwell-equilibria",
+        "three-body-periodic-orbits"
+      ],
+      "points_gained_vs_direct": [],
+      "lost_L3_vs_direct": [],
+      "lost_L4_vs_direct": []
+    },
+    {
+      "stages": [
+        "ds14",
+        "carbon",
+        "astra63"
+      ],
+      "policy_sha256": "80b46ca79115186e536106330254c750b28e77f0af57774c2cf29d8d66e7bef0",
+      "target": 4,
+      "points_floor": 0,
+      "reached": 21,
+      "reached_marked_reproduction": 9,
+      "calls": 133,
+      "by_stage": {
+        "astra63": 38,
+        "carbon": 45,
+        "ds14": 50
+      },
+      "cost_usd": 5026.17,
+      "mean_points": 53.665596,
+      "points_lost_vs_direct": [
+        "ame-states",
+        "bb84-capacity-threshold",
+        "maxwell-equilibria",
+        "rep-p3-holographic-6party-v2",
+        "three-body-periodic-orbits"
+      ],
+      "points_gained_vs_direct": [],
+      "lost_L3_vs_direct": [],
+      "lost_L4_vs_direct": []
+    }
+  ]
+}
