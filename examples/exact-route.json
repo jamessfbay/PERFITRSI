@@ -1,0 +1,12 @@
+{
+  "schema": "perfit-rsi-exact-route/v1",
+  "session_id": "demo/helpdesk/replay-001",
+  "fallback_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "tasks": {
+    "total": {"contract": "integer/v1", "input": "4 * (60 - 5) + 20"},
+    "eligible": {"contract": "boolean/v1", "input": "not False and (False or True)"},
+    "tags": {"contract": "ascii-sort/v1", "input": "shipping billing account"},
+    "suffix": {"contract": "brackets/v1", "input": "[ ( < >"},
+    "reply": {"contract": "general/v1", "input": "Write a brief update for the customer."}
+  }
+}

@@ -16,6 +16,8 @@ For cascade planning, start `rsi cascade-session`. Each line carries a complete 
 
 ## Adaptive policies
 
+Use [`exact-route`](INPUT_ROUTING.md) before model dispatch when the host has an explicit input contract. To enforce an observed spending limit, set `policy.min_cost_reduction_bps` to `5000` for at least 50% savings against a positive baseline. Enter comparable costs for every pair. Missing observations block admission. Combine with `policy.measurement.max_case_loss_ppm: 0` for a per-case veto. This option adds a condition to the existing gate and preserves its quality, evidence and approval requirements.
+
 For repeated tasks with a trusted historical grade, [freeze both thresholds per task](COST_CONTROL.md#host-integration) before dispatch. Use `cascade-panel` for shared policy experiments only when the same execution is valid across policies. Keep independent confirmation and production approval separate.
 
 These options are disabled when omitted. A new plan must be frozen before paid dispatch.

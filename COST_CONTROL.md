@@ -2,6 +2,8 @@
 
 ## Decision
 
+For a separate test without historical scores, see the [input-only routing experiment](INPUT_ROUTING.md). It uses typed operations and reports local model token usage. The estimates below cover OpenPhysics with historical grades.
+
 Keep the new policy opt-in for recurring tasks with an independent checker and frozen results from an earlier model. In an exploratory [50-task replay](COST_REPLAY.json) the conditional policy cost **$2,396.45**, 50.66% below the $4,857.30 GPT-6.3 Astra reference. Three scores increased, 47 tied and no milestone declined. The policy used existing GPT-6.2 Astra results as task requirements. It was selected after inspecting this panel, including the failures. There is no independent confirmation on new tasks or a paid deployment.
 
 | Policy on the same 50 tasks | Attempts | Mean points | L3+ | L4 | Tasks losing score or level | Estimated USD | Savings vs direct |

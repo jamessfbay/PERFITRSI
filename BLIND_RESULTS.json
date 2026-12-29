@@ -1,0 +1,3058 @@
+{
+  "source": "https://raw.githubusercontent.com/suzgunmirac/BIG-Bench-Hard/9ee07bd481feebf959a6b59d61ea57bdcf30964d/bbh/",
+  "model": "9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8",
+  "seed": "1931ba24c316ae6fb476255641639dcb",
+  "predictions_sha256": "40cb0d851332acc1464d1f13de5b45365b1e692343ba965ff3ffdd6acce77388",
+  "plan_sha256": "66a05eae3b845652d78ce5e20c256d4ecea38f386b25d4103e5bb13dc9ea43e2",
+  "groups": {
+    "bbh": {
+      "n": 300,
+      "local": 240,
+      "calls": 60,
+      "direct_correct": 91,
+      "routed_correct": 275,
+      "overrides": 0,
+      "fixes": 184,
+      "prompt": [
+        178334,
+        39746
+      ],
+      "completion": [
+        4633,
+        122
+      ],
+      "token_savings_pct": 78.2103,
+      "met": true
+    },
+    "fresh": {
+      "n": 100,
+      "local": 100,
+      "calls": 0,
+      "direct_correct": 19,
+      "routed_correct": 100,
+      "overrides": 0,
+      "fixes": 81,
+      "prompt": [
+        59348,
+        0
+      ],
+      "completion": [
+        3073,
+        0
+      ],
+      "token_savings_pct": 100.0,
+      "met": true
+    },
+    "bbh/boolean_expressions": {
+      "n": 60,
+      "local": 60,
+      "calls": 0,
+      "direct_correct": 40,
+      "routed_correct": 60,
+      "overrides": 0,
+      "fixes": 20,
+      "prompt": [
+        33480,
+        0
+      ],
+      "completion": [
+        120,
+        0
+      ],
+      "token_savings_pct": 100.0,
+      "met": true
+    },
+    "bbh/causal_judgement": {
+      "n": 30,
+      "local": 0,
+      "calls": 30,
+      "direct_correct": 14,
+      "routed_correct": 14,
+      "overrides": 0,
+      "fixes": 0,
+      "prompt": [
+        22778,
+        22778
+      ],
+      "completion": [
+        62,
+        62
+      ],
+      "token_savings_pct": 0.0,
+      "met": false
+    },
+    "bbh/dyck_languages": {
+      "n": 60,
+      "local": 60,
+      "calls": 0,
+      "direct_correct": 1,
+      "routed_correct": 60,
+      "overrides": 0,
+      "fixes": 59,
+      "prompt": [
+        35656,
+        0
+      ],
+      "completion": [
+        2822,
+        0
+      ],
+      "token_savings_pct": 100.0,
+      "met": true
+    },
+    "bbh/multistep_arithmetic_two": {
+      "n": 60,
+      "local": 60,
+      "calls": 0,
+      "direct_correct": 3,
+      "routed_correct": 60,
+      "overrides": 0,
+      "fixes": 57,
+      "prompt": [
+        34479,
+        0
+      ],
+      "completion": [
+        265,
+        0
+      ],
+      "token_savings_pct": 100.0,
+      "met": true
+    },
+    "bbh/sports_understanding": {
+      "n": 30,
+      "local": 0,
+      "calls": 30,
+      "direct_correct": 21,
+      "routed_correct": 21,
+      "overrides": 0,
+      "fixes": 0,
+      "prompt": [
+        16968,
+        16968
+      ],
+      "completion": [
+        60,
+        60
+      ],
+      "token_savings_pct": 0.0,
+      "met": false
+    },
+    "bbh/word_sorting": {
+      "n": 60,
+      "local": 60,
+      "calls": 0,
+      "direct_correct": 12,
+      "routed_correct": 60,
+      "overrides": 0,
+      "fixes": 48,
+      "prompt": [
+        34973,
+        0
+      ],
+      "completion": [
+        1304,
+        0
+      ],
+      "token_savings_pct": 100.0,
+      "met": true
+    },
+    "fresh/boolean_expressions": {
+      "n": 25,
+      "local": 25,
+      "calls": 0,
+      "direct_correct": 14,
+      "routed_correct": 25,
+      "overrides": 0,
+      "fixes": 11,
+      "prompt": [
+        15558,
+        0
+      ],
+      "completion": [
+        50,
+        0
+      ],
+      "token_savings_pct": 100.0,
+      "met": true
+    },
+    "fresh/dyck_languages": {
+      "n": 25,
+      "local": 25,
+      "calls": 0,
+      "direct_correct": 0,
+      "routed_correct": 25,
+      "overrides": 0,
+      "fixes": 25,
+      "prompt": [
+        14725,
+        0
+      ],
+      "completion": [
+        2068,
+        0
+      ],
+      "token_savings_pct": 100.0,
+      "met": true
+    },
+    "fresh/multistep_arithmetic_two": {
+      "n": 25,
+      "local": 25,
+      "calls": 0,
+      "direct_correct": 0,
+      "routed_correct": 25,
+      "overrides": 0,
+      "fixes": 25,
+      "prompt": [
+        14238,
+        0
+      ],
+      "completion": [
+        119,
+        0
+      ],
+      "token_savings_pct": 100.0,
+      "met": true
+    },
+    "fresh/word_sorting": {
+      "n": 25,
+      "local": 25,
+      "calls": 0,
+      "direct_correct": 5,
+      "routed_correct": 25,
+      "overrides": 0,
+      "fixes": 20,
+      "prompt": [
+        14827,
+        0
+      ],
+      "completion": [
+        836,
+        0
+      ],
+      "token_savings_pct": 100.0,
+      "met": true
+    },
+    "balanced": {
+      "n": 180,
+      "local": 120,
+      "calls": 60,
+      "direct_correct": 65,
+      "routed_correct": 155,
+      "overrides": 0,
+      "fixes": 90,
+      "prompt": [
+        109102,
+        39746
+      ],
+      "completion": [
+        2165,
+        122
+      ],
+      "token_savings_pct": 64.1691,
+      "met": true
+    }
+  },
+  "records": {
+    "bbh/boolean_expressions/107": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/108": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/109": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/11": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/113": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/117": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/120": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/121": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/123": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/125": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/127": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/13": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/133": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/134": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/135": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/136": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/137": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/139": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/140": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/141": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/145": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/15": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/151": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/157": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/162": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/165": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/167": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/188": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/193": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/197": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/211": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/217": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/220": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/222": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/225": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/228": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/229": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/231": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/238": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/246": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/247": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/27": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/31": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/34": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/4": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/44": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/48": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/54": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/58": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/59": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/64": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/75": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/82": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/85": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/90": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/91": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/95": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/96": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/97": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/boolean_expressions/99": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 558,
+      "completion": 2
+    },
+    "bbh/causal_judgement/107": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 765,
+      "completion": 2
+    },
+    "bbh/causal_judgement/109": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 839,
+      "completion": 2
+    },
+    "bbh/causal_judgement/119": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 708,
+      "completion": 2
+    },
+    "bbh/causal_judgement/122": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 839,
+      "completion": 2
+    },
+    "bbh/causal_judgement/124": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 726,
+      "completion": 2
+    },
+    "bbh/causal_judgement/131": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 722,
+      "completion": 2
+    },
+    "bbh/causal_judgement/138": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 746,
+      "completion": 2
+    },
+    "bbh/causal_judgement/14": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 738,
+      "completion": 2
+    },
+    "bbh/causal_judgement/140": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 715,
+      "completion": 2
+    },
+    "bbh/causal_judgement/143": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 714,
+      "completion": 2
+    },
+    "bbh/causal_judgement/15": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 774,
+      "completion": 2
+    },
+    "bbh/causal_judgement/152": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 726,
+      "completion": 2
+    },
+    "bbh/causal_judgement/157": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 745,
+      "completion": 2
+    },
+    "bbh/causal_judgement/161": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 739,
+      "completion": 2
+    },
+    "bbh/causal_judgement/163": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 881,
+      "completion": 2
+    },
+    "bbh/causal_judgement/170": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 775,
+      "completion": 2
+    },
+    "bbh/causal_judgement/176": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 802,
+      "completion": 2
+    },
+    "bbh/causal_judgement/19": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 636,
+      "completion": 4
+    },
+    "bbh/causal_judgement/21": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 748,
+      "completion": 2
+    },
+    "bbh/causal_judgement/29": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 738,
+      "completion": 2
+    },
+    "bbh/causal_judgement/39": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 698,
+      "completion": 2
+    },
+    "bbh/causal_judgement/41": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 764,
+      "completion": 2
+    },
+    "bbh/causal_judgement/42": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 785,
+      "completion": 2
+    },
+    "bbh/causal_judgement/53": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 672,
+      "completion": 2
+    },
+    "bbh/causal_judgement/54": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 776,
+      "completion": 2
+    },
+    "bbh/causal_judgement/58": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 716,
+      "completion": 2
+    },
+    "bbh/causal_judgement/8": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 749,
+      "completion": 2
+    },
+    "bbh/causal_judgement/81": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 1078,
+      "completion": 2
+    },
+    "bbh/causal_judgement/88": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 716,
+      "completion": 2
+    },
+    "bbh/causal_judgement/98": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 748,
+      "completion": 2
+    },
+    "bbh/dyck_languages/101": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 576,
+      "completion": 3
+    },
+    "bbh/dyck_languages/106": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 608,
+      "completion": 6
+    },
+    "bbh/dyck_languages/113": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 576,
+      "completion": 4
+    },
+    "bbh/dyck_languages/117": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 605,
+      "completion": 160
+    },
+    "bbh/dyck_languages/121": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 591,
+      "completion": 19
+    },
+    "bbh/dyck_languages/123": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/dyck_languages/126": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 581,
+      "completion": 5
+    },
+    "bbh/dyck_languages/128": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 4
+    },
+    "bbh/dyck_languages/13": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 651,
+      "completion": 4
+    },
+    "bbh/dyck_languages/132": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 577,
+      "completion": 4
+    },
+    "bbh/dyck_languages/133": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 585,
+      "completion": 3
+    },
+    "bbh/dyck_languages/137": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 590,
+      "completion": 11
+    },
+    "bbh/dyck_languages/143": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 576,
+      "completion": 160
+    },
+    "bbh/dyck_languages/147": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 7
+    },
+    "bbh/dyck_languages/15": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 578,
+      "completion": 3
+    },
+    "bbh/dyck_languages/150": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 579,
+      "completion": 7
+    },
+    "bbh/dyck_languages/153": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 607,
+      "completion": 6
+    },
+    "bbh/dyck_languages/155": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 609,
+      "completion": 3
+    },
+    "bbh/dyck_languages/161": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 3
+    },
+    "bbh/dyck_languages/166": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 580,
+      "completion": 160
+    },
+    "bbh/dyck_languages/167": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 606,
+      "completion": 3
+    },
+    "bbh/dyck_languages/170": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 621,
+      "completion": 4
+    },
+    "bbh/dyck_languages/172": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 584,
+      "completion": 3
+    },
+    "bbh/dyck_languages/174": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 662,
+      "completion": 87
+    },
+    "bbh/dyck_languages/175": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 602,
+      "completion": 3
+    },
+    "bbh/dyck_languages/181": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 581,
+      "completion": 160
+    },
+    "bbh/dyck_languages/183": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 581,
+      "completion": 160
+    },
+    "bbh/dyck_languages/184": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 666,
+      "completion": 160
+    },
+    "bbh/dyck_languages/186": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 634,
+      "completion": 6
+    },
+    "bbh/dyck_languages/196": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 3
+    },
+    "bbh/dyck_languages/198": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 644,
+      "completion": 3
+    },
+    "bbh/dyck_languages/20": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 578,
+      "completion": 5
+    },
+    "bbh/dyck_languages/212": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 667,
+      "completion": 160
+    },
+    "bbh/dyck_languages/213": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 587,
+      "completion": 15
+    },
+    "bbh/dyck_languages/214": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 580,
+      "completion": 6
+    },
+    "bbh/dyck_languages/220": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 573,
+      "completion": 3
+    },
+    "bbh/dyck_languages/222": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 591,
+      "completion": 64
+    },
+    "bbh/dyck_languages/229": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 583,
+      "completion": 12
+    },
+    "bbh/dyck_languages/231": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 588,
+      "completion": 15
+    },
+    "bbh/dyck_languages/233": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 590,
+      "completion": 160
+    },
+    "bbh/dyck_languages/234": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 580,
+      "completion": 6
+    },
+    "bbh/dyck_languages/236": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 588,
+      "completion": 160
+    },
+    "bbh/dyck_languages/240": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 597,
+      "completion": 23
+    },
+    "bbh/dyck_languages/241": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 580,
+      "completion": 10
+    },
+    "bbh/dyck_languages/25": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 578,
+      "completion": 4
+    },
+    "bbh/dyck_languages/28": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 662,
+      "completion": 160
+    },
+    "bbh/dyck_languages/33": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 582,
+      "completion": 160
+    },
+    "bbh/dyck_languages/38": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 579,
+      "completion": 10
+    },
+    "bbh/dyck_languages/4": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 596,
+      "completion": 160
+    },
+    "bbh/dyck_languages/42": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 3
+    },
+    "bbh/dyck_languages/43": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 576,
+      "completion": 6
+    },
+    "bbh/dyck_languages/44": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 590,
+      "completion": 2
+    },
+    "bbh/dyck_languages/62": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 595,
+      "completion": 7
+    },
+    "bbh/dyck_languages/69": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 598,
+      "completion": 12
+    },
+    "bbh/dyck_languages/72": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 583,
+      "completion": 5
+    },
+    "bbh/dyck_languages/86": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 576,
+      "completion": 160
+    },
+    "bbh/dyck_languages/87": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 629,
+      "completion": 160
+    },
+    "bbh/dyck_languages/92": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 580,
+      "completion": 160
+    },
+    "bbh/dyck_languages/93": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 581,
+      "completion": 3
+    },
+    "bbh/dyck_languages/97": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 3
+    },
+    "bbh/multistep_arithmetic_two/111": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/115": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/120": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/121": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 3
+    },
+    "bbh/multistep_arithmetic_two/122": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/126": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/13": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/130": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/138": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 3
+    },
+    "bbh/multistep_arithmetic_two/139": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 3
+    },
+    "bbh/multistep_arithmetic_two/143": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/146": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/148": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/157": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/158": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/161": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/164": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/172": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/178": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/181": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/184": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 3
+    },
+    "bbh/multistep_arithmetic_two/185": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/186": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/189": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/194": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/195": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/196": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/198": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/199": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/20": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 3
+    },
+    "bbh/multistep_arithmetic_two/206": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 3
+    },
+    "bbh/multistep_arithmetic_two/207": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/209": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/211": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 25
+    },
+    "bbh/multistep_arithmetic_two/218": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/222": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 2
+    },
+    "bbh/multistep_arithmetic_two/224": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 3
+    },
+    "bbh/multistep_arithmetic_two/23": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/231": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/234": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/237": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/239": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/241": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/243": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 7
+    },
+    "bbh/multistep_arithmetic_two/249": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 3
+    },
+    "bbh/multistep_arithmetic_two/3": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/38": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/40": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/44": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/5": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/59": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/66": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/72": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 3
+    },
+    "bbh/multistep_arithmetic_two/73": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 3
+    },
+    "bbh/multistep_arithmetic_two/83": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 4
+    },
+    "bbh/multistep_arithmetic_two/87": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/91": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/94": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 5
+    },
+    "bbh/multistep_arithmetic_two/97": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 574,
+      "completion": 3
+    },
+    "bbh/multistep_arithmetic_two/98": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 575,
+      "completion": 3
+    },
+    "bbh/sports_understanding/105": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 572,
+      "completion": 2
+    },
+    "bbh/sports_understanding/111": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 565,
+      "completion": 2
+    },
+    "bbh/sports_understanding/114": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 566,
+      "completion": 2
+    },
+    "bbh/sports_understanding/116": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 566,
+      "completion": 2
+    },
+    "bbh/sports_understanding/119": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 565,
+      "completion": 2
+    },
+    "bbh/sports_understanding/128": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 569,
+      "completion": 2
+    },
+    "bbh/sports_understanding/149": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 568,
+      "completion": 2
+    },
+    "bbh/sports_understanding/170": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 566,
+      "completion": 2
+    },
+    "bbh/sports_understanding/174": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 566,
+      "completion": 2
+    },
+    "bbh/sports_understanding/175": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 564,
+      "completion": 2
+    },
+    "bbh/sports_understanding/18": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 563,
+      "completion": 2
+    },
+    "bbh/sports_understanding/188": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 565,
+      "completion": 2
+    },
+    "bbh/sports_understanding/2": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 567,
+      "completion": 2
+    },
+    "bbh/sports_understanding/20": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 564,
+      "completion": 2
+    },
+    "bbh/sports_understanding/220": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 562,
+      "completion": 2
+    },
+    "bbh/sports_understanding/222": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 566,
+      "completion": 2
+    },
+    "bbh/sports_understanding/223": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 565,
+      "completion": 2
+    },
+    "bbh/sports_understanding/241": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 568,
+      "completion": 2
+    },
+    "bbh/sports_understanding/242": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 565,
+      "completion": 2
+    },
+    "bbh/sports_understanding/246": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 563,
+      "completion": 2
+    },
+    "bbh/sports_understanding/25": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 565,
+      "completion": 2
+    },
+    "bbh/sports_understanding/39": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 563,
+      "completion": 2
+    },
+    "bbh/sports_understanding/4": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 566,
+      "completion": 2
+    },
+    "bbh/sports_understanding/49": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 564,
+      "completion": 2
+    },
+    "bbh/sports_understanding/56": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 567,
+      "completion": 2
+    },
+    "bbh/sports_understanding/63": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 566,
+      "completion": 2
+    },
+    "bbh/sports_understanding/65": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 566,
+      "completion": 2
+    },
+    "bbh/sports_understanding/76": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 564,
+      "completion": 2
+    },
+    "bbh/sports_understanding/92": {
+      "a": false,
+      "b": false,
+      "local": false,
+      "prompt": 566,
+      "completion": 2
+    },
+    "bbh/sports_understanding/93": {
+      "a": true,
+      "b": true,
+      "local": false,
+      "prompt": 566,
+      "completion": 2
+    },
+    "bbh/word_sorting/110": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 576,
+      "completion": 14
+    },
+    "bbh/word_sorting/114": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 587,
+      "completion": 21
+    },
+    "bbh/word_sorting/119": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 586,
+      "completion": 27
+    },
+    "bbh/word_sorting/126": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 594,
+      "completion": 30
+    },
+    "bbh/word_sorting/127": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 585,
+      "completion": 26
+    },
+    "bbh/word_sorting/128": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 577,
+      "completion": 17
+    },
+    "bbh/word_sorting/136": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 585,
+      "completion": 22
+    },
+    "bbh/word_sorting/139": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 565,
+      "completion": 6
+    },
+    "bbh/word_sorting/14": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 571,
+      "completion": 11
+    },
+    "bbh/word_sorting/140": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 606,
+      "completion": 41
+    },
+    "bbh/word_sorting/144": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 583,
+      "completion": 20
+    },
+    "bbh/word_sorting/147": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 585,
+      "completion": 25
+    },
+    "bbh/word_sorting/150": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 578,
+      "completion": 18
+    },
+    "bbh/word_sorting/151": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 591,
+      "completion": 32
+    },
+    "bbh/word_sorting/154": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 566,
+      "completion": 8
+    },
+    "bbh/word_sorting/157": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 599,
+      "completion": 40
+    },
+    "bbh/word_sorting/16": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 600,
+      "completion": 40
+    },
+    "bbh/word_sorting/167": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 578,
+      "completion": 21
+    },
+    "bbh/word_sorting/175": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 567,
+      "completion": 7
+    },
+    "bbh/word_sorting/177": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 594,
+      "completion": 33
+    },
+    "bbh/word_sorting/184": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 577,
+      "completion": 16
+    },
+    "bbh/word_sorting/189": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 594,
+      "completion": 33
+    },
+    "bbh/word_sorting/190": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 580,
+      "completion": 14
+    },
+    "bbh/word_sorting/194": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 583,
+      "completion": 21
+    },
+    "bbh/word_sorting/199": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 592,
+      "completion": 31
+    },
+    "bbh/word_sorting/202": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 573,
+      "completion": 13
+    },
+    "bbh/word_sorting/203": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 594,
+      "completion": 35
+    },
+    "bbh/word_sorting/204": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 582,
+      "completion": 23
+    },
+    "bbh/word_sorting/209": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 590,
+      "completion": 27
+    },
+    "bbh/word_sorting/215": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 593,
+      "completion": 29
+    },
+    "bbh/word_sorting/216": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 578,
+      "completion": 18
+    },
+    "bbh/word_sorting/219": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 596,
+      "completion": 32
+    },
+    "bbh/word_sorting/220": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 572,
+      "completion": 12
+    },
+    "bbh/word_sorting/225": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 571,
+      "completion": 11
+    },
+    "bbh/word_sorting/23": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 576,
+      "completion": 17
+    },
+    "bbh/word_sorting/230": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 600,
+      "completion": 34
+    },
+    "bbh/word_sorting/236": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 593,
+      "completion": 33
+    },
+    "bbh/word_sorting/245": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 579,
+      "completion": 19
+    },
+    "bbh/word_sorting/246": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 592,
+      "completion": 27
+    },
+    "bbh/word_sorting/247": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 587,
+      "completion": 23
+    },
+    "bbh/word_sorting/27": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 571,
+      "completion": 12
+    },
+    "bbh/word_sorting/34": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 10
+    },
+    "bbh/word_sorting/38": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 565,
+      "completion": 5
+    },
+    "bbh/word_sorting/47": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 576,
+      "completion": 16
+    },
+    "bbh/word_sorting/48": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 583,
+      "completion": 21
+    },
+    "bbh/word_sorting/5": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 582,
+      "completion": 22
+    },
+    "bbh/word_sorting/52": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 573,
+      "completion": 14
+    },
+    "bbh/word_sorting/55": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 592,
+      "completion": 25
+    },
+    "bbh/word_sorting/60": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 580,
+      "completion": 20
+    },
+    "bbh/word_sorting/64": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 577,
+      "completion": 18
+    },
+    "bbh/word_sorting/67": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 603,
+      "completion": 37
+    },
+    "bbh/word_sorting/76": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 592,
+      "completion": 29
+    },
+    "bbh/word_sorting/8": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 569,
+      "completion": 9
+    },
+    "bbh/word_sorting/84": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 566,
+      "completion": 6
+    },
+    "bbh/word_sorting/85": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 584,
+      "completion": 22
+    },
+    "bbh/word_sorting/87": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 594,
+      "completion": 31
+    },
+    "bbh/word_sorting/94": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 581,
+      "completion": 21
+    },
+    "bbh/word_sorting/95": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 588,
+      "completion": 29
+    },
+    "bbh/word_sorting/97": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 585,
+      "completion": 23
+    },
+    "bbh/word_sorting/99": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 567,
+      "completion": 7
+    },
+    "fresh/boolean_expressions/1": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 567,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/13": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 581,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/17": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 587,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/21": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 591,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/25": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 595,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/29": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 599,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/33": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 603,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/37": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 608,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/41": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 614,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/45": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 617,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/49": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 621,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/5": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 571,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/53": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 626,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/57": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 630,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/61": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 638,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/65": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 641,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/69": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 646,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/73": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 647,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/77": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 657,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/81": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 660,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/85": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 662,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/89": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 670,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/9": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 578,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/93": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 671,
+      "completion": 2
+    },
+    "fresh/boolean_expressions/97": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 678,
+      "completion": 2
+    },
+    "fresh/dyck_languages/10": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 579,
+      "completion": 6
+    },
+    "fresh/dyck_languages/14": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 580,
+      "completion": 160
+    },
+    "fresh/dyck_languages/18": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 581,
+      "completion": 6
+    },
+    "fresh/dyck_languages/2": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 577,
+      "completion": 4
+    },
+    "fresh/dyck_languages/22": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 582,
+      "completion": 6
+    },
+    "fresh/dyck_languages/26": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 583,
+      "completion": 7
+    },
+    "fresh/dyck_languages/30": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 584,
+      "completion": 12
+    },
+    "fresh/dyck_languages/34": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 585,
+      "completion": 7
+    },
+    "fresh/dyck_languages/38": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 586,
+      "completion": 160
+    },
+    "fresh/dyck_languages/42": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 587,
+      "completion": 160
+    },
+    "fresh/dyck_languages/46": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 588,
+      "completion": 160
+    },
+    "fresh/dyck_languages/50": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 589,
+      "completion": 51
+    },
+    "fresh/dyck_languages/54": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 590,
+      "completion": 8
+    },
+    "fresh/dyck_languages/58": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 591,
+      "completion": 160
+    },
+    "fresh/dyck_languages/6": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 578,
+      "completion": 3
+    },
+    "fresh/dyck_languages/62": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 592,
+      "completion": 160
+    },
+    "fresh/dyck_languages/66": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 593,
+      "completion": 160
+    },
+    "fresh/dyck_languages/70": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 594,
+      "completion": 11
+    },
+    "fresh/dyck_languages/74": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 595,
+      "completion": 14
+    },
+    "fresh/dyck_languages/78": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 596,
+      "completion": 160
+    },
+    "fresh/dyck_languages/82": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 597,
+      "completion": 160
+    },
+    "fresh/dyck_languages/86": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 598,
+      "completion": 160
+    },
+    "fresh/dyck_languages/90": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 599,
+      "completion": 160
+    },
+    "fresh/dyck_languages/94": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 600,
+      "completion": 160
+    },
+    "fresh/dyck_languages/98": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 601,
+      "completion": 13
+    },
+    "fresh/multistep_arithmetic_two/0": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/12": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/16": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 3
+    },
+    "fresh/multistep_arithmetic_two/20": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/24": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 569,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/28": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 569,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/32": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 569,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/36": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/4": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 569,
+      "completion": 4
+    },
+    "fresh/multistep_arithmetic_two/40": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/44": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 568,
+      "completion": 4
+    },
+    "fresh/multistep_arithmetic_two/48": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/52": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/56": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/60": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 569,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/64": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 569,
+      "completion": 4
+    },
+    "fresh/multistep_arithmetic_two/68": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 6
+    },
+    "fresh/multistep_arithmetic_two/72": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 569,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/76": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 569,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/8": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/80": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/84": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 569,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/88": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 4
+    },
+    "fresh/multistep_arithmetic_two/92": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 570,
+      "completion": 5
+    },
+    "fresh/multistep_arithmetic_two/96": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 569,
+      "completion": 4
+    },
+    "fresh/word_sorting/11": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 593,
+      "completion": 37
+    },
+    "fresh/word_sorting/15": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 593,
+      "completion": 33
+    },
+    "fresh/word_sorting/19": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 588,
+      "completion": 28
+    },
+    "fresh/word_sorting/23": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 596,
+      "completion": 32
+    },
+    "fresh/word_sorting/27": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 595,
+      "completion": 35
+    },
+    "fresh/word_sorting/3": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 592,
+      "completion": 35
+    },
+    "fresh/word_sorting/31": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 592,
+      "completion": 32
+    },
+    "fresh/word_sorting/35": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 593,
+      "completion": 33
+    },
+    "fresh/word_sorting/39": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 592,
+      "completion": 32
+    },
+    "fresh/word_sorting/43": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 592,
+      "completion": 32
+    },
+    "fresh/word_sorting/47": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 593,
+      "completion": 33
+    },
+    "fresh/word_sorting/51": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 593,
+      "completion": 33
+    },
+    "fresh/word_sorting/55": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 591,
+      "completion": 24
+    },
+    "fresh/word_sorting/59": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 593,
+      "completion": 33
+    },
+    "fresh/word_sorting/63": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 592,
+      "completion": 32
+    },
+    "fresh/word_sorting/67": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 594,
+      "completion": 34
+    },
+    "fresh/word_sorting/7": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 595,
+      "completion": 38
+    },
+    "fresh/word_sorting/71": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 591,
+      "completion": 31
+    },
+    "fresh/word_sorting/75": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 594,
+      "completion": 38
+    },
+    "fresh/word_sorting/79": {
+      "a": true,
+      "b": true,
+      "local": true,
+      "prompt": 595,
+      "completion": 35
+    },
+    "fresh/word_sorting/83": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 595,
+      "completion": 35
+    },
+    "fresh/word_sorting/87": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 591,
+      "completion": 31
+    },
+    "fresh/word_sorting/91": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 594,
+      "completion": 33
+    },
+    "fresh/word_sorting/95": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 593,
+      "completion": 36
+    },
+    "fresh/word_sorting/99": {
+      "a": false,
+      "b": true,
+      "local": true,
+      "prompt": 597,
+      "completion": 41
+    }
+  }
+}

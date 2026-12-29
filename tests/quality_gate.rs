@@ -322,3 +322,53 @@ fn repeated_case_loss_guard_uses_exact_means_and_inclusive_boundary() {
     );
     assert!(check(&doc, 1_000_001).is_err());
 }
+
+#[test]
+fn half_cost_is_exact_and_never_waives_quality_or_fresh_evidence() {
+    use perfit_rsi::{review_gate_with_policy, GatePolicy, Measurement};
+    let mut doc = shadow_pairs();
+    let manifest = perfit_rsi::parse(include_str!("../examples/generic-profiles.json")).unwrap();
+    let assess = |doc: &Value, required| {
+        let policy = GatePolicy {
+            min_cost_reduction_bps: Some(required),
+            measurement: Some(Measurement {
+                max_case_loss_ppm: Some(0),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        review_gate_with_policy(doc, Some(&manifest), &policy, None)
+    };
+    for pair in doc["pairs"].as_array_mut().unwrap() {
+        pair["baseline"]["correct_route"] = json!(false);
+        pair["candidate"]["correct_route"] = json!(true);
+        pair["baseline"]["cost"] = json!(2);
+        pair["candidate"]["cost"] = json!(1);
+    }
+    let (ready, report) = assess(&doc, 5000).unwrap();
+    assert!(ready);
+    assert_eq!(report["review"]["decision"]["cost_target"]["met"], true);
+    assert!(!assess(&doc, 5001).unwrap().0);
+    assert!(assess(&doc, 10_001).is_err());
+    assert!(assess(&doc, 0).is_err());
+    doc["pairs"][0]["candidate"]["cost"] = json!(1.000001);
+    let (ready, report) = assess(&doc, 5000).unwrap();
+    assert!(!ready);
+    assert_eq!(report["review"]["decision"]["cost_target"]["met"], false);
+    doc["pairs"][0]["candidate"]["cost"] = Value::Null;
+    assert_eq!(
+        assess(&doc, 5000).unwrap().1["review"]["verdict"],
+        "insufficient_evidence"
+    );
+    doc["pairs"][0]["candidate"]["cost"] = json!(0);
+    doc["pairs"][0]["candidate"]["correct_route"] = json!(false);
+    doc["pairs"][0]["baseline"]["correct_route"] = json!(true);
+    assert_eq!(assess(&doc, 5000).unwrap().1["review"]["verdict"], "reject");
+    for pair in doc["pairs"].as_array_mut().unwrap() {
+        pair["baseline"]["correct_route"] = json!(false);
+        pair["candidate"]["correct_route"] = json!(true);
+        pair["baseline"]["cost"] = json!(0);
+        pair["candidate"]["cost"] = json!(0);
+    }
+    assert!(!assess(&doc, 5000).unwrap().0);
+}

@@ -22,6 +22,9 @@ pub struct GatePolicy {
     pub gain_bps: usize,
     pub protected_bps: usize,
     pub cost_bps: usize,
+    /// Minimum total observed cost reduction, additional to the quality gates.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_cost_reduction_bps: Option<usize>,
     pub alpha_bps: usize,
 }
 impl Default for GatePolicy {
@@ -32,6 +35,7 @@ impl Default for GatePolicy {
             gain_bps: 500,
             protected_bps: 200,
             cost_bps: 1500,
+            min_cost_reduction_bps: None,
             alpha_bps: 500,
         }
     }
@@ -45,6 +49,9 @@ impl GatePolicy {
             || !(1..=10_000).contains(&self.gain_bps)
             || self.protected_bps > 10_000
             || self.cost_bps > 10_000
+            || self
+                .min_cost_reduction_bps
+                .is_some_and(|n| !(1..=10_000).contains(&n))
             || !(1..=500).contains(&self.alpha_bps)
         {
             return Err("invalid sample size, effect limits or alpha".into());
@@ -408,14 +415,28 @@ impl<'a> Cohort<'a> {
             }
             Some(rounded(&change)?)
         };
+        let cost_target = policy.min_cost_reduction_bps.map(|minimum| {
+            // Decide on totals before the six-decimal display rounding.
+            let met = !base.cost.is_zero()
+                && candidate.cost <= &base.cost * ratio(10_000 - minimum, 10_000);
+            if !met {
+                reasons.push(format!(
+                    "Cost reduction requires a positive baseline and savings of at least {minimum} basis points."
+                ));
+            }
+            json!({"minimum_bps":minimum,"met":met})
+        });
         if n < policy.min_pairs {
             reasons.push(format!(
                 "At least {} comparable cases are required to recommend promotion.",
                 policy.min_pairs
             ));
         }
-        let decision = json!({"passed":reasons.is_empty(), "reasons":reasons, "relative_gain":relative_gain,
+        let mut decision = json!({"passed":reasons.is_empty(), "reasons":reasons, "relative_gain":relative_gain,
             "max_regression":rounded(&max_regression)?, "cost_change":cost_change, "unverified_metrics":[]});
+        if let Some(target) = cost_target {
+            decision["cost_target"] = target;
+        }
         Ok((
             decision,
             reasons,
