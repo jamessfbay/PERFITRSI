@@ -8,6 +8,8 @@ pub(super) enum Generator {
     Learn {
         features: Vec<String>,
         actions: Vec<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        min_support: Option<usize>,
     },
     Adapter {
         protocol: String,
@@ -22,7 +24,9 @@ impl Generator {
         id(doc, "project")?;
         let g: Self = serde_json::from_value(value.clone()).map_err(|e| e.to_string())?;
         match &g {
-            Self::Learn { features, actions } => {
+            Self::Learn {
+                features, actions, ..
+            } => {
                 for list in [features, actions] {
                     if list.is_empty()
                         || list.len() > 32
@@ -40,7 +44,10 @@ impl Generator {
         Ok(Some(g))
     }
     pub fn retain(&self, signal: &Value, retained: &mut Value) -> Result<()> {
-        if let Self::Learn { features, actions } = self {
+        if let Self::Learn {
+            features, actions, ..
+        } = self
+        {
             let data = signal["features"]
                 .as_object()
                 .ok_or("missing training features")?;
@@ -69,6 +76,22 @@ impl State {
                 .as_ref()
                 .filter(|keys| !keys.is_empty())
                 .ok_or("automatic generation requires limits.patch_keys")?;
+            if let Generator::Learn {
+                min_support: Some(n),
+                features,
+                ..
+            } = g
+            {
+                if !(2..=self.limits.batch_size).contains(n)
+                    || features
+                        .iter()
+                        .collect::<std::collections::BTreeSet<_>>()
+                        .len()
+                        != features.len()
+                {
+                    return Err("require distinct features and min_support in 2..batch_size".into());
+                }
+            }
             if matches!(g, Generator::Learn { .. }) && !keys.iter().any(|s| s == "override") {
                 return Err("learn requires the override key".into());
             }
@@ -91,6 +114,40 @@ impl State {
     }
 
     pub(super) fn generate(&mut self, ledger: &Ledger) -> Result<()> {
+        if let Some(Generator::Learn {
+            features,
+            min_support: Some(required),
+            ..
+        }) = &self.generator
+        {
+            let mut keys: Vec<_> = self.pending.keys().collect();
+            keys.sort_by_key(|k| self.queue_order.get(*k).copied().unwrap_or_default());
+            let data: Vec<_> = keys
+                .iter()
+                .take(self.limits.batch_size)
+                .map(|k| &self.pending[*k])
+                .filter(|v| v["features"].is_object())
+                .collect();
+            let patch = supported_override(&data, features, *required, ledger)?;
+            if patch.is_none() && self.pending.len() < self.limits.batch_size {
+                self.set(
+                    AwaitingRules,
+                    "waiting for more independent labeled failures",
+                );
+                return Ok(());
+            }
+            self.take_batch(None);
+            self.new_round();
+            self.candidate = Value::Null;
+            if let Some(patch) = patch {
+                return self.install_generated(ledger,&json!({"on":["failure","regression","cost"],
+                    "family":"supported-override","patch":patch,
+                    "goal":"Correct repeated failures with consistent labels.",
+                    "falsifier":"Reject any regression on fresh protected cases or insufficient utility gain."}));
+            }
+            self.finish(false, "no consistent untried override in the full batch");
+            return Ok(());
+        }
         self.take_batch(None);
         self.new_round();
         self.candidate = Value::Null;
@@ -189,4 +246,66 @@ impl State {
         }
         self.install(rule)
     }
+}
+
+/// Enumerate one- and two-feature guards. A case can contribute at most
+/// one vote. Conflicting labels disqualify a guard, even on the same case.
+fn supported_override(
+    data: &[&Value],
+    features: &[String],
+    required: usize,
+    ledger: &Ledger,
+) -> Result<Option<Value>> {
+    use std::collections::{BTreeSet, HashMap};
+    struct Bucket<'a> {
+        action: &'a str,
+        cases: BTreeSet<&'a str>,
+        conflict: bool,
+    }
+    let mut best = None;
+    let mut winner = None;
+    for (i, first) in features.iter().enumerate() {
+        for second in std::iter::once(None).chain(features[i + 1..].iter().map(Some)) {
+            let mut groups = HashMap::new();
+            for row in data {
+                let values = &row["features"];
+                let Some(a) = values.get(first) else { continue };
+                let b = second.and_then(|k| values.get(k));
+                if second.is_some() && b.is_none() {
+                    continue;
+                }
+                let action = id(row, "desired_action")?;
+                let bucket = groups.entry((a, b)).or_insert_with(|| Bucket {
+                    action,
+                    cases: BTreeSet::new(),
+                    conflict: false,
+                });
+                bucket.conflict |= bucket.action != action;
+                bucket.cases.insert(id(row, "case_id")?);
+            }
+            for ((a, b), bucket) in groups {
+                if bucket.conflict || bucket.cases.len() < required {
+                    continue;
+                }
+                let mut guard = json!({});
+                guard[first] = a.clone();
+                if let (Some(field), Some(value)) = (second, b) {
+                    guard[field] = value.clone();
+                }
+                let patch = json!({"override":{"when":guard,"action":bucket.action}});
+                let rank = (
+                    std::cmp::Reverse(bucket.cases.len()),
+                    second.is_some(),
+                    digest(&patch)?,
+                );
+                if best.as_ref().is_none_or(|prior| &rank < prior)
+                    && !ledger.known("patch", &rank.2)?
+                {
+                    best = Some(rank);
+                    winner = Some(patch);
+                }
+            }
+        }
+    }
+    Ok(winner)
 }

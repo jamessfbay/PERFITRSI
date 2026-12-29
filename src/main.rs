@@ -11,7 +11,7 @@ use std::{
     process::ExitCode,
 };
 
-const HELP: &str = "rsi runtime DATABASE < command.json\nrsi backup SOURCE NEW_FILE\nrsi restore BACKUP NEW_DATABASE\nrsi worker [--once] DATABASE TENANT PROJECT PROFILE /absolute/adapter [args...]\nrsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE] [--policy FILE]\nrsi review-gate FILE|- [--profiles FILE] [--policy FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi error-target FILE|-\nrsi ensemble FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi sweep-session\nrsi cascade FILE|-\nrsi heldout FILE|-\nrsi scoped-route FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi power DISCORDANT FIX_SHARE ALPHA\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
+const HELP: &str = "rsi runtime DATABASE < command.json\nrsi runtime-session DATABASE\nrsi cascade-session\nrsi backup SOURCE NEW_FILE\nrsi restore BACKUP NEW_DATABASE\nrsi worker [--once] DATABASE TENANT PROJECT PROFILE /absolute/adapter [args...]\nrsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE] [--policy FILE]\nrsi review-gate FILE|- [--profiles FILE] [--policy FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi error-target FILE|-\nrsi ensemble FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi sweep-session\nrsi cascade FILE|-\nrsi cascade-panel FILE|-\nrsi exact-route FILE|-\nrsi heldout FILE|-\nrsi scoped-route FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi power DISCORDANT FIX_SHARE ALPHA\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
 
 fn bounded(reader: impl Read) -> Result<String, String> {
     let mut data = String::new();
@@ -43,6 +43,26 @@ fn file(path: &str) -> Result<Value, String> {
     parse(&bounded(
         fs::File::open(path).map_err(|error| format!("{path}: {error}"))?,
     )?)
+}
+
+fn stream(mut process: impl FnMut(&Value) -> Result<Value, String>) -> Result<u8, String> {
+    use std::io::Write;
+    let mut reader = io::stdin().lock();
+    let mut writer = io::stdout().lock();
+    let mut line = String::new();
+    loop {
+        line.clear();
+        if read_line(&mut reader, &mut line).map_err(|e| e.to_string())? == 0 {
+            return Ok(0);
+        }
+        let result = match parse(&line).and_then(|doc| process(&doc)) {
+            Ok(value) => value,
+            Err(error) => json!({"error":error,"code":classify(&error).0}),
+        };
+        writeln!(writer, "{result}")
+            .and_then(|()| writer.flush())
+            .map_err(|e| e.to_string())?;
+    }
 }
 
 fn run(args: &[String]) -> Result<u8, String> {
@@ -90,6 +110,12 @@ fn run(args: &[String]) -> Result<u8, String> {
             return Ok(0);
         }
         "worker" => return worker_cli::run(&args[1..]),
+        "cascade-session" if args.len() == 1 => return stream(perfit_rsi::cascade_document),
+        "runtime-session" if args.len() == 2 => {
+            let auth = env::var("RSI_TOKEN").map_err(|_| "missing RSI_TOKEN")?;
+            let mut session = perfit_rsi::runtime::Session::open(&args[1])?;
+            return stream(|doc| session.execute(doc, &auth));
+        }
         "runtime" if args.len() == 2 => {
             let data = bounded(io::stdin())?;
             println!(
@@ -103,7 +129,8 @@ fn run(args: &[String]) -> Result<u8, String> {
         "search-session" if args.len() == 1 => return search_io::run(true, false),
         "search-session-batch" if args.len() == 1 => return search_io::run(true, true),
         "evaluate" | "review" | "review-gate" | "study" | "roster" | "screen" | "sweep"
-        | "ensemble" | "error-target" | "heldout" | "cascade" | "scoped-route" => (),
+        | "ensemble" | "error-target" | "heldout" | "cascade" | "cascade-panel" | "exact-route"
+        | "scoped-route" => (),
         _ => return Err(HELP.to_string()),
     }
     let mut path = None;
@@ -159,11 +186,18 @@ fn run(args: &[String]) -> Result<u8, String> {
         println!("{report}");
         return Ok(u8::from(!ready));
     }
-    if action == "cascade" {
+    if matches!(action, "cascade" | "cascade-panel" | "exact-route") {
         if manifest.is_some() {
             return Err("cascade does not take a profile".into());
         }
-        println!("{}", perfit_rsi::cascade_document(&doc)?);
+        let report = if action == "exact-route" {
+            perfit_rsi::exact_route_document(&doc)?
+        } else if action == "cascade-panel" {
+            perfit_rsi::cascade_panel(&doc)?
+        } else {
+            perfit_rsi::cascade_document(&doc)?
+        };
+        println!("{report}");
         return Ok(0);
     }
     if action == "scoped-route" {
@@ -231,17 +265,21 @@ fn main() -> ExitCode {
     match run(&env::args().skip(1).collect::<Vec<_>>()) {
         Ok(code) => ExitCode::from(code),
         Err(error) => {
-            let (code, status) = if error.starts_with("database:") {
-                ("storage", 3)
-            } else if error.contains("credential") || error.starts_with("role cannot") {
-                ("authentication", 4)
-            } else if error.starts_with("worker lease") {
-                ("lease_conflict", 6)
-            } else {
-                ("invalid_request", 2)
-            };
+            let (code, status) = classify(&error);
             eprintln!("{}", json!({"error":error,"code":code}));
             ExitCode::from(status)
         }
+    }
+}
+
+fn classify(error: &str) -> (&'static str, u8) {
+    if error.starts_with("database:") {
+        ("storage", 3)
+    } else if error.contains("credential") || error.starts_with("role cannot") {
+        ("authentication", 4)
+    } else if error.starts_with("worker lease") {
+        ("lease_conflict", 6)
+    } else {
+        ("invalid_request", 2)
     }
 }

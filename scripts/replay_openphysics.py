@@ -97,7 +97,7 @@ def leaderboard(site, tasks, records):
     return sorted(full), groups, board, dict(counts)
 
 
-def replay(binary, tasks, groups, stages, target, floor):
+def replay(binary, tasks, groups, stages, target, floor, routing=None):
     entries = []
     for task in tasks:
         for stage in stages:
@@ -109,6 +109,9 @@ def replay(binary, tasks, groups, stages, target, floor):
                                 score_ppm=fixed(row["points"], 10000), cost_micros=fixed(row["cost"], 1000000)))
     doc = dict(schema="perfit-rsi-cascade/v1", mode="replay", session_id=REV, stages=stages, tasks=tasks,
                target_level=target, min_score_ppm=floor * 10000, results=entries)
+
+    if routing is not None:
+        doc["routing"] = routing
 
     def run(plan):
         return json.loads(subprocess.check_output([binary, "cascade", "-"], input=json.dumps(plan), text=True))
@@ -144,6 +147,14 @@ def replay(binary, tasks, groups, stages, target, floor):
         if level(chosen) < 3 <= level(baseline):
             lost_l3.append(task)
         repro += bool(result["reached"] and chosen["repro"])
+    if routing is not None:
+        return dict(
+            stages=stages, target=target, floor=floor, policy_sha256=report["policy_sha256"],
+            calls=report["calls"], by_stage=report["calls_by_stage"], cost_usd=report["cost_micros"]/1e6,
+            mean_points=round(report["mean_score_ppm"]/10000, 6),
+            l3=sum(r["level"] >= 3 for r in report["outcomes"]),
+            l4=sum(r["level"] >= 4 for r in report["outcomes"]),
+            gained_points=gains, lost_points=losses, lost_L3=lost_l3, lost_L4=lost_l4)
     return dict(stages=stages, policy_sha256=report["policy_sha256"], target=target, points_floor=floor, reached=report["reached"],
                 reached_marked_reproduction=repro, calls=report["calls"], by_stage=report["calls_by_stage"],
                 cost_usd=report["cost_micros"] / 1e6, mean_points=round(report["mean_score_ppm"] / 10000, 6),

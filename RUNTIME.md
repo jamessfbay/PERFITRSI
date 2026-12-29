@@ -1,6 +1,40 @@
-# PERFITRSI Runtime 0.14.0
+# PERFITRSI Runtime 0.15.0
 
 The Rust runtime owns a durable round for each tenant, project and versioned strategy profile. It selects a bounded change, requests work, runs the existing paired evaluator, waits for release approval, and reconciles host state. The host owns real observations, effect identities and the binding used by the business application. A timer can restart at any point.
+
+## Sessions and batched feedback
+
+After registration and binding, start `rsi runtime-session /absolute/path/to/db` with one acting credential in `RSI_TOKEN`. Use local pipes accessible only to that principal. Each newline-delimited JSON command receives one reply. The process reuses a local SQLite connection and prepared statements. Every command checks the credential and scope again, including expiration and revocation. Use `rsi runtime` for initialization, rotation and PostgreSQL. Close sessions before replacing or restoring a database.
+
+```json
+{"op":"signals","tenant":"example-org","project":"helpdesk","profile":"support-routing/v1","signals":[{"event_id":"e1","evidence_id":"r1","case_id":"a","kind":"misrouted_ticket","version":"router-2026.12"},{"event_id":"e2","evidence_id":"r2","case_id":"b","kind":"misrouted_ticket","version":"router-2026.12"}]}
+```
+
+The host can submit 1 to 256 signals in one command on either backend. Single-signal validation, ordering and deduplication apply. All rows belong to the outer scope. Conflicting identities, invalid rows or queue overflow abort the whole transaction. A successful response reports `batch.accepted` and `batch.ignored`. Accepted events may update an existing pending case. The event ledger retains individual identities while one audit summary covers the state-changing batch. No job is dispatched by ingestion. If the response is lost, resend identical event and evidence IDs.
+
+For cascade planning, start `rsi cascade-session`. Each line carries a complete plan with its observed prefix. Keep the same session ID and policy between requests, and persist the evidence outside the process. Both session commands return a JSON error on an invalid request and continue after a recoverable error. Oversized or unreadable frames terminate the process. Reconcile a lost job response with `lookup` before executing another effect. See [session benchmarks](RUNTIME_PERFORMANCE.md).
+
+## Adaptive policies
+
+For repeated tasks with a trusted historical grade, [freeze both thresholds per task](COST_CONTROL.md#host-integration) before dispatch. Use `cascade-panel` for shared policy experiments only when the same execution is valid across policies. Keep independent confirmation and production approval separate.
+
+These options are disabled when omitted. A new plan must be frozen before paid dispatch.
+
+* Add `min_support` to a `learn` generator to search all single features and pairs. It must be between 2 and `limits.batch_size`. Cases need distinct IDs. Any conflicting label disqualifies a guard. An untried rule with greater support wins, then fewer features, then the patch digest. A partial batch without a qualifying guard waits for new evidence without consuming a round. A full unsuccessful batch counts toward the existing stop limit. The original greedy generator remains available for longer conjunctions.
+* Set `policy.measurement.max_case_loss_ppm` in the range 0 through 1,000,000. Zero protects every comparable primary score. A value of 10,000 permits an absolute loss of 0.01 on the unit scale. For repeated scores, compare within-case means. Losses strictly above the limit veto admission and appear in `slices.case_loss.lost_cases`. Early canary protection uses `limits.harm_min_pairs`. The next round receives `prior_outcome.case_loss` after rollback. Combine with `preserve_level` to enforce both conditions.
+* An optional `routing` object in the [cascade document](OPENPHYSICS.md#host-contract) maps task IDs to frozen segments and segment names to ordered subsets of the registered stages. Both maps may be omitted to retain one shared path. The example below assumes `tasks` contains `a` and `b` and the registered stages include all three names.
+
+```json
+{
+  "routing": {
+    "segments": {"a":"routine","b":"critical"},
+    "paths": {"routine":["economy","primary"],"critical":["primary","specialist"]},
+    "preserve_both": true
+  }
+}
+```
+
+With `preserve_both` the incumbent result is replaced only if neither score nor level decreases and at least one improves. To challenge only strong results, set `routing.refine_from_level` and enable `preserve_both`. A first result below that level ends the task as a miss unless it already met both targets. For example, use level 4, a score floor of 1,000,000 and a refinement threshold of 4 to challenge only unsaturated L4 results. This is selective refinement, so it will not rescue an invalid first attempt. The complete routing configuration is included in the policy digest. Leave it out to preserve 0.14 request identities. Check score and milestone regressions again against the deployed baseline before promotion.
 
 ## Register a project
 

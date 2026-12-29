@@ -22,7 +22,7 @@ pub(super) fn pg_error(e: postgres::Error) -> String {
 macro_rules! write_sql {
     ($db:expr,$sql:expr,$($value:expr),+ $(,)?) => {{
         match $db {
-            Database::Local(c)=>c.execute($sql,rusqlite::params![$($value),+]).map_err(db_error)? as u64,
+            Database::Local(c)=>c.prepare_cached($sql).map_err(db_error)?.execute(rusqlite::params![$($value),+]).map_err(db_error)? as u64,
             #[cfg(feature="postgres-store")]
             Database::Shared(c)=>c.borrow_mut().execute($sql,&[$(&$value),+]).map_err(crate::runtime::database::pg_error)?,
         }
@@ -34,7 +34,7 @@ macro_rules! read_sql {
     ($db:expr,$sql:expr,[$($value:expr),+],[$($n:literal:$ty:ty),+]) => {{
         match $db {
             Database::Local(c)=>{
-                let mut stmt=c.prepare($sql).map_err(db_error)?;
+                let mut stmt=c.prepare_cached($sql).map_err(db_error)?;
                 let rows=stmt.query_map(rusqlite::params![$($value),+], |r|Ok(($(r.get::<_, $ty>($n)?,)+))).map_err(db_error)?;
                 rows.collect::<std::result::Result<Vec<_>,_>>().map_err(db_error)?
             }
@@ -61,10 +61,20 @@ impl Database {
         if path.contains("://") {
             return Err("database: use postgres and RSI_DATABASE_URL, or a local path".into());
         }
-        let c = store::open(path, create)?;
+        let db = Self::Local(store::open(path, create)?);
+        db.begin_local(readonly)?;
+        Ok(db)
+    }
+
+    pub(super) fn begin_local(&self, readonly: bool) -> Result<()> {
+        let c = match self {
+            Self::Local(c) => c,
+            #[cfg(feature = "postgres-store")]
+            Self::Shared(_) => return Err("database: expected SQLite session".into()),
+        };
         c.execute_batch(if readonly { "BEGIN" } else { "BEGIN IMMEDIATE" })
             .map_err(db_error)?;
-        Ok(Self::Local(c))
+        Ok(())
     }
 
     #[cfg(feature = "postgres-store")]
@@ -163,11 +173,11 @@ impl Database {
         }
     }
 
-    pub(super) fn commit(self) -> Result<()> {
+    pub(super) fn commit(&self) -> Result<()> {
         match self {
             Database::Local(c) => c.execute_batch("COMMIT").map_err(db_error),
             #[cfg(feature = "postgres-store")]
-            Database::Shared(c) => c.into_inner().batch_execute("COMMIT").map_err(pg_error),
+            Database::Shared(c) => c.borrow_mut().batch_execute("COMMIT").map_err(pg_error),
         }
     }
 }

@@ -98,7 +98,15 @@ impl<'a> Worker<'a> {
                 .unwrap()
                 .extend(self.scope.as_object().unwrap().clone());
             doc["op"] = json!(op);
-            execute_inner(self.path, &doc, self.credential, None, Some(&lease), None)
+            execute_inner(
+                self.path,
+                &doc,
+                self.credential,
+                None,
+                Some(&lease),
+                None,
+                None,
+            )
         };
         let op = if self.restarting { "lookup" } else { "tick" };
         let result = send(op, json!({}))?;

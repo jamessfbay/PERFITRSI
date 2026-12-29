@@ -1,6 +1,6 @@
 [package]
 name = "perfit-rsi"
-version = "0.14.0"
+version = "0.15.0"
 rust-version = "1.89"
 edition = "2021"
 license = "MIT"
@@ -16,6 +16,16 @@ include = [
     "/docs/images/*.svg",
     "RUNTIME.md",
     "OPENPHYSICS.md",
+    "RUNTIME_PERFORMANCE.md",
+    "ROUTING_REPLAY.json",
+    "COST_REPLAY.json",
+    "COST_CONTROL.md",
+    "scripts/benchmark_blind.py",
+    "BLIND_PROTOCOL.md",
+    "scripts/benchmark_cost.py",
+    "SESSION_RESULTS.json",
+    "scripts/benchmark_routing.py",
+    "scripts/benchmark_sessions.py",
     "OPENPHYSICS_REPLAY.json",
     "scripts/replay_openphysics.py",
     "src/runtime/*.rs",

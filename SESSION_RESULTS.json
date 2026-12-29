@@ -1,0 +1,124 @@
+{
+  "system": "Darwin",
+  "architecture": "arm64",
+  "cascade": {
+    "previous_cli": {
+      "p50_ms": 5.5971,
+      "p95_ms": 7.5586
+    },
+    "cli": {
+      "p50_ms": 5.6701,
+      "p95_ms": 7.2343
+    },
+    "session": {
+      "p50_ms": 0.4283,
+      "p95_ms": 0.4637
+    }
+  },
+  "sqlite": {
+    "previous_cli": {
+      "unique": 2048,
+      "duplicates": 64,
+      "committed": 2048,
+      "integrity": "ok",
+      "requests": 2112,
+      "elapsed_s": 15.0578,
+      "events_per_s": 136.01,
+      "p50_ms": 6.9375,
+      "p95_ms": 8.5178
+    },
+    "cli": {
+      "unique": 2048,
+      "duplicates": 64,
+      "committed": 2048,
+      "integrity": "ok",
+      "requests": 2112,
+      "elapsed_s": 14.4381,
+      "events_per_s": 141.85,
+      "p50_ms": 6.5723,
+      "p95_ms": 8.4093
+    },
+    "session": {
+      "unique": 2048,
+      "duplicates": 64,
+      "committed": 2048,
+      "integrity": "ok",
+      "requests": 2112,
+      "elapsed_s": 0.4274,
+      "events_per_s": 4791.75,
+      "p50_ms": 0.1945,
+      "p95_ms": 0.2526
+    },
+    "batch32": {
+      "unique": 2048,
+      "duplicates": 64,
+      "committed": 2048,
+      "integrity": "ok",
+      "requests": 66,
+      "elapsed_s": 0.0402,
+      "events_per_s": 50919.89,
+      "p50_ms": 0.5643,
+      "p95_ms": 0.6799
+    }
+  },
+  "processor": "Apple M1 Pro",
+  "reference": "0.14.0",
+  "runtime": "0.15.0",
+  "batch_trials": [
+    {
+      "unique": 131072,
+      "duplicates": 4096,
+      "committed": 131072,
+      "integrity": "ok",
+      "requests": 4224,
+      "elapsed_s": 2.6626,
+      "events_per_s": 49226.69,
+      "p50_ms": 0.5314,
+      "p95_ms": 0.7953
+    },
+    {
+      "unique": 131072,
+      "duplicates": 4096,
+      "committed": 131072,
+      "integrity": "ok",
+      "requests": 4224,
+      "elapsed_s": 2.5147,
+      "events_per_s": 52123.3,
+      "p50_ms": 0.523,
+      "p95_ms": 0.7401
+    },
+    {
+      "unique": 131072,
+      "duplicates": 4096,
+      "committed": 131072,
+      "integrity": "ok",
+      "requests": 4224,
+      "elapsed_s": 2.6116,
+      "events_per_s": 50187.97,
+      "p50_ms": 0.528,
+      "p95_ms": 0.7583
+    }
+  ],
+  "four_clients": {
+    "previous_cli": {
+      "elapsed_s": 30.01,
+      "events": 12171,
+      "duplicate_deliveries": 383,
+      "claims": 12171,
+      "integrity": "ok",
+      "p99_double_delivery_ms": 34.82
+    },
+    "session": {
+      "elapsed_s": 30.04,
+      "clients": 4,
+      "events": 126607,
+      "session": true,
+      "duplicate_deliveries": 3959,
+      "claims": 126607,
+      "integrity": "ok",
+      "median_double_delivery_ms": 0.28,
+      "p99_double_delivery_ms": 20.68,
+      "db_bytes": 135856128
+    }
+  }
+}

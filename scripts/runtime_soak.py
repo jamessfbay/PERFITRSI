@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from native_rsi import session
 import json
 import os
 from pathlib import Path
@@ -18,6 +19,7 @@ def main():
     parser.add_argument("binary", type=Path)
     parser.add_argument("--seconds", type=int, default=3600)
     parser.add_argument("--clients", type=int, default=4)
+    parser.add_argument("--session", action="store_true", help="reuse one local worker connection per client")
     args = parser.parse_args()
     if not 1 <= args.clients <= 64 or not 1 <= args.seconds <= 86400:
         parser.error("expected 1..64 clients and 1..86400 seconds")
@@ -47,6 +49,17 @@ def main():
         begin = time.monotonic()
 
         def client(index):
+            if not args.session:
+                return deliver(index, send)
+            with session(binary, "runtime-session", database, env=dict(os.environ, RSI_TOKEN=host)) as exchange:
+                def emit(scope, op, **fields):
+                    response = exchange(json.dumps(dict(fields, **scope, op=op)).encode())
+                    if "error" in response:
+                        raise RuntimeError(response["error"])
+                    return response
+                return deliver(index, emit)
+
+        def deliver(index, emit):
             scope = scopes[index % len(scopes)]
             samples = []
             count = 0
@@ -55,9 +68,9 @@ def main():
                 signal = dict(case_id=f"case-{index}", event_id=identity, evidence_id=identity,
                               version=cfg["baseline"], kind="misrouted_ticket")
                 start = time.monotonic()
-                state = send(scope, "signal", signal=signal)["state"]
+                state = emit(scope, "signal", signal=signal)["state"]
                 if count % 32 == 0:
-                    send(scope, "signal", signal=signal)
+                    emit(scope, "signal", signal=signal)
                     samples.append((time.monotonic() - start) * 1000)
                 if state["spent"] or state["project"] != scope["project"]:
                     raise RuntimeError("unexpected reservation or foreign state")
@@ -74,7 +87,7 @@ def main():
             integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
         if claimed != events or integrity != "ok" or not events:
             raise RuntimeError("lost or duplicated claims, empty run or database damage")
-        print(json.dumps(dict(elapsed_s=round(elapsed, 2), clients=args.clients, events=events,
+        print(json.dumps(dict(elapsed_s=round(elapsed, 2), clients=args.clients, events=events, session=args.session,
                               duplicate_deliveries=len(samples), claims=claimed, integrity=integrity,
                               median_double_delivery_ms=round(statistics.median(samples), 2),
                               p99_double_delivery_ms=round(samples[int(.99 * len(samples))], 2),

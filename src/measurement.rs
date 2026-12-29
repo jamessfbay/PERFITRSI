@@ -17,12 +17,18 @@ pub struct Measurement {
     /// Veto loss of a previously reached checker milestone on any pair.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preserve_level: Option<u8>,
+    /// Largest allowed absolute loss per case, in millionths of full scale.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_case_loss_ppm: Option<u32>,
     pub groups: Vec<String>,
     pub min_group_pairs: usize,
     pub max_group_loss_bps: usize,
 }
 impl Measurement {
     pub(crate) fn validate(&self) -> Result<(), String> {
+        if self.max_case_loss_ppm.is_some_and(|v| v > 1_000_000) {
+            return Err("max_case_loss_ppm exceeds full scale".into());
+        }
         if self.preserve_level.is_some_and(|level| level > 4) {
             return Err("preserve_level must be in 0..4".into());
         }
@@ -100,6 +106,7 @@ pub(crate) struct Panel {
     pub scores: Vec<[Option<Ratio>; 2]>,
     pub variances: [f64; 2],
     latency: [Vec<Ratio>; 2],
+    case_losses: Vec<String>,
     level_losses: Vec<String>,
     level_gains: Vec<String>,
     groups: BTreeMap<String, (usize, Ratio)>,
@@ -113,6 +120,11 @@ impl Panel {
         scores: [Option<Ratio>; 2],
         missing: &mut Vec<String>,
     ) -> Result<(), String> {
+        if let (Some(limit), [Some(a), Some(b)]) = (cfg.max_case_loss_ppm, &scores) {
+            if a - b > ratio(limit, 1_000_000) {
+                self.case_losses.push(identifier(pair, "case_id")?.into());
+            }
+        }
         if let Some(level) = cfg.preserve_level {
             let mut met = [None; 2];
             for (i, arm) in ["baseline", "candidate"].iter().enumerate() {
@@ -171,6 +183,14 @@ impl Panel {
         vetoes: &mut Vec<String>,
     ) -> Result<Value, String> {
         let mut out = json!({"groups":{}});
+        if let Some(limit) = cfg.max_case_loss_ppm {
+            let breach = !self.case_losses.is_empty();
+            if breach {
+                vetoes.push("primary score exceeded the per-case loss limit".into());
+            }
+            out["case_loss"] =
+                json!({"limit_ppm":limit,"breach":breach,"lost_cases":self.case_losses});
+        }
         if let Some(level) = cfg.preserve_level {
             let breach = !self.level_losses.is_empty();
             if breach {

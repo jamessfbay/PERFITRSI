@@ -351,3 +351,78 @@ fn existing_project_can_pin_trust_once_and_cannot_disable_it() {
     db.send(json!({"op":"receipt","receipt":sign_payload(r)}))
         .unwrap();
 }
+
+#[test]
+fn session_batch_is_atomic_reauthenticates_and_deduplicates_after_reopen() {
+    use perfit_rsi::runtime::Session;
+    let db = Database::new();
+    db.register();
+    let mut session = Session::open(db.path()).unwrap();
+    let mut batch = json!({"op":"signals","tenant":"example-org","project":"helpdesk","profile":"support-routing/v1",
+        "signals":[{"event_id":"x","case_id":"x","evidence_id":"one","version":"router-2026.12","kind":"failure"},
+        {"event_id":"x","case_id":"y","evidence_id":"two","version":"router-2026.12","kind":"failure"}]});
+    assert!(session.execute(&batch, REVIEWER).is_err());
+    assert!(session
+        .execute(&batch, HOST)
+        .unwrap_err()
+        .contains("conflicting event"));
+    batch["signals"][1]["event_id"] = json!("y");
+    batch["signals"][1]["tenant"] = json!("another");
+    assert!(session.execute(&batch, HOST).is_err());
+    batch["signals"][1]
+        .as_object_mut()
+        .unwrap()
+        .remove("tenant");
+    assert_eq!(
+        session.execute(&batch, HOST).unwrap()["batch"],
+        json!({"accepted":2,"ignored":0})
+    );
+    drop(session);
+    assert_eq!(
+        db.send(batch.clone()).unwrap()["batch"],
+        json!({"accepted":0,"ignored":2})
+    );
+    let mut session = Session::open(db.path()).unwrap();
+    batch["signals"] = json!([]);
+    assert!(session.execute(&batch, HOST).is_err());
+    assert_eq!(
+        db.send(json!({"op":"status"})).unwrap()["state"]["pending"]
+            .as_object()
+            .unwrap()
+            .len(),
+        3
+    );
+}
+
+#[test]
+fn supported_generator_waits_then_discovers_a_shared_two_feature_guard() {
+    let db = Database::new();
+    let mut cfg = automatic(
+        json!({"kind":"learn","features":["a","b","serial"],"actions":["fix","keep"],"min_support":2}),
+    );
+    execute(db.path(), &cfg, OWNER, Some((HOST, REVIEWER))).unwrap();
+    db.send(
+        json!({"op":"bind","active":cfg["baseline"],"epoch":"v1","simulated":true,"canary":null}),
+    )
+    .unwrap();
+    let send = |i: usize, a: bool, b: bool, label: &str| {
+        db.send(json!({"op":"signal","signal":{"event_id":format!("e{i}"),"case_id":format!("c{i}"),"evidence_id":format!("s{i}"),
+            "version":cfg["baseline"],"kind":"failure","features":{"a":a,"b":b,"serial":i},"desired_action":label}})).unwrap();
+    };
+    send(0, true, true, "fix");
+    let pending = db.send(json!({"op":"tick"})).unwrap();
+    assert_eq!(pending["next"], "signal");
+    assert_eq!(pending["state"]["round"], 0);
+    assert_eq!(pending["state"]["spent"], 0);
+    send(1, false, true, "keep");
+    send(2, true, false, "keep");
+    send(3, true, true, "fix");
+    let proposal = db.send(json!({"op":"tick"})).unwrap();
+    assert_eq!(
+        proposal["dispatch"]["candidate"]["patch"],
+        json!({"override":{"when":{"a":true,"b":true},"action":"fix"}})
+    );
+    cfg["generator"]["min_support"] = json!(1);
+    let invalid = Database::new();
+    assert!(execute(invalid.path(), &cfg, OWNER, Some((HOST, REVIEWER))).is_err());
+}

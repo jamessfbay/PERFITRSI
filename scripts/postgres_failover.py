@@ -17,8 +17,11 @@ def run(*args):
 def exercise(cfg, scope, send, switch):
     send("init", **{k: v for k, v in cfg.items() if k not in scope and k != "op"})
     send("bind", active=cfg["baseline"], canary=None, epoch="test", simulated=True)
-    send("signal", signal=dict(event_id="a", case_id="urgent", evidence_id="b",
-                               version=cfg["baseline"], kind="misrouted_ticket"))
+    event = dict(event_id="a", case_id="urgent", evidence_id="b",
+                 version=cfg["baseline"], kind="misrouted_ticket")
+    if send("signals", signals=[event, event])["batch"] != {"accepted": 1, "ignored": 1}:
+        raise RuntimeError("batch did not deduplicate")
+
     freeze = send("tick")["dispatch"]
     receipt = {k: freeze[k] for k in ("tenant", "project", "profile", "round", "action", "simulated", "epoch", "job_id")}
     receipt.update(snapshot="frozen", units=0, active=cfg["baseline"], canary=None,
@@ -32,6 +35,8 @@ def exercise(cfg, scope, send, switch):
     restored = send("lookup")
     if restored["dispatch"]["job_id"] != jobs[0]["job_id"] or restored["state"]["spent"] != 1:
         raise RuntimeError("failover lost a reservation")
+    if send("signals", signals=[event])["batch"]["accepted"] != 0:
+        raise RuntimeError("failover lost the batch identity")
     if not send("audit")["events"] or send("health")["health"]["in_recovery"]:
         raise RuntimeError("new writer did not retain history")
     return {"writers": 8, "paid_dispatches": 1, "synchronous_replica": True,

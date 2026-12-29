@@ -105,6 +105,10 @@ impl State {
             "online_verdict":self.review["review"]["verdict"],
             "regressed_cases":self.review["review"]["paired"]["regressed_cases"],
             "offline_binding":self.approval["binding"]});
+        let loss = &self.review["review"]["slices"]["case_loss"];
+        if loss["breach"] == true {
+            self.feedback["case_loss"] = loss.clone();
+        }
         let level = &self.review["review"]["slices"]["milestone"];
         if level["breach"] == true {
             self.feedback["milestone"] = level.clone();

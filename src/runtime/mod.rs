@@ -259,6 +259,7 @@ impl State {
             Observer if self.handover.is_null() => "host_fence",
             Observer => "takeover",
             Idle if self.pending.is_empty() => "signal",
+            AwaitingRules if self.generator.is_some() => "signal",
             AwaitingRules => "extend",
             Evidence => "fresh_evidence",
             EvaluatorFault => "repair_and_retry",
@@ -305,7 +306,7 @@ pub fn command(path: &str, doc: &Value) -> Result<Value> {
         } else {
             Some(get("RSI_NEW_TOKEN")?)
         };
-        return execute_inner(path, doc, &auth, None, None, new.as_deref());
+        return execute_inner(path, doc, &auth, None, None, new.as_deref(), None);
     }
     if doc["op"] == "init" {
         return execute(
@@ -326,7 +327,7 @@ pub fn execute(
     credential: &str,
     register: Option<(&str, &str)>,
 ) -> Result<Value> {
-    execute_inner(path, doc, credential, register, None, None)
+    execute_inner(path, doc, credential, register, None, None, None)
 }
 
 fn execute_inner(
@@ -336,6 +337,7 @@ fn execute_inner(
     register: Option<(&str, &str)>,
     lease: Option<&worker::Lease>,
     replacement: Option<&str>,
+    cached: Option<&Database>,
 ) -> Result<Value> {
     let op = id(doc, "op")?;
     let tenant = id(doc, "tenant")?;
@@ -347,8 +349,18 @@ fn execute_inner(
     };
     let auth = token(credential)?;
     let readonly = matches!(op, "audit" | "status" | "health" | "version");
-    let tx = Database::begin(path, op == "init", readonly, &scope)?;
-    let ledger = Ledger { conn: &tx, scope };
+    let owned;
+    let tx = match cached {
+        Some(db) => {
+            db.begin_local(readonly)?;
+            db
+        }
+        None => {
+            owned = Database::begin(path, op == "init", readonly, &scope)?;
+            &owned
+        }
+    };
+    let ledger = Ledger { conn: tx, scope };
     if op == "init" {
         let initial = State::initial(doc)?;
         let (host, reviewer) = register.ok_or("missing host and reviewer credentials")?;
@@ -358,7 +370,7 @@ fn execute_inner(
             return Err("distinct role credentials required".into());
         }
         write_sql!(
-            &tx,
+            tx,
             "INSERT INTO scopes VALUES ($1,$2,$3,$4,$5)",
             ledger.scope,
             store::salted(&auth)?,
@@ -367,7 +379,7 @@ fn execute_inner(
             json!(initial).to_string()
         );
     }
-    let (owner,host,reviewer,raw)=read_sql!(&tx,"SELECT owner,host,reviewer,state FROM scopes WHERE scope=$1",[ledger.scope],[0:String,1:String,2:String,3:String]).pop().ok_or("unknown scope or credential")?;
+    let (owner,host,reviewer,raw)=read_sql!(tx,"SELECT owner,host,reviewer,state FROM scopes WHERE scope=$1",[ledger.scope],[0:String,1:String,2:String,3:String]).pop().ok_or("unknown scope or credential")?;
     let roles = [("owner", &owner), ("host", &host), ("reviewer", &reviewer)];
     let mut acting = None;
     for (name, hash) in roles {
@@ -378,9 +390,8 @@ fn execute_inner(
     let role = acting.ok_or("unknown scope or credential")?;
     let allowed = match op {
         "status" | "audit" | "health" | "version" => true,
-        "monitor" | "bind" | "fence" | "signal" | "tick" | "receipt" | "lookup" | "absent" => {
-            role == "host"
-        }
+        "monitor" | "bind" | "fence" | "signal" | "signals" | "tick" | "receipt" | "lookup"
+        | "absent" => role == "host",
         "approve" | "deny" => role == "reviewer",
         _ => role == "owner",
     };
@@ -395,7 +406,7 @@ fn execute_inner(
     }
     let wall = tx.wall()?;
     let now = wall.max(state.last_time);
-    let expires=read_sql!(&tx,"SELECT expires FROM credential_expiry WHERE scope=$1 AND role=$2",[ledger.scope,role],[0:i64]).pop().map(|(n,)|n as u64);
+    let expires=read_sql!(tx,"SELECT expires FROM credential_expiry WHERE scope=$1 AND role=$2",[ledger.scope,role],[0:i64]).pop().map(|(n,)|n as u64);
     if expires.is_some_and(|end| now >= end) {
         return Err("credential expired or revoked".into());
     }
@@ -413,7 +424,7 @@ fn execute_inner(
         for (name, stored) in roles {
             if !stored.contains(':') {
                 write_sql!(
-                    &tx,
+                    tx,
                     &format!("UPDATE scopes SET {name}=$1 WHERE scope=$2"),
                     store::salted(stored)?,
                     ledger.scope
@@ -434,7 +445,7 @@ fn execute_inner(
         "init" | "status" => (),
         "prune_audit" => {
             let through = number(doc, "through")?;
-            let deleted=write_sql!(&tx,"DELETE FROM audit WHERE scope=$1 AND seq<=$2 AND seq<(SELECT max(seq) FROM audit WHERE scope=$1)",ledger.scope,i64::try_from(through).map_err(|_|"cursor out of range")?);
+            let deleted=write_sql!(tx,"DELETE FROM audit WHERE scope=$1 AND seq<=$2 AND seq<(SELECT max(seq) FROM audit WHERE scope=$1)",ledger.scope,i64::try_from(through).map_err(|_|"cursor out of range")?);
             out["deleted"] = json!(deleted);
         }
         "rotate" => {
@@ -464,13 +475,13 @@ fn execute_inner(
                 state.reviewer_id = reviewer.into();
             }
             write_sql!(
-                &tx,
+                tx,
                 &format!("UPDATE scopes SET {target}=$1 WHERE scope=$2"),
                 store::salted(&hash)?,
                 ledger.scope
             );
             write_sql!(
-                &tx,
+                tx,
                 "DELETE FROM credential_expiry WHERE scope=$1 AND role=$2",
                 ledger.scope,
                 target
@@ -481,7 +492,7 @@ fn execute_inner(
                     return Err("expiry must be in the future".into());
                 }
                 write_sql!(
-                    &tx,
+                    tx,
                     "INSERT INTO credential_expiry VALUES($1,$2,$3)",
                     ledger.scope,
                     target,
@@ -490,7 +501,7 @@ fn execute_inner(
             }
             if target == "host" {
                 write_sql!(
-                    &tx,
+                    tx,
                     "UPDATE leases SET expires=0 WHERE scope=$1",
                     ledger.scope
                 );
@@ -508,7 +519,7 @@ fn execute_inner(
                 .extend(storage.as_object().unwrap().clone());
         }
         "version" => {
-            let (raw,)=read_sql!(&tx,"SELECT body FROM versions WHERE scope=$1 AND id=$2",[ledger.scope,id(doc,"version")?],[0:String]).pop().ok_or("unknown version")?;
+            let (raw,)=read_sql!(tx,"SELECT body FROM versions WHERE scope=$1 AND id=$2",[ledger.scope,id(doc,"version")?],[0:String]).pop().ok_or("unknown version")?;
             out["version"] =
                 serde_json::from_str(&raw).map_err(|_| "database: invalid artifact")?;
         }
@@ -538,6 +549,22 @@ fn execute_inner(
             job.check_at = now + state.limits.lookup_seconds;
             out["dispatch"] = job.request.clone();
         }
+        "signals" => {
+            let signals = doc["signals"]
+                .as_array()
+                .filter(|a| (1..=256).contains(&a.len()))
+                .ok_or("expected 1..256 signals")?;
+            let mut accepted = 0;
+            for event in signals {
+                for key in ["tenant", "project", "profile"] {
+                    if event.get(key).is_some_and(|v| v != &doc[key]) {
+                        return Err("mixed signal scopes".into());
+                    }
+                }
+                accepted += usize::from(state.signal(&ledger, event)?);
+            }
+            out["batch"] = json!({"accepted":accepted,"ignored":signals.len()-accepted});
+        }
         "receipt" => state.receive(&ledger, doc, now)?,
         "monitor" => state.monitor_panel(&ledger, doc, now)?,
         "configure" => state.configure(doc)?,
@@ -546,7 +573,7 @@ fn execute_inner(
     if let Some(generation) = generation {
         if out["dispatch"].is_null() {
             write_sql!(
-                &tx,
+                tx,
                 "UPDATE leases SET expires=0 WHERE scope=$1",
                 ledger.scope
             );
@@ -562,19 +589,22 @@ fn execute_inner(
     {
         state.last_time = now;
         ledger.archive_versions(&mut state)?;
-        let record = json!({"at":now,"round":state.round,"role":role,"op":op,"command_sha256":digest(doc)?,"provenance":provenance,
+        let mut record = json!({"at":now,"round":state.round,"role":role,"op":op,"command_sha256":digest(doc)?,"provenance":provenance,
             "phase":state.phase,"version":state.candidate["version"],"binding":state.approval["binding"],
             "reviewer":state.approval["reviewer"],"decision":state.approval["decision"],
             "verdict":state.review["review"]["verdict"],"spent":state.spent,"usage":state.usage,
             "action":out["dispatch"]["action"],"worker_fence":generation,"escalated":state.escalated});
+        if op == "signals" {
+            record["batch"] = out["batch"].clone();
+        }
         write_sql!(
-            &tx,
+            tx,
             "INSERT INTO audit(scope,body) VALUES ($1,$2)",
             ledger.scope,
             record.to_string()
         );
         write_sql!(
-            &tx,
+            tx,
             "UPDATE scopes SET state=$1 WHERE scope=$2",
             serde_json::to_string(&state).map_err(|e| e.to_string())?,
             ledger.scope
@@ -584,4 +614,51 @@ fn execute_inner(
     out["state"] = json!(state);
     tx.commit()?;
     Ok(out)
+}
+
+/// A local host process can reuse one SQLite connection. Every request still
+/// checks the acting credential and commits independently before returning.
+pub struct Session {
+    db: Database,
+    path: String,
+}
+
+impl Session {
+    pub fn open(path: &str) -> Result<Self> {
+        if path == "postgres" || path.contains("://") {
+            return Err("runtime-session requires a local SQLite file".into());
+        }
+        Ok(Self {
+            db: Database::Local(store::open(path, false)?),
+            path: path.to_owned(),
+        })
+    }
+
+    pub fn execute(&mut self, doc: &Value, credential: &str) -> Result<Value> {
+        if matches!(doc["op"].as_str(), Some("init" | "rotate")) {
+            return Err("use runtime for init and rotate".into());
+        }
+        let conn = match &self.db {
+            Database::Local(c) => c,
+            #[cfg(feature = "postgres-store")]
+            Database::Shared(_) => return Err("database: expected SQLite session".into()),
+        };
+        if !conn.is_autocommit() {
+            return Err("database: reopen session after rollback failure".into());
+        }
+        let result = execute_inner(
+            &self.path,
+            doc,
+            credential,
+            None,
+            None,
+            None,
+            Some(&self.db),
+        );
+        if !conn.is_autocommit() {
+            conn.execute_batch("ROLLBACK").map_err(db_error)?;
+            return result.and(Err("database: missing commit".into()));
+        }
+        result
+    }
 }

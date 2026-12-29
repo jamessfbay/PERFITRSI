@@ -146,6 +146,19 @@ class RuntimeSafetyTests(unittest.TestCase):
         feedback = f.step()["candidate"]["prior_outcome"]
         self.assertEqual(feedback["milestone"]["lost_cases"], [pairs[0]["case_id"]])
 
+    def test_case_loss_alone_triggers_rollback_before_aggregate_harm(self):
+        self.configure(policy=dict(measurement=dict(max_case_loss_ppm=0)))
+        fields, pairs = self.canary()
+        for pair in pairs:
+            pair["candidate"]["correct_handoff"] = True
+            pair["baseline"]["correct_handoff"] = False
+        pairs[0]["candidate"]["correct_handoff"] = False
+        pairs[0]["baseline"]["correct_handoff"] = True
+        state = self.f.send("monitor", **fields, pairs=pairs[:10])["state"]
+        self.assertEqual(state["phase"], "rollback")
+        self.assertEqual(state["monitor"]["counts"]["improved"], 9)
+        self.assertEqual(state["feedback"]["case_loss"]["lost_cases"], [pairs[0]["case_id"]])
+
     def test_contract_failure_stops_on_one_observation(self):
         fields, pairs = self.canary()
         pairs[0]["candidate"]["contract_passed"] = False

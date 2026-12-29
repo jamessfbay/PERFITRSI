@@ -1,0 +1,24 @@
+{
+  "schema": "perfit-rsi-cascade-panel/v1",
+  "session_id": "demo/qa/experiment-1",
+  "sampling": "shared_draw",
+  "execution_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "reference": "standard",
+  "tasks": ["alpha", "beta"],
+  "policies": {
+    "standard": {"stages": ["specialist"], "target_level": 4, "min_score_ppm": 1000000},
+    "candidate": {
+      "stages": ["economy", "middle", "specialist"],
+      "target_level": 0,
+      "min_score_ppm": 0,
+      "routing": {
+        "floors": {
+          "alpha": {"level": 3, "score_ppm": 500000},
+          "beta": {"level": 4, "score_ppm": 800000}
+        },
+        "direct_on_near_miss": true
+      }
+    }
+  },
+  "results": []
+}

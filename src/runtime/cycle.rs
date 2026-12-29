@@ -1,7 +1,7 @@
 use super::*;
 
 impl State {
-    fn signal(&mut self, ledger: &Ledger, signal: &Value) -> Result<()> {
+    pub(super) fn signal(&mut self, ledger: &Ledger, signal: &Value) -> Result<bool> {
         let event = id(signal, "event_id")?;
         let case = id(signal, "case_id")?;
         let evidence = id(signal, "evidence_id")?;
@@ -13,19 +13,19 @@ impl State {
             return Err("invalid signal kind".into());
         }
         if ledger.known("legacy_event", event)? {
-            return Ok(());
+            return Ok(false);
         }
         if version != self.baseline && !ledger.known("event", event)? {
-            return Ok(());
+            return Ok(false);
         }
         if signal.to_string().len() > 4096 {
             return Err("signal exceeds 4096 bytes".into());
         }
         if !ledger.claim("event", event, signal)? {
-            return Ok(());
+            return Ok(false);
         }
         if !ledger.claim("signal_evidence", evidence, &json!([case, version, kind]))? {
-            return Ok(());
+            return Ok(false);
         }
         let key = digest(&json!([case, kind, version]))?;
         // Only forward the signal contract. Opaque metadata remains in the host.
@@ -37,7 +37,7 @@ impl State {
         if matches!(self.phase, Idle | AwaitingRules) {
             self.set(Idle, "fresh feedback available");
         }
-        Ok(())
+        Ok(true)
     }
 
     pub(super) fn enqueue(&mut self, key: String, signal: Value) -> Result<()> {
@@ -124,7 +124,9 @@ impl State {
         match op {
             "bind" => self.bind(doc)?,
             "extend" => self.extend_rules(doc)?,
-            "signal" => self.signal(ledger, &doc["signal"])?,
+            "signal" => {
+                self.signal(ledger, &doc["signal"])?;
+            }
             "fence" => self.fence(ledger, doc)?,
             "takeover"
                 if self.phase == Observer

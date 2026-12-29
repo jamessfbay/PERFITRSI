@@ -10,7 +10,7 @@ Each project defines its own baseline, success metric, protected metrics and per
 
 ## Quick start
 
-Build **0.14.0** from the repository root with Rust 1.89 or later, Cargo and a C compiler for bundled SQLite. The example uses Python 3.10+ for the ticket router and test harness. The first build needs access to the locked dependencies or a populated Cargo cache.
+Build **0.15.0** from the repository root with Rust 1.89 or later, Cargo and a C compiler for bundled SQLite. The example uses Python 3.10+ for the ticket router and test harness. The first build needs access to the locked dependencies or a populated Cargo cache.
 
 ```sh
 cargo build --release --locked
@@ -28,6 +28,13 @@ A support team wants to route refund requests to billing while keeping technical
 2. **Promote.** The rollback triggers a second experiment. The next rule keeps “refund” and narrows “charge” to “invoice charge.” It fixes eight tickets without breaking any of the other 32. The host confirms the new version is active and the canary is closed.
 
 The demo uses synthetic tickets and a simulated reviewer. Its four budget units cover one replay and one shadow job per round. The returned JSON includes `phases`, `paid_jobs`, `active` and `online_counts`. [Registration file](examples/support-runtime.json) · [Runnable adapter and client](examples/support_runtime.py)
+
+## What's new in 0.15
+
+* **Test a cost target against every task.** With existing GPT-6.2 Astra grades, a conditional route cost $2,396.45 versus $4,857.30 for direct GPT-6.3 Astra on 50 archived tasks. That exploratory **50.66%** saving held with three score gains and zero losses. The rule was chosen after inspecting the results. Buying the prior grades raises the total to $6,642.43. Switching to Sol grades lost nine tasks. [Evidence, sensitivity and limitations](COST_CONTROL.md) · [OpenRSI Foundation, CC BY 4.0](https://github.com/OpenRSI-Foundation/openrsi-physics#license)
+* **Keep the runtime open.** `runtime-session` reuses a SQLite connection. `signals` accepts up to 256 feedback events in one transaction. In a four-client, 30-second local test, individual writes reached 4,215 unique events/s versus 406 with the 0.14 CLI. `cascade-session` reduced median planning latency from 5.60 to 0.43 ms. [Measurements and reproduction](RUNTIME_PERFORMANCE.md)
+* **Protect both score and level.** Choose a model path from a frozen task segment, then use the first verified result to decide on further review. Selective L4 review raised the archived 50-task mean from 54.5127 to 54.6077, with three gains and zero losses at 8.24% higher cost. This exploratory result needs fresh confirmation. [OpenRSI Foundation data, CC BY 4.0](https://github.com/OpenRSI-Foundation/openrsi-physics#license)
+* **Require repeated evidence.** The built-in generator can require a minimum number of distinct supporting cases. Set `max_case_loss_ppm` in the measurement policy to veto individual losses that averages can hide. [Configuration and restart behavior](RUNTIME.md#sessions-and-batched-feedback)
 
 ## Milestone routing in 0.14
 
@@ -142,7 +149,7 @@ target/release/rsi review --profiles examples/generic-profiles.json examples/gen
 
 The sweep returns `"winners":[[1,0,-1]]`. In the example's candidate order, the first pair of thresholds selects **b**, the second selects **a**, and the third admits nobody. The review example reports one corrected routing decision and `insufficient_evidence`: one ticket is useful for checking the integration, but cannot establish a reliable gain. [Sweep input](examples/sweep.json)
 
-Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.14.0 host tools check that it reports exactly `rsi 0.14.0` before using it.
+Use `cargo install --path . --locked` to install the CLI. Once built, the native executable runs without Cargo or Python. The source-tree shortcut `./rsi` invokes Cargo. The Python 0.2 reference package supplies another executable named `rsi`. Production jobs should pass the absolute path to the compiled executable. The 0.15.0 host tools check that it reports exactly `rsi 0.15.0` before using it.
 
 ### Evaluating an existing policy offline
 
@@ -203,6 +210,9 @@ For your own comparison, `rsi error-target -` accepts one scored row per case. P
 | --- | --- | --- |
 | Planning a fixed paired test | `rsi power 100 0.65 0.025` | Conditional power at 100 discordant pairs, an assumed fix share of 65% and a one-sided level of 2.5% |
 | Continuous improvement | `rsi worker DATABASE TENANT PROJECT PROFILE ADAPTER` | Run the Rust scheduler with a project adapter |
+| Repeated local runtime calls | `rsi runtime-session DATABASE` | One authorized JSON request and reply per line, with a reusable SQLite connection |
+| Compare multiple policies on shared evidence | `rsi cascade-panel examples/cascade-panel.json` | [Separate per-policy quality and total comparison costs](COST_CONTROL.md#shared-experiments) |
+| Repeated cascade plans | `rsi cascade-session` | One independent plan and reply per line |
 | Durable tenant and strategy rounds | `rsi runtime DATABASE` | Read one authenticated JSON command from stdin. [Host protocol](RUNTIME.md) |
 | Labeled calibration answers, or a fitted policy and new answers | `rsi ensemble FILE` | Fit a categorical voting policy, apply it, or request its next member |
 | Paired correctness observations and an error-reduction target | `rsi error-target FILE` | Error ratio, fixes, regressions, and target status |

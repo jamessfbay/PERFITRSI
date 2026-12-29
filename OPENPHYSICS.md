@@ -41,6 +41,8 @@ For the direct path, 28 tasks meet the joint condition and 21 reach L4. Ten of t
 
 ## Host contract
 
+See [model cost controls](COST_CONTROL.md#host-integration) for optional per-task floors, conditional escalation and the `cascade-panel` shared execution protocol. With conditional escalation enabled, the observed prefix follows the selected path and excludes skipped stages.
+
 ```sh
 target/release/rsi cascade examples/cascade.json
 ```

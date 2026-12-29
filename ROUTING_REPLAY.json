@@ -1,0 +1,258 @@
+{
+  "revision": "6427ba6bc9e1565af57e9a21c46ebc1f227004b3",
+  "source": "https://github.com/OpenRSI-Foundation/openrsi-physics",
+  "attribution": "OpenRSI Foundation, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+  "role": "exploratory reuse of published outcomes, policy choices made after inspection",
+  "task_count": 50,
+  "routes": {
+    "direct": {
+      "stages": [
+        "astra63"
+      ],
+      "target": 4,
+      "floor": 100,
+      "policy_sha256": "3ebc8ffb631de09ae23e2720c470caef09071d54a66ff54304c37d1633d91fcc",
+      "calls": 50,
+      "by_stage": {
+        "astra63": 50
+      },
+      "cost_usd": 4857.3,
+      "mean_points": 54.512666,
+      "l3": 41,
+      "l4": 21,
+      "gained_points": [],
+      "lost_points": [],
+      "lost_L3": [],
+      "lost_L4": []
+    },
+    "challenge_all": {
+      "stages": [
+        "astra63",
+        "opus56"
+      ],
+      "target": 4,
+      "floor": 100,
+      "policy_sha256": "c7935c3f68d95f0c28a85a142ff1f73b8b314155ee88cc2fbcf41267cfb50f64",
+      "calls": 89,
+      "by_stage": {
+        "astra63": 50,
+        "opus56": 39
+      },
+      "cost_usd": 6674.58,
+      "mean_points": 54.607666,
+      "l3": 41,
+      "l4": 21,
+      "gained_points": [
+        "jammed-packing-lowdensity",
+        "lattice-yang-mills-bootstrap",
+        "thomson-optimality"
+      ],
+      "lost_points": [],
+      "lost_L3": [],
+      "lost_L4": []
+    },
+    "refine_L4": {
+      "stages": [
+        "astra63",
+        "opus56"
+      ],
+      "target": 4,
+      "floor": 100,
+      "policy_sha256": "cddad9a23cbc7f66dcca968d46cabe663b771c9d44a155cbdebd1d4e64c435b2",
+      "calls": 60,
+      "by_stage": {
+        "astra63": 50,
+        "opus56": 10
+      },
+      "cost_usd": 5257.34,
+      "mean_points": 54.607666,
+      "l3": 41,
+      "l4": 21,
+      "gained_points": [
+        "jammed-packing-lowdensity",
+        "lattice-yang-mills-bootstrap",
+        "thomson-optimality"
+      ],
+      "lost_points": [],
+      "lost_L3": [],
+      "lost_L4": []
+    },
+    "lite_first": {
+      "stages": [
+        "ds14",
+        "astra63"
+      ],
+      "target": 4,
+      "floor": 0,
+      "policy_sha256": "1a1e2090ebd393dcc995a928a0e129b54e282c9672df2fa9e71a798468c4daad",
+      "calls": 66,
+      "by_stage": {
+        "astra63": 46,
+        "ds14": 20
+      },
+      "cost_usd": 4630.18,
+      "mean_points": 54.283876,
+      "l3": 41,
+      "l4": 21,
+      "gained_points": [],
+      "lost_points": [
+        "bb84-capacity-threshold",
+        "maxwell-equilibria"
+      ],
+      "lost_L3": [],
+      "lost_L4": []
+    },
+    "economy_L3": {
+      "stages": [
+        "ds14",
+        "deepseek",
+        "luna",
+        "minimax",
+        "carbon",
+        "astra63"
+      ],
+      "target": 3,
+      "floor": 0,
+      "policy_sha256": "05ee6147815c70cc6e8fe96c85586522c69819a26a03a50c2c6e0921a5eca69b",
+      "calls": 181,
+      "by_stage": {
+        "astra63": 21,
+        "carbon": 27,
+        "deepseek": 28,
+        "ds14": 50,
+        "luna": 28,
+        "minimax": 27
+      },
+      "cost_usd": 2967.14,
+      "mean_points": 44.08954,
+      "l3": 41,
+      "l4": 13,
+      "gained_points": [],
+      "lost_points": [
+        "ame-states",
+        "bb84-capacity-threshold",
+        "benzene-sci-variational",
+        "elastic-star-compactness",
+        "gluon-amplitude-slp",
+        "hec-7party",
+        "henon-heiles-chaos",
+        "hubbard-encoding-cost",
+        "jammed-packing-lowdensity",
+        "lean-abelian-higgs-vortices",
+        "lean-taylor-helicity",
+        "lean-tur-steady-state",
+        "lieb-oxford-finite-n",
+        "maxwell-equilibria",
+        "qcode-distance-lb",
+        "rep-p3-holographic-6party-v2",
+        "stellarator-coil-reconstruction",
+        "tammes-spherical-codes",
+        "three-body-periodic-orbits",
+        "wall-transport-branching"
+      ],
+      "lost_L3": [],
+      "lost_L4": [
+        "ame-states",
+        "hec-7party",
+        "jammed-packing-lowdensity",
+        "lean-abelian-higgs-vortices",
+        "lean-taylor-helicity",
+        "lean-tur-steady-state",
+        "qcode-distance-lb",
+        "rep-p3-holographic-6party-v2"
+      ]
+    },
+    "economy_L2": {
+      "stages": [
+        "ds14",
+        "deepseek",
+        "luna",
+        "minimax",
+        "carbon",
+        "astra63"
+      ],
+      "target": 2,
+      "floor": 0,
+      "policy_sha256": "2795d049a7d0c9e59242dfeae2e54b0d54c11cbeb77a943e29caf02382a310fb",
+      "calls": 96,
+      "by_stage": {
+        "astra63": 6,
+        "carbon": 10,
+        "deepseek": 10,
+        "ds14": 50,
+        "luna": 10,
+        "minimax": 10
+      },
+      "cost_usd": 1081.77,
+      "mean_points": 34.703456,
+      "l3": 30,
+      "l4": 7,
+      "gained_points": [],
+      "lost_points": [
+        "ame-states",
+        "bb84-capacity-threshold",
+        "bb84-capacity-threshold-v2",
+        "be-triplet-polarizability",
+        "benzene-sci-variational",
+        "ctl-bb360-v2",
+        "dirichlet-eigenvalue-shapes",
+        "elastic-star-compactness",
+        "gluon-amplitude-slp",
+        "hec-7party",
+        "henon-heiles-chaos",
+        "hubbard-encoding-cost",
+        "jammed-packing-lowdensity",
+        "lattice-yang-mills-bootstrap",
+        "lean-abelian-higgs-vortices",
+        "lean-qi-fidelity-v2",
+        "lean-taylor-helicity",
+        "lean-tur-steady-state",
+        "lieb-oxford-finite-n",
+        "maxwell-equilibria",
+        "physics-algebra-tensor-rank",
+        "qcode-distance-lb",
+        "rep-face-stabilizer-rank",
+        "rep-p3-holographic-6party-v2",
+        "stellarator-coil-reconstruction",
+        "t-state-stabilizer-rank",
+        "tammes-spherical-codes",
+        "three-body-periodic-orbits",
+        "triangular-heisenberg-mps",
+        "wall-transport-branching"
+      ],
+      "lost_L3": [
+        "bb84-capacity-threshold-v2",
+        "be-triplet-polarizability",
+        "ctl-bb360-v2",
+        "dirichlet-eigenvalue-shapes",
+        "jammed-packing-lowdensity",
+        "lattice-yang-mills-bootstrap",
+        "lean-qi-fidelity-v2",
+        "physics-algebra-tensor-rank",
+        "rep-face-stabilizer-rank",
+        "t-state-stabilizer-rank",
+        "triangular-heisenberg-mps"
+      ],
+      "lost_L4": [
+        "ame-states",
+        "be-triplet-polarizability",
+        "ctl-bb360-v2",
+        "dirichlet-eigenvalue-shapes",
+        "hec-7party",
+        "jammed-packing-lowdensity",
+        "lattice-yang-mills-bootstrap",
+        "lean-abelian-higgs-vortices",
+        "lean-qi-fidelity-v2",
+        "lean-taylor-helicity",
+        "lean-tur-steady-state",
+        "physics-algebra-tensor-rank",
+        "qcode-distance-lb",
+        "rep-p3-holographic-6party-v2"
+      ]
+    }
+  },
+  "hindsight_only": {
+    "eligible_models": 22,
+    "minimum_cost_usd": 1834.1
+  }
+}

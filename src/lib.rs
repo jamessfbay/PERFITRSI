@@ -7,7 +7,9 @@
 //! # Ok::<(), String>(())
 //! ```
 mod cascade;
-pub use cascade::cascade_document;
+pub use cascade::{cascade_document, cascade_panel};
+mod exact_route;
+pub use exact_route::exact_route_document;
 mod engine;
 mod measurement;
 pub use measurement::Measurement;

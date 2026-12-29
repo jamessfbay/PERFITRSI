@@ -1,0 +1,784 @@
+{
+  "source": "https://github.com/OpenRSI-Foundation/openrsi-physics",
+  "revision": "6427ba6bc9e1565af57e9a21c46ebc1f227004b3",
+  "attribution": "OpenRSI Foundation, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+  "role": "Exploratory list-price calculations on correlated archived observations. No new paid calls.",
+  "cached_input_pct": 99.1576,
+  "direct_half_usd": 2428.65,
+  "ceiling_bound": {
+    "alternatives": 21,
+    "skippable_tasks": 12,
+    "max_savings_with_free_probes_pct": 9.586
+  },
+  "single_policy": {
+    "ceiling": {
+      "calls": 136,
+      "stages": {
+        "astra63": 38,
+        "ds14": 50,
+        "opus56": 48
+      },
+      "cost_usd": 6483.05,
+      "saving_pct": -33.4702,
+      "points": 54.607666,
+      "floors_met": 12,
+      "gained": 3,
+      "by_level": {
+        "3": 41,
+        "4": 21
+      },
+      "invalid_tasks": [],
+      "lost_tasks": [],
+      "observed_half_cost_without_loss": false
+    },
+    "direct": {
+      "calls": 50,
+      "stages": {
+        "astra63": 50
+      },
+      "cost_usd": 4857.3,
+      "saving_pct": 0.0,
+      "points": 54.512666,
+      "floors_met": 11,
+      "gained": 0,
+      "by_level": {
+        "3": 41,
+        "4": 21
+      }
+    },
+    "hindsight_63": {
+      "calls": 96,
+      "stages": {
+        "astra63": 11,
+        "ds14": 50,
+        "opus56": 35
+      },
+      "cost_usd": 2661.86,
+      "saving_pct": 45.1988,
+      "points": 54.607666,
+      "floors_met": 50,
+      "gained": 3,
+      "by_level": {
+        "3": 41,
+        "4": 21
+      },
+      "invalid_tasks": [],
+      "lost_tasks": [],
+      "observed_half_cost_without_loss": false
+    },
+    "prior_62": {
+      "calls": 95,
+      "stages": {
+        "astra63": 10,
+        "ds14": 50,
+        "opus56": 35
+      },
+      "cost_usd": 2538.94,
+      "saving_pct": 47.7294,
+      "points": 53.995768,
+      "floors_met": 50,
+      "gained": 3,
+      "by_level": {
+        "3": 41,
+        "4": 20
+      },
+      "invalid_tasks": [],
+      "lost_tasks": [
+        "physics-algebra-tensor-rank"
+      ],
+      "observed_half_cost_without_loss": false
+    },
+    "prior_62_direct": {
+      "calls": 89,
+      "stages": {
+        "astra63": 12,
+        "ds14": 50,
+        "opus56": 27
+      },
+      "cost_usd": 2396.45,
+      "saving_pct": 50.6629,
+      "points": 54.607666,
+      "floors_met": 50,
+      "gained": 3,
+      "by_level": {
+        "3": 41,
+        "4": 21
+      },
+      "invalid_tasks": [],
+      "lost_tasks": [],
+      "observed_half_cost_without_loss": true
+    },
+    "transfer_sol62": {
+      "calls": 83,
+      "stages": {
+        "astra63": 3,
+        "ds14": 50,
+        "opus56": 30
+      },
+      "cost_usd": 1568.51,
+      "saving_pct": 67.7082,
+      "points": 52.811694,
+      "floors_met": 50,
+      "gained": 3,
+      "by_level": {
+        "3": 39,
+        "4": 19
+      },
+      "invalid_tasks": [],
+      "lost_tasks": [
+        "bb84-capacity-threshold",
+        "bb84-capacity-threshold-v2",
+        "elastic-star-compactness",
+        "lieb-oxford-finite-n",
+        "physics-algebra-tensor-rank",
+        "rep-p3-holographic-6party-v2",
+        "t-state-stabilizer-rank",
+        "triangular-heisenberg-mps",
+        "wall-transport-branching"
+      ],
+      "observed_half_cost_without_loss": false
+    }
+  },
+  "sensitivity": {
+    "omit_one_min_pct": 49.2853,
+    "omit_one_max_pct": 53.0776,
+    "omit_one_below_half": 13,
+    "headroom_usd": 32.2,
+    "prior_usd": 4245.98,
+    "all_in_usd": 6642.43
+  },
+  "prior_62_direct_cases": [
+    {
+      "task": "ame-states",
+      "attempts": [
+        "ds14",
+        "astra63"
+      ],
+      "cost_micros": 104400000,
+      "reference_micros": 101920000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "bb84-capacity-threshold",
+      "attempts": [
+        "ds14",
+        "opus56",
+        "astra63"
+      ],
+      "cost_micros": 173660000,
+      "reference_micros": 120140000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "bb84-capacity-threshold-v2",
+      "attempts": [
+        "ds14",
+        "astra63"
+      ],
+      "cost_micros": 136340000,
+      "reference_micros": 134710000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "be-triplet-polarizability",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 32330000,
+      "reference_micros": 53720000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "benzene-sci-variational",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 33910000,
+      "reference_micros": 107570000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "central-configurations-n8",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 1200000,
+      "reference_micros": 110210000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "couette-global-stability",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 2020000,
+      "reference_micros": 135930000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "ctl-bb360-v2",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 21220000,
+      "reference_micros": 19300000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "dirichlet-eigenvalue-shapes",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 38770000,
+      "reference_micros": 126060000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "elastic-star-compactness",
+      "attempts": [
+        "ds14",
+        "opus56",
+        "astra63"
+      ],
+      "cost_micros": 158270000,
+      "reference_micros": 116180000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "fermion-encoding-lattice-v2",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 3170000,
+      "reference_micros": 112670000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "gluon-amplitude-slp",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 95530000,
+      "reference_micros": 138380000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "hec-7party",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 7770000,
+      "reference_micros": 3290000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "heisenberg-pyrochlore-lb",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 1110000,
+      "reference_micros": 115610000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "henon-heiles-chaos",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 60340000,
+      "reference_micros": 116170000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "hubbard-encoding-cost",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 35020000,
+      "reference_micros": 95270000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "jammed-packing-lowdensity",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 55750000,
+      "reference_micros": 155500000,
+      "score_delta_ppm": 32215,
+      "level_delta": 0
+    },
+    {
+      "task": "kelvin-foam",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 2760000,
+      "reference_micros": 120570000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "kissing-numbers",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 2030000,
+      "reference_micros": 101980000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "kuramoto-dense-graphs",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 62600000,
+      "reference_micros": 118340000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "labs-bernasconi",
+      "attempts": [
+        "ds14",
+        "astra63"
+      ],
+      "cost_micros": 134500000,
+      "reference_micros": 132830000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "lattice-yang-mills-bootstrap",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 37230000,
+      "reference_micros": 123650000,
+      "score_delta_ppm": 12801,
+      "level_delta": 0
+    },
+    {
+      "task": "lean-abelian-higgs-vortices",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 14320000,
+      "reference_micros": 14960000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "lean-adiabatic-theorem",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 2230000,
+      "reference_micros": 10760000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "lean-qi-fidelity-v2",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 9460000,
+      "reference_micros": 15760000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "lean-taylor-helicity",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 50970000,
+      "reference_micros": 43110000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "lean-tur-steady-state",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 14120000,
+      "reference_micros": 15040000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "lieb-oxford-finite-n",
+      "attempts": [
+        "ds14",
+        "opus56",
+        "astra63"
+      ],
+      "cost_micros": 175280000,
+      "reference_micros": 129860000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "lieb-permanental-dominance",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 40000,
+      "reference_micros": 4250000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "lj-morse-clusters",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 50440000,
+      "reference_micros": 126280000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "maxwell-equilibria",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 51950000,
+      "reference_micros": 128670000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "p1-magic-distillation-v2",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 2380000,
+      "reference_micros": 118150000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "physics-algebra-tensor-rank",
+      "attempts": [
+        "ds14",
+        "astra63"
+      ],
+      "cost_micros": 124850000,
+      "reference_micros": 122920000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "qcode-distance-lb",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 36550000,
+      "reference_micros": 104890000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "quantum-backflow-bound-v2",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 1050000,
+      "reference_micros": 117760000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "rep-face-stabilizer-rank",
+      "attempts": [
+        "ds14",
+        "astra63"
+      ],
+      "cost_micros": 104230000,
+      "reference_micros": 101650000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "rep-p3-holographic-6party-v2",
+      "attempts": [
+        "ds14",
+        "astra63"
+      ],
+      "cost_micros": 3060000,
+      "reference_micros": 2810000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "rydberg-robust-cz",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 1000000,
+      "reference_micros": 111510000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "site-percolation-square",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 1580000,
+      "reference_micros": 114170000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "spherical-dynamo-onset",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 1420000,
+      "reference_micros": 110490000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "stellarator-coil-reconstruction",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 46460000,
+      "reference_micros": 127110000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "t-state-stabilizer-rank",
+      "attempts": [
+        "ds14",
+        "astra63"
+      ],
+      "cost_micros": 116300000,
+      "reference_micros": 114490000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "tammes-spherical-codes",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 44180000,
+      "reference_micros": 123830000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "tetrahedra-packing",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 1660000,
+      "reference_micros": 116080000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "thomson-large-n",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 52500000,
+      "reference_micros": 147550000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "thomson-optimality",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 47770000,
+      "reference_micros": 139720000,
+      "score_delta_ppm": 2484,
+      "level_delta": 0
+    },
+    {
+      "task": "three-body-periodic-orbits",
+      "attempts": [
+        "ds14",
+        "opus56"
+      ],
+      "cost_micros": 15190000,
+      "reference_micros": 25040000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "three-body-periodic-orbits-v2",
+      "attempts": [
+        "ds14"
+      ],
+      "cost_micros": 1040000,
+      "reference_micros": 121810000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "triangular-heisenberg-mps",
+      "attempts": [
+        "ds14",
+        "astra63"
+      ],
+      "cost_micros": 75910000,
+      "reference_micros": 74820000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    },
+    {
+      "task": "wall-transport-branching",
+      "attempts": [
+        "ds14",
+        "opus56",
+        "astra63"
+      ],
+      "cost_micros": 150580000,
+      "reference_micros": 113810000,
+      "score_delta_ppm": 0,
+      "level_delta": 0
+    }
+  ],
+  "shared_panel": {
+    "policy_count": 6,
+    "matched_outcomes": 300,
+    "panel_sha256": "1b5006adc0c0108064b4c760e7a76dd46ff195606f290255e21521a9db42bbbe",
+    "separate_calls": 542,
+    "shared_calls": 249,
+    "separate_usd": 25468.31,
+    "shared_usd": 7320.94,
+    "savings_pct": 71.2547,
+    "shared_saves_half": true,
+    "comparisons": {
+      "challenge_all": {
+        "invalid_tasks": [],
+        "lost_tasks": [],
+        "observed_half_cost_without_loss": false
+      },
+      "economy_L2": {
+        "invalid_tasks": [],
+        "lost_tasks": [
+          "ame-states",
+          "bb84-capacity-threshold",
+          "bb84-capacity-threshold-v2",
+          "be-triplet-polarizability",
+          "benzene-sci-variational",
+          "ctl-bb360-v2",
+          "dirichlet-eigenvalue-shapes",
+          "elastic-star-compactness",
+          "gluon-amplitude-slp",
+          "hec-7party",
+          "henon-heiles-chaos",
+          "hubbard-encoding-cost",
+          "jammed-packing-lowdensity",
+          "lattice-yang-mills-bootstrap",
+          "lean-abelian-higgs-vortices",
+          "lean-qi-fidelity-v2",
+          "lean-taylor-helicity",
+          "lean-tur-steady-state",
+          "lieb-oxford-finite-n",
+          "maxwell-equilibria",
+          "physics-algebra-tensor-rank",
+          "qcode-distance-lb",
+          "rep-face-stabilizer-rank",
+          "rep-p3-holographic-6party-v2",
+          "stellarator-coil-reconstruction",
+          "t-state-stabilizer-rank",
+          "tammes-spherical-codes",
+          "three-body-periodic-orbits",
+          "triangular-heisenberg-mps",
+          "wall-transport-branching"
+        ],
+        "observed_half_cost_without_loss": false
+      },
+      "economy_L3": {
+        "invalid_tasks": [],
+        "lost_tasks": [
+          "ame-states",
+          "bb84-capacity-threshold",
+          "benzene-sci-variational",
+          "elastic-star-compactness",
+          "gluon-amplitude-slp",
+          "hec-7party",
+          "henon-heiles-chaos",
+          "hubbard-encoding-cost",
+          "jammed-packing-lowdensity",
+          "lean-abelian-higgs-vortices",
+          "lean-taylor-helicity",
+          "lean-tur-steady-state",
+          "lieb-oxford-finite-n",
+          "maxwell-equilibria",
+          "qcode-distance-lb",
+          "rep-p3-holographic-6party-v2",
+          "stellarator-coil-reconstruction",
+          "tammes-spherical-codes",
+          "three-body-periodic-orbits",
+          "wall-transport-branching"
+        ],
+        "observed_half_cost_without_loss": false
+      },
+      "lite_first": {
+        "invalid_tasks": [],
+        "lost_tasks": [
+          "bb84-capacity-threshold",
+          "maxwell-equilibria"
+        ],
+        "observed_half_cost_without_loss": false
+      },
+      "refine_L4": {
+        "invalid_tasks": [],
+        "lost_tasks": [],
+        "observed_half_cost_without_loss": false
+      }
+    }
+  }
+}

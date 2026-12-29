@@ -280,3 +280,45 @@ fn milestone_floor_is_independent_of_the_primary_score() {
     doc["pairs"][0]["candidate"]["milestone"] = json!(5);
     assert!(assess(&doc, 4).is_err());
 }
+
+#[test]
+fn repeated_case_loss_guard_uses_exact_means_and_inclusive_boundary() {
+    use perfit_rsi::{review_gate_with_policy, GatePolicy, Measurement};
+    let mut doc = shadow_pairs();
+    let manifest = perfit_rsi::parse(include_str!("../examples/generic-profiles.json")).unwrap();
+    let check = |doc: &Value, limit| {
+        let policy = GatePolicy {
+            measurement: Some(Measurement {
+                repeats: 2,
+                judge_version: Some("v1".into()),
+                preserve_level: Some(4),
+                max_case_loss_ppm: Some(limit),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        review_gate_with_policy(doc, Some(&manifest), &policy, None)
+    };
+    for pair in doc["pairs"].as_array_mut().unwrap() {
+        for arm in ["baseline", "candidate"] {
+            pair[arm]["milestone"] = json!(4);
+            pair[arm]["judge_version"] = json!("v1");
+            pair[arm]["correct_route"] = if arm == "baseline" {
+                json!([0, 0])
+            } else {
+                json!([1, 1])
+            };
+        }
+    }
+    doc["pairs"][0]["baseline"]["correct_route"] = json!([1, 1]);
+    doc["pairs"][0]["candidate"]["correct_route"] = json!([0.98, 1]);
+    assert!(check(&doc, 10_000).unwrap().0);
+    let (admit, report) = check(&doc, 9_999).unwrap();
+    assert!(!admit);
+    assert_eq!(report["review"]["verdict"], "reject");
+    assert_eq!(
+        report["review"]["slices"]["case_loss"]["lost_cases"],
+        json!(["ticket-0"])
+    );
+    assert!(check(&doc, 1_000_001).is_err());
+}
