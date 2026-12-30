@@ -8,6 +8,8 @@
 
 Each project defines its own baseline, success metric, protected metrics and permitted changes. You can run one **Rust worker** per project profile or embed **`runtime::Worker`** in an application. Projects sharing a SQLite or PostgreSQL database have separate credentials, job IDs, evidence, budgets and approval records.
 
+For fully observed, paired outcomes, see [the optional Python shadow learning adapter](docs/heuristic-learning.md).
+
 ## Quick start
 
 Build **0.15.0** from the repository root with Rust 1.89 or later, Cargo and a C compiler for bundled SQLite. The example uses Python 3.10+ for the ticket router and test harness. The first build needs access to the locked dependencies or a populated Cargo cache.

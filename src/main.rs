@@ -11,7 +11,7 @@ use std::{
     process::ExitCode,
 };
 
-const HELP: &str = "rsi runtime DATABASE < command.json\nrsi runtime-session DATABASE\nrsi cascade-session\nrsi backup SOURCE NEW_FILE\nrsi restore BACKUP NEW_DATABASE\nrsi worker [--once] DATABASE TENANT PROJECT PROFILE /absolute/adapter [args...]\nrsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE] [--policy FILE]\nrsi review-gate FILE|- [--profiles FILE] [--policy FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi error-target FILE|-\nrsi ensemble FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi sweep-session\nrsi cascade FILE|-\nrsi cascade-panel FILE|-\nrsi exact-route FILE|-\nrsi heldout FILE|-\nrsi scoped-route FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi power DISCORDANT FIX_SHARE ALPHA\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
+const HELP: &str = "rsi runtime DATABASE < command.json\nrsi runtime-session DATABASE\nrsi cascade-session\nrsi backup SOURCE NEW_FILE\nrsi restore BACKUP NEW_DATABASE\nrsi worker [--once] DATABASE TENANT PROJECT PROFILE /absolute/adapter [args...]\nrsi evaluate FILE|- [--profiles FILE]\nrsi review FILE|- [--profiles FILE] [--policy FILE]\nrsi review-gate FILE|- [--profiles FILE] [--policy FILE]\nrsi study FILE|- [--profiles FILE]\nrsi roster FILE|-\nrsi error-target FILE|-\nrsi error-target-session\nrsi ensemble FILE|-\nrsi screen FILE|-\nrsi sweep FILE|-\nrsi sweep-session\nrsi cascade FILE|-\nrsi cascade-panel FILE|-\nrsi exact-route FILE|-\nrsi heldout FILE|-\nrsi scoped-route FILE|-\nrsi search\nrsi search-session\nrsi search-session-batch\nrsi power DISCORDANT FIX_SHARE ALPHA\nrsi interval N IMPROVED REGRESSED\nrsi self-test\nrsi --version";
 
 fn bounded(reader: impl Read) -> Result<String, String> {
     let mut data = String::new();
@@ -111,6 +111,7 @@ fn run(args: &[String]) -> Result<u8, String> {
         }
         "worker" => return worker_cli::run(&args[1..]),
         "cascade-session" if args.len() == 1 => return stream(perfit_rsi::cascade_document),
+        "error-target-session" if args.len() == 1 => return stream(perfit_rsi::evaluate_error_target),
         "runtime-session" if args.len() == 2 => {
             let auth = env::var("RSI_TOKEN").map_err(|_| "missing RSI_TOKEN")?;
             let mut session = perfit_rsi::runtime::Session::open(&args[1])?;
