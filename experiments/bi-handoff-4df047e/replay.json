@@ -1,0 +1,217 @@
+{
+  "candidate": "repeated_without_new_sources",
+  "promotion": "not evaluated; offline advisory only",
+  "split_sha256": {
+    "dev": "784c94c2fd6644d23509d81b78486c308fc2f8821fe9a58688fc4ef238c577b9",
+    "holdout": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f"
+  },
+  "dev": {
+    "n": 8,
+    "metrics": {
+      "A": {
+        "correct": 6,
+        "excess_research": 0,
+        "missed_research": 2
+      },
+      "B": {
+        "correct": 6,
+        "excess_research": 2,
+        "missed_research": 0
+      },
+      "C": {
+        "correct": 8,
+        "excess_research": 0,
+        "missed_research": 0
+      }
+    },
+    "rows": [
+      {
+        "project": "sample-quote",
+        "expected": "research",
+        "A": "research",
+        "B": "research",
+        "C": "research"
+      },
+      {
+        "project": "clinic-scheduler",
+        "expected": "research",
+        "A": "validation",
+        "B": "research",
+        "C": "research"
+      },
+      {
+        "project": "freight-audit",
+        "expected": "research",
+        "A": "validation",
+        "B": "research",
+        "C": "research"
+      },
+      {
+        "project": "design-retainer",
+        "expected": "validation",
+        "A": "validation",
+        "B": "research",
+        "C": "validation"
+      },
+      {
+        "project": "equipment-rental",
+        "expected": "validation",
+        "A": "validation",
+        "B": "research",
+        "C": "validation"
+      },
+      {
+        "project": "stock-count",
+        "expected": "validation",
+        "A": "validation",
+        "B": "validation",
+        "C": "validation"
+      },
+      {
+        "project": "invoice-approval",
+        "expected": "approvals",
+        "A": "approvals",
+        "B": "approvals",
+        "C": "approvals"
+      },
+      {
+        "project": "dispatch-board",
+        "expected": "wait",
+        "A": "wait",
+        "B": "wait",
+        "C": "wait"
+      }
+    ],
+    "A_to_C": {
+      "fixed": [
+        "clinic-scheduler",
+        "freight-audit"
+      ],
+      "regressed": []
+    },
+    "B_to_C": {
+      "fixed": [
+        "design-retainer",
+        "equipment-rental"
+      ],
+      "regressed": []
+    }
+  },
+  "holdout": {
+    "n": 11,
+    "metrics": {
+      "A": {
+        "correct": 8,
+        "excess_research": 0,
+        "missed_research": 3
+      },
+      "B": {
+        "correct": 8,
+        "excess_research": 3,
+        "missed_research": 0
+      },
+      "C": {
+        "correct": 9,
+        "excess_research": 1,
+        "missed_research": 1
+      }
+    },
+    "rows": [
+      {
+        "project": "bakery-supply",
+        "expected": "research",
+        "A": "research",
+        "B": "research",
+        "C": "research"
+      },
+      {
+        "project": "hotel-linen",
+        "expected": "research",
+        "A": "validation",
+        "B": "research",
+        "C": "research"
+      },
+      {
+        "project": "returns-desk",
+        "expected": "research",
+        "A": "validation",
+        "B": "research",
+        "C": "research"
+      },
+      {
+        "project": "studio-booking",
+        "expected": "validation",
+        "A": "validation",
+        "B": "research",
+        "C": "validation"
+      },
+      {
+        "project": "printing-broker",
+        "expected": "validation",
+        "A": "validation",
+        "B": "research",
+        "C": "validation"
+      },
+      {
+        "project": "market-stall",
+        "expected": "validation",
+        "A": "validation",
+        "B": "validation",
+        "C": "validation"
+      },
+      {
+        "project": "building-permits",
+        "expected": "research",
+        "A": "validation",
+        "B": "research",
+        "C": "validation"
+      },
+      {
+        "project": "catering-deposit",
+        "expected": "validation",
+        "A": "validation",
+        "B": "research",
+        "C": "research"
+      },
+      {
+        "project": "museum-tickets",
+        "expected": "decide",
+        "A": "decide",
+        "B": "decide",
+        "C": "decide"
+      },
+      {
+        "project": "supplier-intake",
+        "expected": "approvals",
+        "A": "approvals",
+        "B": "approvals",
+        "C": "approvals"
+      },
+      {
+        "project": "lab-bookings",
+        "expected": "wait",
+        "A": "wait",
+        "B": "wait",
+        "C": "wait"
+      }
+    ],
+    "A_to_C": {
+      "fixed": [
+        "hotel-linen",
+        "returns-desk"
+      ],
+      "regressed": [
+        "catering-deposit"
+      ]
+    },
+    "B_to_C": {
+      "fixed": [
+        "studio-booking",
+        "printing-broker"
+      ],
+      "regressed": [
+        "building-permits"
+      ]
+    }
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "protocol": "owner-time-probe/v1",
+  "sets": {
+    "dev": {
+      "n": 8,
+      "correct": {
+        "A": 6,
+        "C": 8,
+        "D": 8
+      },
+      "input_sha256": "7e2bf17bb215fadfcc12c2b1a8eefb6072ba1ef5cfb5b7ec25bcd5e13ec5008f",
+      "rows": [
+        {
+          "case_id": "sample-quote",
+          "expected": "research",
+          "A": "research",
+          "C": "research",
+          "D": "research"
+        },
+        {
+          "case_id": "clinic-scheduler",
+          "expected": "research",
+          "A": "validation",
+          "C": "research",
+          "D": "research"
+        },
+        {
+          "case_id": "freight-audit",
+          "expected": "research",
+          "A": "validation",
+          "C": "research",
+          "D": "research"
+        },
+        {
+          "case_id": "design-retainer",
+          "expected": "validation",
+          "A": "validation",
+          "C": "validation",
+          "D": "validation"
+        },
+        {
+          "case_id": "equipment-rental",
+          "expected": "validation",
+          "A": "validation",
+          "C": "validation",
+          "D": "validation"
+        },
+        {
+          "case_id": "stock-count",
+          "expected": "validation",
+          "A": "validation",
+          "C": "validation",
+          "D": "validation"
+        },
+        {
+          "case_id": "invoice-approval",
+          "expected": "approvals",
+          "A": "approvals",
+          "C": "approvals",
+          "D": "approvals"
+        },
+        {
+          "case_id": "dispatch-board",
+          "expected": "wait",
+          "A": "wait",
+          "C": "wait",
+          "D": "wait"
+        }
+      ],
+      "exit": 1,
+      "verdict": "insufficient_evidence",
+      "counts": {
+        "both_failed": 0,
+        "both_passed": 8,
+        "improved": 0,
+        "regressed": 0
+      }
+    },
+    "holdout": {
+      "n": 11,
+      "correct": {
+        "A": 8,
+        "C": 9,
+        "D": 9
+      },
+      "input_sha256": "7115483282f88f67b96f38b9167786c13b3efa8242df3c46c681f47cc1c312c5",
+      "rows": [
+        {
+          "case_id": "bakery-supply",
+          "expected": "research",
+          "A": "research",
+          "C": "research",
+          "D": "research"
+        },
+        {
+          "case_id": "hotel-linen",
+          "expected": "research",
+          "A": "validation",
+          "C": "research",
+          "D": "research"
+        },
+        {
+          "case_id": "returns-desk",
+          "expected": "research",
+          "A": "validation",
+          "C": "research",
+          "D": "research"
+        },
+        {
+          "case_id": "studio-booking",
+          "expected": "validation",
+          "A": "validation",
+          "C": "validation",
+          "D": "validation"
+        },
+        {
+          "case_id": "printing-broker",
+          "expected": "validation",
+          "A": "validation",
+          "C": "validation",
+          "D": "validation"
+        },
+        {
+          "case_id": "market-stall",
+          "expected": "validation",
+          "A": "validation",
+          "C": "validation",
+          "D": "validation"
+        },
+        {
+          "case_id": "building-permits",
+          "expected": "research",
+          "A": "validation",
+          "C": "validation",
+          "D": "validation"
+        },
+        {
+          "case_id": "catering-deposit",
+          "expected": "validation",
+          "A": "validation",
+          "C": "research",
+          "D": "research"
+        },
+        {
+          "case_id": "museum-tickets",
+          "expected": "decide",
+          "A": "decide",
+          "C": "decide",
+          "D": "decide"
+        },
+        {
+          "case_id": "supplier-intake",
+          "expected": "approvals",
+          "A": "approvals",
+          "C": "approvals",
+          "D": "approvals"
+        },
+        {
+          "case_id": "lab-bookings",
+          "expected": "wait",
+          "A": "wait",
+          "C": "wait",
+          "D": "wait"
+        }
+      ],
+      "exit": 1,
+      "verdict": "insufficient_evidence",
+      "counts": {
+        "both_failed": 2,
+        "both_passed": 9,
+        "improved": 0,
+        "regressed": 0
+      }
+    },
+    "stress": {
+      "n": 12,
+      "correct": {
+        "A": 9,
+        "C": 7,
+        "D": 9
+      },
+      "input_sha256": "c673d09466386553e97608d8c37bf91e908980d3e5a53e15b8fc206935276b05",
+      "rows": [
+        {
+          "case_id": "surcharge-public",
+          "expected": "research",
+          "A": "validation",
+          "C": "research",
+          "D": "research"
+        },
+        {
+          "case_id": "surcharge-private",
+          "expected": "validation",
+          "A": "validation",
+          "C": "research",
+          "D": "validation"
+        },
+        {
+          "case_id": "dispatch-before-deadline",
+          "expected": "research",
+          "A": "validation",
+          "C": "validation",
+          "D": "research"
+        },
+        {
+          "case_id": "dispatch-after-deadline",
+          "expected": "validation",
+          "A": "validation",
+          "C": "validation",
+          "D": "validation"
+        },
+        {
+          "case_id": "warranty-on-public-register",
+          "expected": "research",
+          "A": "validation",
+          "C": "validation",
+          "D": "research"
+        },
+        {
+          "case_id": "warranty-by-agreement",
+          "expected": "validation",
+          "A": "validation",
+          "C": "validation",
+          "D": "validation"
+        },
+        {
+          "case_id": "private-waiver-public-document",
+          "expected": "validation",
+          "A": "validation",
+          "C": "validation",
+          "D": "research"
+        },
+        {
+          "case_id": "no-metadata",
+          "expected": "validation",
+          "A": "validation",
+          "C": "research",
+          "D": "research"
+        },
+        {
+          "case_id": "future-only-annotation",
+          "expected": "validation",
+          "A": "validation",
+          "C": "research",
+          "D": "research"
+        },
+        {
+          "case_id": "pending-approval",
+          "expected": "approvals",
+          "A": "approvals",
+          "C": "approvals",
+          "D": "approvals"
+        },
+        {
+          "case_id": "research-in-flight",
+          "expected": "wait",
+          "A": "wait",
+          "C": "wait",
+          "D": "wait"
+        },
+        {
+          "case_id": "reviewed-rejection",
+          "expected": "decide",
+          "A": "decide",
+          "C": "decide",
+          "D": "decide"
+        }
+      ],
+      "exit": 1,
+      "verdict": "insufficient_evidence",
+      "counts": {
+        "both_failed": 2,
+        "both_passed": 6,
+        "improved": 3,
+        "regressed": 1
+      }
+    },
+    "unavoidable_errors_without_metadata_on_stress": 3
+  }
+}

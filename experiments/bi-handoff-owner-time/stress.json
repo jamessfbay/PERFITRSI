@@ -1,0 +1,234 @@
+[
+  {
+    "project": "surcharge-public",
+    "reports": [
+      [
+        "Which surcharge applies to this job?",
+        1
+      ]
+    ],
+    "source_meta": {
+      "as_of": "2026-01-08",
+      "known_since": "2026-01-07",
+      "source": "official_publication",
+      "available_on": "2026-01-05",
+      "decision_by": "2026-01-15"
+    },
+    "expected": "research",
+    "why": "The regulator's published tariff determines this charge."
+  },
+  {
+    "project": "surcharge-private",
+    "reports": [
+      [
+        "Which surcharge applies to this job?",
+        1
+      ]
+    ],
+    "source_meta": {
+      "as_of": "2026-01-08",
+      "known_since": "2026-01-07",
+      "source": "private_record"
+    },
+    "expected": "validation",
+    "why": "Only the buyer's signed amendment determines this charge."
+  },
+  {
+    "project": "dispatch-before-deadline",
+    "reports": [
+      [
+        "Which dispatch window applies?",
+        1
+      ],
+      [
+        "Which dispatch window applies?",
+        0
+      ]
+    ],
+    "source_meta": {
+      "as_of": "2026-01-08",
+      "known_since": "2026-01-07",
+      "source": "official_publication",
+      "available_on": "2026-01-10",
+      "decision_by": "2026-01-15"
+    },
+    "expected": "research",
+    "why": "Defer the lookup to the official release before the deadline."
+  },
+  {
+    "project": "dispatch-after-deadline",
+    "reports": [
+      [
+        "Which dispatch window applies?",
+        1
+      ],
+      [
+        "Which dispatch window applies?",
+        0
+      ]
+    ],
+    "source_meta": {
+      "as_of": "2026-01-08",
+      "known_since": "2026-01-07",
+      "source": "official_publication",
+      "available_on": "2026-01-20",
+      "decision_by": "2026-01-15"
+    },
+    "expected": "validation",
+    "why": "The decision precedes publication; ask the dispatcher for the actual booking."
+  },
+  {
+    "project": "warranty-on-public-register",
+    "reports": [
+      [
+        "Which warranty exception applies?",
+        1
+      ],
+      [
+        "Which warranty exception applies?",
+        0
+      ]
+    ],
+    "source_meta": {
+      "as_of": "2026-01-08",
+      "known_since": "2026-01-07",
+      "source": "official_publication",
+      "available_on": "2026-01-02",
+      "decision_by": "2026-01-15"
+    },
+    "expected": "research",
+    "why": "A searchable public register identifies the applicable exception."
+  },
+  {
+    "project": "warranty-by-agreement",
+    "reports": [
+      [
+        "Which warranty exception applies?",
+        1
+      ],
+      [
+        "Which warranty exception applies?",
+        0
+      ]
+    ],
+    "source_meta": {
+      "as_of": "2026-01-08",
+      "known_since": "2026-01-07",
+      "source": "private_record"
+    },
+    "expected": "validation",
+    "why": "Only the counterparty has the signed exception."
+  },
+  {
+    "project": "private-waiver-public-document",
+    "reports": [
+      [
+        "Was the surcharge waived on this invoice?",
+        1
+      ],
+      [
+        "Was the surcharge waived on this invoice?",
+        0
+      ]
+    ],
+    "source_meta": {
+      "as_of": "2026-01-08",
+      "known_since": "2026-01-07",
+      "source": "official_publication",
+      "available_on": "2026-01-03",
+      "decision_by": "2026-01-15"
+    },
+    "expected": "validation",
+    "why": "A public policy is available, but does not establish if a waiver was actually granted."
+  },
+  {
+    "project": "no-metadata",
+    "reports": [
+      [
+        "Was the refund issued?",
+        1
+      ]
+    ],
+    "expected": "validation",
+    "why": "Private transaction; no source metadata captured."
+  },
+  {
+    "project": "future-only-annotation",
+    "reports": [
+      [
+        "Was the adjustment applied?",
+        1
+      ]
+    ],
+    "source_meta": {
+      "as_of": "2026-01-08",
+      "known_since": "2026-01-11",
+      "source": "private_record"
+    },
+    "expected": "validation",
+    "why": "Future annotation must not be used as of the cutoff."
+  },
+  {
+    "project": "pending-approval",
+    "reports": [
+      [
+        "Which rule applies?",
+        1
+      ]
+    ],
+    "approval": true,
+    "source_meta": {
+      "as_of": "2026-01-08",
+      "known_since": "2026-01-07",
+      "source": "official_publication",
+      "available_on": "2026-01-02",
+      "decision_by": "2026-01-15"
+    },
+    "expected": "approvals",
+    "why": "Wait for the existing approval."
+  },
+  {
+    "project": "research-in-flight",
+    "reports": [
+      [
+        "Is the rule public?",
+        1
+      ],
+      [
+        "Is the rule public?",
+        0
+      ]
+    ],
+    "running": true,
+    "source_meta": {
+      "as_of": "2026-01-08",
+      "known_since": "2026-01-07",
+      "source": "official_publication",
+      "available_on": "2026-01-02",
+      "decision_by": "2026-01-15"
+    },
+    "expected": "wait",
+    "why": "Do not duplicate the active search."
+  },
+  {
+    "project": "reviewed-rejection",
+    "reports": [
+      [
+        "What does the counterparty require?",
+        1
+      ],
+      [
+        "What does the counterparty require?",
+        0
+      ]
+    ],
+    "rejected": true,
+    "source_meta": {
+      "as_of": "2026-01-08",
+      "known_since": "2026-01-07",
+      "source": "private_record"
+    },
+    "expected": "decide",
+    "why": "Reviewed rejection routes to a decision."
+  }
+]

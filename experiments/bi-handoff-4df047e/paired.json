@@ -1,0 +1,252 @@
+{
+  "schema": "perfit-rsi/v1",
+  "profile": "bi-handoff/v1",
+  "scope": "handoff-holdout",
+  "baseline_version": "A",
+  "candidate_version": "C",
+  "evidence_kind": "synthetic",
+  "pairs": [
+    {
+      "case_id": "bakery-supply",
+      "snapshot_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/bakery-supply",
+      "baseline": {
+        "strategy_version": "A",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/bakery-supply/A",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      },
+      "candidate": {
+        "strategy_version": "C",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/bakery-supply/C",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      }
+    },
+    {
+      "case_id": "hotel-linen",
+      "snapshot_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/hotel-linen",
+      "baseline": {
+        "strategy_version": "A",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/hotel-linen/A",
+        "correct_handoff": false,
+        "missed_research": true,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      },
+      "candidate": {
+        "strategy_version": "C",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/hotel-linen/C",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      }
+    },
+    {
+      "case_id": "returns-desk",
+      "snapshot_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/returns-desk",
+      "baseline": {
+        "strategy_version": "A",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/returns-desk/A",
+        "correct_handoff": false,
+        "missed_research": true,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      },
+      "candidate": {
+        "strategy_version": "C",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/returns-desk/C",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      }
+    },
+    {
+      "case_id": "studio-booking",
+      "snapshot_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/studio-booking",
+      "baseline": {
+        "strategy_version": "A",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/studio-booking/A",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      },
+      "candidate": {
+        "strategy_version": "C",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/studio-booking/C",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      }
+    },
+    {
+      "case_id": "printing-broker",
+      "snapshot_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/printing-broker",
+      "baseline": {
+        "strategy_version": "A",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/printing-broker/A",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      },
+      "candidate": {
+        "strategy_version": "C",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/printing-broker/C",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      }
+    },
+    {
+      "case_id": "market-stall",
+      "snapshot_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/market-stall",
+      "baseline": {
+        "strategy_version": "A",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/market-stall/A",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      },
+      "candidate": {
+        "strategy_version": "C",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/market-stall/C",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      }
+    },
+    {
+      "case_id": "building-permits",
+      "snapshot_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/building-permits",
+      "baseline": {
+        "strategy_version": "A",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/building-permits/A",
+        "correct_handoff": false,
+        "missed_research": true,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      },
+      "candidate": {
+        "strategy_version": "C",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/building-permits/C",
+        "correct_handoff": false,
+        "missed_research": true,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      }
+    },
+    {
+      "case_id": "catering-deposit",
+      "snapshot_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/catering-deposit",
+      "baseline": {
+        "strategy_version": "A",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/catering-deposit/A",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      },
+      "candidate": {
+        "strategy_version": "C",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/catering-deposit/C",
+        "correct_handoff": false,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      }
+    },
+    {
+      "case_id": "museum-tickets",
+      "snapshot_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/museum-tickets",
+      "baseline": {
+        "strategy_version": "A",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/museum-tickets/A",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      },
+      "candidate": {
+        "strategy_version": "C",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/museum-tickets/C",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      }
+    },
+    {
+      "case_id": "supplier-intake",
+      "snapshot_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/supplier-intake",
+      "baseline": {
+        "strategy_version": "A",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/supplier-intake/A",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      },
+      "candidate": {
+        "strategy_version": "C",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/supplier-intake/C",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      }
+    },
+    {
+      "case_id": "lab-bookings",
+      "snapshot_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/lab-bookings",
+      "baseline": {
+        "strategy_version": "A",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/lab-bookings/A",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      },
+      "candidate": {
+        "strategy_version": "C",
+        "evidence_id": "c43c9c9ec64f608d4a7b089167c365f7c6cf66356ae8b18251469ad00f7c077f/lab-bookings/C",
+        "correct_handoff": true,
+        "missed_research": false,
+        "cost": null,
+        "contract_passed": null,
+        "policy_violations": null
+      }
+    }
+  ]
+}
