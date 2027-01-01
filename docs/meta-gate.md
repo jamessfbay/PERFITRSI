@@ -117,5 +117,7 @@ panel, reviewer, family and previous head), arm configuration, seed, hits and
 all cost fields. Older opaque IDs cannot satisfy this rule. Anyone can compute
 a digest. The independent reviewer still has to authenticate the evidence.
 The audit reports exact net gain per case per cost unit by seed and panel
-position. Check `seed_efficiency` for declines even when the preregistered
-aggregate trend passes. A passing aggregate does not prove every seed improved.
+position. Version 2 requires strict growth for every paired seed as well as
+the aggregate. A tie or decline blocks succession. The gate digest binds both
+the campaign implementation and the paired gate. Retain the old revision
+for historical journals. Register future studies before accessing their panels.

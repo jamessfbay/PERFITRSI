@@ -139,7 +139,7 @@ class ReplicationTests(unittest.TestCase):
         e[-1]["at"]+=1
         self.assertEqual(audit(p,e,k)["reason"],"receipt_drift")
 
-    def test_seed_report_exposes_decline(self):
+    def test_seed_decline_blocks_rising_aggregate(self):
         p,e,k=fixture()
         for i,event in enumerate(e):
             event["previous"]=pin(e[i-1]) if i else k
@@ -149,9 +149,27 @@ class ReplicationTests(unittest.TestCase):
                         hit[1]=int(j<50+wins)
                 seal(event)
         state=audit(p,e,k)
-        self.assertEqual(state["decision"],"offline_replicated")
-        trend=[r["increased"] for r in state["seed_efficiency"] if r["seed"]==7 and r["panel"]==2]
-        self.assertEqual(trend,[None,False,False])
+        self.assertEqual(state["decision"],"hold")
+        self.assertEqual(state["reason"],"seed_efficiency")
+        self.assertEqual(state["completed"],1)
+        trend=[r["increased"] for r in state["seed_efficiency"] if r["seed"]==7 and r["panel"]==1]
+        self.assertEqual(trend,[None,False])
+
+    def test_equal_seed_efficiency_is_not_growth(self):
+        p,e,k=fixture()
+        for trial in e[5]["child"]["runs"][:1]:
+            trial["hits"][60][1]=0
+        seal(e[5])
+        state=audit(p,e[:6],k)
+        self.assertEqual(state["reason"],"seed_efficiency")
+        self.assertEqual(state["completed"],1)
+
+    def test_legacy_policy_pin_rejected(self):
+        from hashlib import sha256
+        from tools import meta_gate
+        p,_,_=fixture()
+        p["gate"]=sha256(Path(meta_gate.__file__).read_bytes()).hexdigest()
+        self.assertEqual(audit(p,[],pin(p))["reason"],"protocol_drift")
 
     def test_no_retry(self):
         p,e,k=fixture()

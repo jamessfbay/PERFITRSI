@@ -32,7 +32,10 @@ def positive(x):
 
 
 def gate_id():
-    return sha256(Path(gate.__file__).read_bytes()).hexdigest()
+    # Include the campaign rules. A journal registered under the old
+    # aggregate-only policy cannot be upgraded by replaying its receipts.
+    return pin(["replication/v2", sha256(Path(__file__).read_bytes()).hexdigest(),
+                sha256(Path(gate.__file__).read_bytes()).hexdigest()])
 
 
 def identities(rows):
@@ -183,6 +186,8 @@ def audit(plan,events,lock):
                 by_seed[key]=score
             gain=Fraction(wins,len(groups)*sum(after))
             require(gain>previous[stage-1],"efficiency")
+            require(all(row["increased"] is not False for row in state["seed_efficiency"]),
+                    "seed_efficiency")
             previous[stage-1]=gain
             if stage==2:
                 parent=child
