@@ -75,3 +75,47 @@ promote a learner. `production_authorized` is always false.
 
 Test from PERFITRSI:
 `python3 -B -m unittest discover -s tests -p test_meta_gate.py -v`.
+
+## Three-generation evidence audit
+
+`tools/replication.py` consumes a registered plan and a journal. Run
+`python3 -B -m unittest discover -s tests -p test_replication.py` for a
+synthetic schema example. It calls the unchanged paired gate. It cannot
+authorize execution, promote a learner, or establish L5.
+
+Before any outcomes are seen, lock the starting solver, learner identity,
+objective, evaluator, gate file, cost meter, per-seed budget, at least three
+seeds, training data and six independent panels. Each generation compares
+a different frozen parent and challenger, with one primary panel and one
+independent replication. Register all three comparisons up front. The same
+comparison cannot restart after a hold. Every seed must pass on each panel.
+Each comparison uses two of its three allowed looks. A second bound applies
+the exact sign test across all six panels at 0.05/6. All seeds see the same
+cases and cannot increase sample size. For each panel position, the net gains
+per case per unit of candidate cost must rise over all three generations.
+Search, fitting, evaluation and retry costs are included.
+
+The three identifiers per row are case, dependence group and source digest.
+Panel open and close times refer to independent evaluation service access,
+not the source disclosure dates. For every freeze, declare the read graph
+in topological order including all summaries. Roots are the prior learner,
+training sources, training manifest, objective and common start model. The
+last node must bind the child to the parent and training manifest. Audit
+rejects undeclared upstream nodes and links to reserved sources.
+
+`register` creates a local journal exclusively. `record` takes the independently
+retained current head, locks the journal and appends before judging a score.
+Retain the new head after each call, including failures. Filesystem locking
+cannot prevent a rollback of both journal and head, fabrication of a read
+log or separate journals. External custody must authenticate the receipts,
+reviewers, metering, provenance and the single authorized history. This
+module verifies structural consistency only.
+
+Each trial must carry the canonical content digest computed by
+`trial_receipt(event, role, trial)`. It covers the score envelope (including
+panel, reviewer, family and previous head), arm configuration, seed, hits and
+all cost fields. Older opaque IDs cannot satisfy this rule. Anyone can compute
+a digest. The independent reviewer still has to authenticate the evidence.
+The audit reports exact net gain per case per cost unit by seed and panel
+position. Check `seed_efficiency` for declines even when the preregistered
+aggregate trend passes. A passing aggregate does not prove every seed improved.
