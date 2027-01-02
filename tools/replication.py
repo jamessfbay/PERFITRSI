@@ -47,9 +47,13 @@ def identities(rows):
 
 
 def validate(plan):
+    return _validate(plan, gate_id())
+
+
+def _validate(plan, required_gate):
     require(all(digest(plan[k]) for k in ("root","objective","evaluator","start_model","learner","cost_meter")),
             "unbound_plan")
-    require(plan["gate"]==gate_id() and plan["stopping"]=="first_hold","protocol_drift")
+    require(plan["gate"]==required_gate and plan["stopping"]=="first_hold","protocol_drift")
     require(positive(plan["registered_at"]) and positive(plan["budget"]),"budget")
     seeds = plan["seeds"]
     require(type(seeds) is list and len(seeds)>=3 and len(set(seeds))==len(seeds)
@@ -133,98 +137,146 @@ def check_run(event,role,algorithm,plan,family,panel,receipts):
     return costs
 
 
+def _initial(lock, *, diagnostics=True):
+    state=dict(decision="hold",production_authorized=False,l5_verified=False,
+               head=lock,completed=0)
+    if diagnostics:
+        state.update(reports=[],seed_efficiency=[])
+    return state
+
+
 def audit(plan,events,lock):
-    state=dict(decision="hold",production_authorized=False,l5_verified=False,head=lock,completed=0,reports=[],seed_efficiency=[])
+    state=_initial(lock)
     try:
         require(pin(plan)==lock,"plan_drift")
-        reserved=validate(plan)
-        require(type(events) is list and len(events)<=9,"look_limit")
-        parent, previous, last = plan["root"],[Fraction(0)]*2,plan["registered_at"]
-        visited, receipts = {parent},set()
-        by_seed={}
-        for index,event in enumerate(events):
-            generation, stage = divmod(index,3)
-            family = plan["families"][generation]
-            prior=state["head"]
-            state["head"]=pin(event)
-            require(event["previous"]==prior and event["family"]==pin([lock,generation]),"history")
-            at=event["at"]
-            require(positive(at) and at>last,"event_order")
-            last=at
-            if stage==0:
-                child=event["child"]
-                require(event["kind"]=="freeze" and event["parent"]==parent and digest(child)
-                        and child not in visited,"inheritance")
-                require(family["settled"]<at<family["panels"][0]["opens"],"late_freeze")
-                require(all(q["reviewer"] not in (parent,child) for q in family["panels"]),"self_review")
-                check_reads(event,plan,family,reserved)
-                visited.add(child)
-                continue
-            q=family["panels"][stage-1]
-            require(event["kind"]=="score" and event["panel"]==pin(q) and event["reviewer"]==q["reviewer"]
-                    and at>q["closes"],"scope")
-            require(stage==2 or at<family["panels"][1]["opens"],"late_first_score")
-            before = check_run(event,"parent",parent,plan,family,q,receipts)
-            after = check_run(event,"child",child,plan,family,q,receipts)
-            require(all(b<=a for a,b in zip(before,after,strict=True)),"higher_seed_cost")
-            groups=[row[1] for row in q["rows"]]
-            wins=0
-            for a,b,cost in zip(event["parent"]["runs"],event["child"]["runs"],after,strict=True):
-                report=gate.evaluate([v[1] for v in a["hits"]],[v[1] for v in b["hits"]],groups)
-                state["reports"].append(report)
-                require(report["decision"]=="replicate","paired_gate")
-                # All seeds must succeed. Never count seeds as new independent cases.
-                require(6*gate._sign_tail(report["winning_groups"],report["losing_groups"])<=gate.FAMILY_ALPHA,
-                        "campaign_significance")
-                net=report["wins"]-report["losses"]
-                wins+=net
-                key=(stage,b["seed"])
-                score=Fraction(net,len(groups)*cost)
-                prev=by_seed.get(key)
-                state["seed_efficiency"].append(dict(generation=generation+1,panel=stage,seed=b["seed"],
-                    score=str(score),increased=None if prev is None else score>prev))
-                by_seed[key]=score
-            gain=Fraction(wins,len(groups)*sum(after))
-            require(gain>previous[stage-1],"efficiency")
-            require(all(row["increased"] is not False for row in state["seed_efficiency"]),
-                    "seed_efficiency")
-            previous[stage-1]=gain
-            if stage==2:
-                parent=child
-                state["completed"]+=1
-        state["decision"]="offline_replicated" if len(events)==9 else ("freeze","first_panel","independent_panel")[len(events)%3]
+        _replay(state,plan,events,lock,validate(plan))
     except (ValueError,TypeError,KeyError,IndexError,OverflowError,AttributeError) as e:
         state["reason"]=str(e) if type(e) is ValueError else "malformed"
     return state
 
 
+def _replay(state,plan,events,lock,reserved,accept=None):
+    """Shared paired rules. Each protocol verifies its own plan and genesis first."""
+    require(type(events) is list and len(events)<=9,"look_limit")
+    parent, previous, last = plan["root"],[Fraction(0)]*2,plan["registered_at"]
+    visited, receipts = {parent},set()
+    by_seed={}
+    for index,event in enumerate(events):
+        generation, stage = divmod(index,3)
+        family = plan["families"][generation]
+        prior=state["head"]
+        state["head"]=pin(event)
+        require(event["previous"]==prior and event["family"]==pin([lock,generation]),"history")
+        at=event["at"]
+        require(positive(at) and at>last,"event_order")
+        last=at
+        if stage==0:
+            child=event["child"]
+            require(event["kind"]=="freeze" and event["parent"]==parent and digest(child)
+                    and child not in visited,"inheritance")
+            require(family["settled"]<at<family["panels"][0]["opens"],"late_freeze")
+            require(all(q["reviewer"] not in (parent,child) for q in family["panels"]),"self_review")
+            check_reads(event,plan,family,reserved)
+            if accept is not None:
+                accept(index)
+            visited.add(child)
+            continue
+        q=family["panels"][stage-1]
+        require(event["kind"]=="score" and event["panel"]==pin(q) and event["reviewer"]==q["reviewer"]
+                and at>q["closes"],"scope")
+        require(stage==2 or at<family["panels"][1]["opens"],"late_first_score")
+        before = check_run(event,"parent",parent,plan,family,q,receipts)
+        after = check_run(event,"child",child,plan,family,q,receipts)
+        require(all(b<=a for a,b in zip(before,after,strict=True)),"higher_seed_cost")
+        # A structurally valid look must be durable before judging its hits.
+        if accept is not None:
+            accept(index)
+        groups=[row[1] for row in q["rows"]]
+        wins=0
+        increasing=True
+        for a,b,cost in zip(event["parent"]["runs"],event["child"]["runs"],after,strict=True):
+            report=gate.evaluate([v[1] for v in a["hits"]],[v[1] for v in b["hits"]],groups)
+            if "reports" in state:
+                state["reports"].append(report)
+            require(report["decision"]=="replicate","paired_gate")
+            # All seeds must succeed. Never count seeds as new independent cases.
+            require(6*gate._sign_tail(report["winning_groups"],report["losing_groups"])<=gate.FAMILY_ALPHA,
+                    "campaign_significance")
+            net=report["wins"]-report["losses"]
+            wins+=net
+            key=(stage,b["seed"])
+            score=Fraction(net,len(groups)*cost)
+            prev=by_seed.get(key)
+            increased=None if prev is None else score>prev
+            increasing = increasing and increased is not False
+            if "seed_efficiency" in state:
+                state["seed_efficiency"].append(dict(generation=generation+1,panel=stage,seed=b["seed"],
+                    score=str(score),increased=increased))
+            by_seed[key]=score
+        gain=Fraction(wins,len(groups)*sum(after))
+        require(gain>previous[stage-1],"efficiency")
+        require(increasing,"seed_efficiency")
+        previous[stage-1]=gain
+        if stage==2:
+            parent=child
+            state["completed"]+=1
+    state["decision"]="offline_replicated" if len(events)==9 else ("freeze","first_panel","independent_panel")[len(events)%3]
+
+
 def register(path,plan,lock):
     require(audit(plan,[],lock)["decision"]=="freeze","invalid_plan")
-    with open(path,"xb") as f:
-        f.write(encode(lock)+b"\n")
+    _create(path,lock)
+
+
+def _append(f,raw):
+    start=f.seek(0,2)
+    try:
+        if f.write(raw+b"\n") != len(raw)+1:
+            raise OSError("short journal write")
         f.flush()
         os.fsync(f.fileno())
+    except OSError:
+        # No new score has been judged. Restore the previous complete prefix
+        # if the filesystem still permits it.
+        f.truncate(start)
+        os.fsync(f.fileno())
+        raise
+
+
+def _create(path,header):
+    path=os.fspath(path)
+    raw=encode(header)
+    with open(path,"xb") as f:
+        try:
+            fcntl.flock(f,fcntl.LOCK_EX)
+            _append(f,raw)
+        except OSError:
+            if os.path.samestat(os.fstat(f.fileno()),os.lstat(path)):
+                os.unlink(path)
+            raise
+
+
+def _read(f,header):
+    require(f.readline()==encode(header)+b"\n","wrong_journal")
+    events=[]
+    for line in f:
+        row=json.loads(line)
+        require(line==encode(row)+b"\n","damaged_journal")
+        events.append(row)
+    return events
 
 
 def record(path,plan,lock,expected_head,event=None):
     with open(path,"r+b") as f:
         fcntl.flock(f,fcntl.LOCK_EX)
-        require(f.readline()==encode(lock)+b"\n","wrong_journal")
-        events=[]
-        for line in f:
-            row=json.loads(line)
-            require(line==encode(row)+b"\n","damaged_journal")
-            events.append(row)
+        events=_read(f,lock)
         state=audit(plan,events,lock)
         require(state["head"]==expected_head,"custody_mismatch")
         if event is None or state["decision"] in ("hold","offline_replicated"):
             return state
         require(event["previous"]==expected_head,"stale_submission")
-        f.seek(0,2)
         raw=encode(event)
         canonical=json.loads(raw)
         require(encode(canonical)==raw,"ambiguous_input")
-        f.write(raw+b"\n")
-        f.flush()
-        os.fsync(f.fileno())
+        _append(f,raw)
         return audit(plan,events+[canonical],lock)

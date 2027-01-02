@@ -1,4 +1,4 @@
-# Form D pre-registration preflight
+# Form D preflight and local paired journal
 
 Run from PERFITRSI on POSIX with Python 3.10+ and the standard library.
 The public diagnostic always returns **hold**. The in-memory preflight can
@@ -27,6 +27,23 @@ order or weekly counts from the aggregate. It always reports the missing
 bound plan, row manifests, prior exposure, dependencies and custodian
 evidence. Read the JSON decision and blockers. A successful process exit
 means the diagnostic ran.
+
+The public run on 2027-01-01 returned `aggregate_checked=true`, `decision=hold`,
+six panels, 21,638 issuers and the inventory pin above. The five returned
+blockers describe evidence unavailable to this diagnostic. They make no
+claim about what an external custodian might hold.
+
+| Blocker | Evidence the custodian must supply or verify |
+| --- | --- |
+| `missing_bound_plan` | Pre-access plan, gate revision and independently retained commitments |
+| `missing_row_manifests` | All six ordered case, week and issuer manifests with verified mapping and partition |
+| `missing_prior_exposure` | Complete development, selection and observation history |
+| `missing_dependencies` | Closed provenance graph with authentic source and summary identities |
+| `missing_custodian_evidence` | Independent access logs, timing, reviewer separation, unique journal and authenticated meter receipts |
+
+**Zero real independent confirmations were verified.** Only public aggregate
+metadata was checked. No reserve access or outcome evaluation was performed
+for this readiness report.
 
 ## In-memory contract
 
@@ -59,10 +76,13 @@ L5 verification and production authorization flags remain false.
 
 ### Plan
 
-The unchanged `tools.replication.validate` checks the [campaign protocol](meta-gate.md).
+The standalone guard and the bound journal share the
+[campaign checks](meta-gate.md). Choose the protocol before pinning the plan.
 
 * Supply digest fields `root`, `objective`, `evaluator`, `start_model`, `learner`,
-  `cost_meter` and `gate`. The gate must match `tools.replication.gate_id()`.
+  `cost_meter` and `gate`. The standalone v1 preflight above uses
+  `tools.replication.gate_id()`. A new bound journal requires
+  `tools.formd_replication.gate_id()` and its own preflight below.
   Set `stopping` to `first_hold`. Supply positive `budget` and `registered_at`,
   at least three distinct positive `seeds` and exactly three ordered `families`.
 * Each family has nonempty `train`, positive `settled` and two `panels` in
@@ -135,6 +155,124 @@ and manifests, plan origins, reviewers, summary IDs and dependency inputs.
 Checks also cover enclosing plan and inventory commitments, dependency
 records, input lists and the prior document.
 
+## Bound journal for a future custodian
+
+Use `tools.formd_replication` for **formd-paired/v1**. This protocol uses the
+same Form D structural checks and the actual paired replay, trial receipts,
+canonical storage and decision rules in `tools.replication`. The generic
+journal uses a plan digest as its first line and a different gate. It
+cannot register a Form D plan or award Form D status. The standalone
+preflight proof alone cannot open a journal. Historical registrations
+stay with their original source revision. Editing `replication.py` changes
+the generic source pin too. Never re-pin an existing study, rewrite a
+header or import earlier receipts to upgrade a history.
+
+Use an immutable, independently reviewed checkout. Obtain the required gate
+before freezing the plan.
+
+```sh
+python3 -B -c 'from tools.formd_replication import gate_id; print(gate_id())'
+```
+
+The gate commits to the protocol tag, the generic paired gate (including
+`meta_gate.py`) and the SHA-256 digests of the guard and bound journal source.
+The plan must already contain that gate when independently committed.
+Supply the original three documents and three retained pins on **every**
+call. A new set of self-consistent pins cannot replace the commitments in
+an existing journal.
+
+```python
+from tools import formd_replication as journal
+
+docs = (plan, inventory, prior)
+preview = journal.preflight(*docs, expected=retained_pins)
+if preview["decision"] != "local_structure_only":
+    raise ValueError("preflight hold")
+# Independently verify and retain the preview binding before registration.
+initial = journal.register(path, *docs, expected=retained_pins)
+if initial.get("head") != preview["binding"]:
+    raise ValueError("registration hold")
+retained_head = initial["head"]
+# Keep the head outside this journal and authenticate the next event.
+result = journal.record(path, *docs, event, expected=retained_pins,
+                        expected_head=retained_head)
+# Retain any newly committed head, including a terminal statistical hold.
+if "head" not in result:
+    raise ValueError("submission rejected")
+retained_head = result["head"]
+replayed = journal.audit(path, *docs, expected=retained_pins,
+                         expected_head=retained_head)
+```
+
+The preview opens no journal. Registration exclusively creates a new file.
+Use a protected local directory under custodian control. The first line is
+the canonical encoding of this object followed by a newline.
+
+```python
+from tools.replication import pin
+
+header = dict(protocol="formd-paired/v1", gate=plan["gate"],
+              expected=retained_pins, preflight=pin(["formd-preflight/v1", retained_pins]))
+binding = pin(header)
+```
+
+The binding is the initial head. Each following line is exactly one canonical
+event plus newline. Its pin becomes the next head. Audit opens read-only.
+Record locks exclusively, compares the entire header and retained terminal
+head and replays the chain from genesis. Missing required arguments are
+Python call errors. Invalid inputs, drift, forks, truncation, noncanonical
+lines, disconnected graphs, unmetered submissions and extra looks receive
+a hold without a new head or an append. No untrusted reason text or score
+details are returned.
+
+### Event contract
+
+Use exactly the following fields. See the executable
+[synthetic example](../tools/test_formd_replication.py) for construction.
+
+* Every event contains `kind`, `binding`, `previous`, `family`, `at`, `parent`
+  and `child`. Use the retained binding, current head, `pin([binding, g])`
+  for zero-based family `g` and a strictly increasing positive evaluation
+  time. Each family has one freeze and two scores in order.
+* A `freeze` adds `reads` and `reads_sha256=pin(reads)`. Parent and child are
+  algorithm digests. Start at the registered root and inherit the previous
+  pair's child. Freeze after training settlement and before primary opening.
+  Every read node has a fresh `id` and distinct nonempty `inputs`. Permitted
+  leaves are the current parent, current training manifest and sources,
+  common start model and objective. Every intermediate must lead to the last
+  node, the child, which directly consumes parent and training manifest.
+  The prior exposure graph is evidence of history, never an extra training
+  permission. No read output can alias it, a reserved identity, a reviewer,
+  a previous output or a score commitment.
+* A `score` adds `panel=pin(panel_document)` and the registered `reviewer`.
+  Score after that panel closes and before the next opening for the primary.
+  Each arm has `algorithm`, `train` (manifest pin), `start_model`, `evaluator`,
+  `objective`, `cost_meter`, `budget` and ordered `runs`.
+* Each run has `seed`, positive `fit` and `evaluation`, nonnegative `search`
+  and `retries`, fresh opaque meter digests `fit_id` and `evaluation_id`,
+  `hits` and `receipt`. Use integer charges and ordered [case digest, integer
+  bit] pairs. Meter identities must be unique across roles, seeds, panels,
+  generations and other identities. Re-sealing reused IDs fails. After
+  assembling the event compute each receipt with
+  `tools.replication.trial_receipt(event, role, trial)`. It covers the
+  binding, chain, scope, arm configuration, meter IDs, charges and hits.
+  Authenticate actual work and charge all search, fitting, evaluation and
+  retries externally. Freshly invented digests cannot establish fresh work.
+
+A structurally valid score is flushed and synced **before** judgment. A
+failed paired gate, six-panel adjustment or aggregate or per-seed efficiency
+test consumes that look, returns `hold` with its head and permanently stops
+the campaign. Keep that head. Never retry a failed look. A suffix after a
+hold is invalid. On storage errors stop and reconcile the file and external
+head independently. Rollback after write errors is best effort and a crash
+can interrupt it.
+
+Success returns `local_structure_only`. After registration and each accepted
+event it includes the binding, head, `completed_families` and `next_event`
+(`freeze`, `first_panel`, `independent_panel` or null after nine events).
+These are structural positions. Even a complete synthetic run reports zero
+independent confirmations and all authority flags remain false.
+
 ## Trust boundary and tests
 
 Opaque digests cannot establish a real entity mapping, actual week membership,
@@ -150,7 +288,7 @@ or production readiness. Production validation and release are separate.
 Run the synthetic checks offline from the checkout root.
 
 ```sh
-TMPDIR="$PWD" python3 -B -m unittest discover -s tools -p test_replication_preflight.py -v
+TMPDIR="$PWD" python3 -B -m unittest tools.test_formd_replication tools.test_replication_preflight -v
 TMPDIR="$PWD" python3 -B -m unittest discover -s tests -p test_replication.py -v
 TMPDIR="$PWD" python3 -B -m unittest discover -s tests -p test_meta_gate.py -v
 ```

@@ -75,7 +75,7 @@ def _inventory(data):
     _require(total == data["issuers"], "inventory_total")
 
 
-def _plan(plan):
+def _plan(plan, required_gate):
     # validate() enforces the protocol, identities and evaluation clock. Also
     # close its extensible mappings and require ordinary JSON lists here.
     _fields(plan, (*ORIGINS, "stopping", "budget", "registered_at", "seeds", "families"),
@@ -89,7 +89,10 @@ def _plan(plan):
         for panel in family["panels"]:
             _fields(panel, ("id", "opens", "closes", "reviewer", "rows"), "plan_schema")
     try:
-        replication.validate(plan)
+        if required_gate is None:
+            replication.validate(plan)
+        else:
+            replication._validate(plan, required_gate)
     except ValueError:
         raise _Hold("invalid_plan") from None
 
@@ -184,6 +187,9 @@ def _evidence(plan, reserved, prior):
     # Requiring earlier definitions rules out cycles. A single sink ensures
     # every declared leaf and intermediate contributes to the final summary.
     known, consumed = roots.copy(), set()
+    # The same list can describe both the roots and a node's inputs. None
+    # of these derived commitments may masquerade as an opaque identity.
+    derived = {pin(value) for value in (prior["training"], prior["roots"], nodes, prior)}
     for node in nodes:
         _fields(node, ("id", "inputs"), "dependency_graph")
         _require(digest(node["id"]), "dependency_graph")
@@ -191,12 +197,12 @@ def _evidence(plan, reserved, prior):
         inputs = node["inputs"]
         _ids(inputs, "dependency_inputs")
         _require(known.issuperset(inputs), "dependency_inputs")
-        _require(pin(inputs) not in reserved and pin(node) not in reserved, "identity_alias")
+        derived.update((pin(inputs), pin(node)))
         known.add(node["id"])
         consumed.update(inputs)
     _require(known - consumed == {nodes[-1]["id"]}, "dependency_coverage")
-    _require(reserved.isdisjoint(pin(value) for value in
-                                 (prior["training"], prior["roots"], nodes, prior)), "identity_alias")
+    _claim(used, derived)
+    return used
 
 
 def _report(**fields):
@@ -204,18 +210,24 @@ def _report(**fields):
                 production_authorized=False, l5_verified=False, **fields)
 
 
+def _checked(plan, inventory, prior, expected, required_gate=None):
+    """Return the binding and identity sets only after checking all three documents."""
+    _fields(expected, ("plan", "inventory", "prior"), "missing_commitments")
+    _require(all(map(digest, expected.values())), "invalid_commitments")
+    _inventory(inventory)
+    _plan(plan, required_gate)
+    reserved = _reserved(plan, inventory)
+    used = _evidence(plan, reserved, prior)
+    for name, value in (("plan", plan), ("inventory", inventory), ("prior", prior)):
+        _require(pin(value) == expected[name], name + "_drift")
+    return pin(["formd-preflight/v1", expected]), reserved, used
+
+
 def preflight(plan=None, inventory=None, prior=None, *, expected=None):
     """Check in-memory documents against three externally retained canonical pins."""
     try:
-        _fields(expected, ("plan", "inventory", "prior"), "missing_commitments")
-        _require(all(map(digest, expected.values())), "invalid_commitments")
-        _inventory(inventory)
-        _plan(plan)
-        _evidence(plan, _reserved(plan, inventory), prior)
-        for name, value in (("plan", plan), ("inventory", inventory), ("prior", prior)):
-            _require(pin(value) == expected[name], name + "_drift")
-        return _report(decision="local_structure_only",
-                       binding=pin(["formd-preflight/v1", expected]))
+        binding, _, _ = _checked(plan, inventory, prior, expected)
+        return _report(decision="local_structure_only", binding=binding)
     except _Hold as error:
         return _report(decision="hold", reason=error.args[0])
     except (ValueError, TypeError, KeyError, IndexError, OverflowError, RecursionError, OSError):

@@ -78,6 +78,10 @@ Test from PERFITRSI:
 
 ## Three-generation evidence audit
 
+For a new Form D study use the [bound journal interface](replication-preflight.md#bound-journal-for-a-future-custodian).
+It requires separate commitments to inventory and prior exposure throughout
+the campaign. The general journal described here cannot supply that status.
+
 `tools/replication.py` consumes a registered plan and a journal. Run
 `python3 -B -m unittest discover -s tests -p test_replication.py` for a
 synthetic schema example. It calls the unchanged paired gate. It cannot
